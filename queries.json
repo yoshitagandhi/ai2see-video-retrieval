@@ -78,5 +78,21 @@
   {
     "id": "Q20",
     "text": "Find a red bicycle parked beside the pink bench in the waiting room."
+  },
+  {
+    "id": "Q21",
+    "text": "Find a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway."
+  },
+  {
+    "id": "Q22",
+    "text": "Show the bus crossing in front of the orange lift, before the cyclist appears."
+  },
+  {
+    "id": "Q23",
+    "text": "After bending down over a black bag, show the customer upright again with the bag on their shoulder at the snack table."
+  },
+  {
+    "id": "Q24",
+    "text": "Show the dark-clothed person walking left across the open gym floor toward the drinks table after someone in light blue has arrived there."
   }
 ]

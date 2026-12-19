@@ -1,5 +1,5 @@
 {
-  "description": "Hand-labelled time windows in which each query's evidence is visible. Drafted with an AI assistant by stepping through zoomed frames at exact timestamps (0.5 s steps around each event); each query is marked once the author has checked it against the videos. Used only to measure the system; main.py never reads this file. Stage 3 adds Q14-Q20, labelled with the AI assistant from zoomed frame strips; queries marked absent have no windows and the correct answer is NOT_FOUND.",
+  "description": "Hand-labelled time windows in which each query's evidence is visible. Drafted with an AI assistant by stepping through zoomed frames at exact timestamps (0.5 s steps around each event); each query is marked once the author has checked it against the videos. Used only to measure the system; main.py never reads this file. Stage 3 adds Q14-Q20, labelled with the AI assistant from zoomed frame strips; queries marked absent have no windows and the correct answer is NOT_FOUND. Stage 4 adds Q21-Q24 (event order), labelled with the AI assistant from zoomed frame strips.",
   "queries": [
     {
       "id": "Q01",
@@ -250,6 +250,54 @@
       "windows": [],
       "note": "absent: V1 checked every 2 s; the pink bench is there but no bicycle",
       "checked_by_author": false
+    },
+    {
+      "id": "Q21",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 46.0,
+          "end_s": 52.5
+        }
+      ],
+      "checked_by_author": false,
+      "note": "dark-clothed pedestrian is right of the red SUV at 39-42 s, hidden behind it at 43-45 s, beside its left front from 46 s and clearly left of it on the driveway until leaving the frame after 52.5 s (checked every 1 s)"
+    },
+    {
+      "id": "Q22",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 18.0,
+          "end_s": 21.0
+        }
+      ],
+      "checked_by_author": false,
+      "note": "the bus covers the orange lift's base from 18.0 s; at 21.5 s the lift is clear again; the cyclist first appears at about 28 s (checked every 0.5 s)"
+    },
+    {
+      "id": "Q23",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 36.0,
+          "end_s": 59.5
+        }
+      ],
+      "checked_by_author": false,
+      "note": "the customer bends over the black bag at 33-35 s, rises at 35.5 s and stays upright at the snack table with the backpack on her shoulder from 36 s to the end of the clip; the bag is clearest at 36-37 s and 47-56 s (checked every 0.5 s)"
+    },
+    {
+      "id": "Q24",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 47.0,
+          "end_s": 55.5
+        }
+      ],
+      "checked_by_author": false,
+      "note": "the person in light blue reaches the drinks table at about 42-43 s; the dark-clothed person walks right to left across the open floor towards the table from 47 to 55 s and is at the table from 56 s (checked every 1 s)"
     }
   ],
   "checked_by_author": false

@@ -77,7 +77,7 @@ def main() -> int:
     parser.add_argument("--answers", nargs="+", required=True, help="NAME=PATH pairs")
     parser.add_argument("--truth", default="eval/ground_truth.json")
     parser.add_argument("--split", default="Q01-Q13=Q01,Q02,Q03,Q04,Q05,Q06,Q07,Q08,Q09,Q10,Q11,Q12,Q13;"
-                                           "Q14-Q20=Q14,Q15,Q16,Q17,Q18,Q19,Q20",
+                                           "Q14-Q20=Q14,Q15,Q16,Q17,Q18,Q19,Q20;Q21-Q24=Q21,Q22,Q23,Q24",
                         help="Named subsets reported separately, NAME=ID,ID;NAME=ID")
     parser.add_argument("--out", default=None)
     args = parser.parse_args()

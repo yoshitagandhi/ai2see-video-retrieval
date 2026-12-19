@@ -1,0 +1,264 @@
+[
+  {
+    "index": "index",
+    "resize_mode": "letterbox",
+    "prompt_mode": "caption",
+    "summary": {
+      "queries": 13,
+      "hit_at_1": 7,
+      "hit_at_5": 8,
+      "mrr": 0.5811,
+      "mean_margin": 0.0128,
+      "min_margin": -0.034
+    },
+    "per_query": {
+      "Q01": {
+        "top_frame": {
+          "video_id": "V3",
+          "frame_index": 1035,
+          "time_s": 34.5,
+          "score": 0.2806
+        },
+        "hit_at_1": false,
+        "hit_at_5": false,
+        "correct_rank": 235,
+        "best_correct_score": 0.2615,
+        "margin": -0.0191,
+        "best_wrong_frame": {
+          "video_id": "V3",
+          "frame_index": 1035,
+          "time_s": 34.5,
+          "score": 0.2806
+        }
+      },
+      "Q02": {
+        "top_frame": {
+          "video_id": "V2",
+          "frame_index": 570,
+          "time_s": 19.0,
+          "score": 0.3663
+        },
+        "hit_at_1": true,
+        "hit_at_5": true,
+        "correct_rank": 1,
+        "best_correct_score": 0.3663,
+        "margin": 0.0533,
+        "best_wrong_frame": {
+          "video_id": "V2",
+          "frame_index": 690,
+          "time_s": 23.0,
+          "score": 0.3129
+        }
+      },
+      "Q03": {
+        "top_frame": {
+          "video_id": "V2",
+          "frame_index": 915,
+          "time_s": 30.5,
+          "score": 0.3059
+        },
+        "hit_at_1": true,
+        "hit_at_5": true,
+        "correct_rank": 1,
+        "best_correct_score": 0.3059,
+        "margin": 0.0093,
+        "best_wrong_frame": {
+          "video_id": "V2",
+          "frame_index": 1470,
+          "time_s": 49.0,
+          "score": 0.2967
+        }
+      },
+      "Q04": {
+        "top_frame": {
+          "video_id": "V3",
+          "frame_index": 1695,
+          "time_s": 56.5,
+          "score": 0.1831
+        },
+        "hit_at_1": false,
+        "hit_at_5": false,
+        "correct_rank": 67,
+        "best_correct_score": 0.1747,
+        "margin": -0.0084,
+        "best_wrong_frame": {
+          "video_id": "V3",
+          "frame_index": 1695,
+          "time_s": 56.5,
+          "score": 0.1831
+        }
+      },
+      "Q05": {
+        "top_frame": {
+          "video_id": "V2",
+          "frame_index": 1470,
+          "time_s": 49.0,
+          "score": 0.272
+        },
+        "hit_at_1": true,
+        "hit_at_5": true,
+        "correct_rank": 1,
+        "best_correct_score": 0.272,
+        "margin": 0.0055,
+        "best_wrong_frame": {
+          "video_id": "V2",
+          "frame_index": 465,
+          "time_s": 15.5,
+          "score": 0.2665
+        }
+      },
+      "Q06": {
+        "top_frame": {
+          "video_id": "V4",
+          "frame_index": 1440,
+          "time_s": 48.0,
+          "score": 0.1905
+        },
+        "hit_at_1": false,
+        "hit_at_5": true,
+        "correct_rank": 4,
+        "best_correct_score": 0.1835,
+        "margin": -0.0071,
+        "best_wrong_frame": {
+          "video_id": "V4",
+          "frame_index": 1440,
+          "time_s": 48.0,
+          "score": 0.1905
+        }
+      },
+      "Q07": {
+        "top_frame": {
+          "video_id": "V2",
+          "frame_index": 1605,
+          "time_s": 53.5,
+          "score": 0.2754
+        },
+        "hit_at_1": true,
+        "hit_at_5": true,
+        "correct_rank": 1,
+        "best_correct_score": 0.2754,
+        "margin": 0.101,
+        "best_wrong_frame": {
+          "video_id": "V4",
+          "frame_index": 1680,
+          "time_s": 56.0,
+          "score": 0.1744
+        }
+      },
+      "Q08": {
+        "top_frame": {
+          "video_id": "V3",
+          "frame_index": 1320,
+          "time_s": 44.0,
+          "score": 0.2512
+        },
+        "hit_at_1": true,
+        "hit_at_5": true,
+        "correct_rank": 1,
+        "best_correct_score": 0.2512,
+        "margin": 0.0182,
+        "best_wrong_frame": {
+          "video_id": "V4",
+          "frame_index": 1305,
+          "time_s": 43.5,
+          "score": 0.233
+        }
+      },
+      "Q09": {
+        "top_frame": {
+          "video_id": "V4",
+          "frame_index": 1440,
+          "time_s": 48.0,
+          "score": 0.2583
+        },
+        "hit_at_1": true,
+        "hit_at_5": true,
+        "correct_rank": 1,
+        "best_correct_score": 0.2583,
+        "margin": 0.0565,
+        "best_wrong_frame": {
+          "video_id": "V3",
+          "frame_index": 375,
+          "time_s": 12.5,
+          "score": 0.2018
+        }
+      },
+      "Q10": {
+        "top_frame": {
+          "video_id": "V3",
+          "frame_index": 1635,
+          "time_s": 54.5,
+          "score": 0.322
+        },
+        "hit_at_1": false,
+        "hit_at_5": false,
+        "correct_rank": 9,
+        "best_correct_score": 0.3136,
+        "margin": -0.0083,
+        "best_wrong_frame": {
+          "video_id": "V3",
+          "frame_index": 1635,
+          "time_s": 54.5,
+          "score": 0.322
+        }
+      },
+      "Q11": {
+        "top_frame": {
+          "video_id": "V3",
+          "frame_index": 1500,
+          "time_s": 50.0,
+          "score": 0.2213
+        },
+        "hit_at_1": false,
+        "hit_at_5": false,
+        "correct_rank": 140,
+        "best_correct_score": 0.1873,
+        "margin": -0.034,
+        "best_wrong_frame": {
+          "video_id": "V3",
+          "frame_index": 1500,
+          "time_s": 50.0,
+          "score": 0.2213
+        }
+      },
+      "Q12": {
+        "top_frame": {
+          "video_id": "V3",
+          "frame_index": 1635,
+          "time_s": 54.5,
+          "score": 0.3095
+        },
+        "hit_at_1": true,
+        "hit_at_5": true,
+        "correct_rank": 1,
+        "best_correct_score": 0.3095,
+        "margin": 0.0051,
+        "best_wrong_frame": {
+          "video_id": "V3",
+          "frame_index": 1665,
+          "time_s": 55.5,
+          "score": 0.3044
+        }
+      },
+      "Q13": {
+        "top_frame": {
+          "video_id": "V4",
+          "frame_index": 45,
+          "time_s": 1.5,
+          "score": 0.2811
+        },
+        "hit_at_1": false,
+        "hit_at_5": false,
+        "correct_rank": 6,
+        "best_correct_score": 0.2759,
+        "margin": -0.0052,
+        "best_wrong_frame": {
+          "video_id": "V4",
+          "frame_index": 45,
+          "time_s": 1.5,
+          "score": 0.2811
+        }
+      }
+    }
+  }
+]

@@ -166,3 +166,60 @@ needs the query split into events and their order checked over time (Checkpoint 
 - Q04 scores lowest (0.1747). The pink bench and the person are small, and almost
   every V1 frame matches, so any V1 frame with someone on the bench is acceptable.
 - Every query returns `FOUND`: the baseline cannot yet say "no match".
+
+## Checkpoint 2: search for details
+
+Two clips were added (V3, a school gym; V4, a locker corridor with a snack table) and
+eight queries about small objects, clothing and actions (Q06 to Q13). All 13 queries are
+answered over all four videos. Time windows for Q06 to Q13 were added to
+`eval/ground_truth.json`.
+
+### Frozen baseline
+
+The Checkpoint 1 code was run unchanged (git tag `stage2-frozen-baseline`) on the four
+videos: 480 frames, index 986.5 KB, indexed in 37.8 s (CLIP 26.7 s, decoding 11.1 s) plus
+2.6 s model load; warm query p50 43.9 ms, p95 48.8 ms. Results are in
+`experiments/stage2_baseline/` (answers, top-5 details, evaluation, contact sheet).
+
+| Query | Baseline answer | Inside a labelled window | What the frame shows |
+|---|---|---|---|
+| Q01 waiting area with rows of benches | V3 34.5 | no | the gym; its bleachers read as rows of benches |
+| Q02 white bus | V2 19.0 | yes | |
+| Q03 cyclist | V2 30.5 | yes | |
+| Q04 person on a pink or red bench | V3 56.5 | no | the gym's red bleachers |
+| Q05 pedestrian after the bus and bicycle | V2 49.0 | yes | |
+| Q06 camouflage backpack on a black bench | V4 48.0 | no | the corridor; the right clip (V1) only ranks 4th |
+| Q07 red fire hydrant | V2 53.5 | yes | |
+| Q08 silver drink dispensers | V3 44.0 | yes | |
+| Q09 orange snack packets | V4 48.0 | yes | |
+| Q10 red top left of all chairs | V3 54.5 | no | right clip, wrong time: nobody in red left of the chairs |
+| Q11 black jacket, green shoes, bending over a bag | V3 50.0 | no | wrong clip |
+| Q12 light blue, reaching toward the drinks | V3 54.5 | yes | |
+| Q13 blue shirt getting up behind the snack table | V4 1.5 | no | right place, but the person is still seated |
+
+7 of 13 are correct. Q01 and Q04 were correct with two clips and fail now: adding the gym
+introduced red bleachers that match "rows of benches" and "red bench" better than the
+waiting room does. That regression comes from the collection, not from a code change.
+
+### One miss inspected: Q06
+
+Q06 asks for "a camouflage-pattern backpack resting on a black bench". In V1 the backpack
+sits on a black bench for the whole clip, yet the baseline answers with V4 (0.1905) and
+the best V1 frame (2.0 s, 0.1835) ranks 4th, a margin of -0.007.
+
+In the original 1920x1080 frame the backpack is about 70 x 110 px. Letterboxing the
+frame to 224 px scales it by 0.117, leaving about 8 x 13 px: a quarter of one 32 x 32
+patch, the unit ViT-B/32 works on. The camouflage pattern is gone and the backpack is a
+khaki blob (`docs/stage2_q06_inspection.jpg`: original, what CLIP receives now, and the
+same area from a 720 px tile).
+
+**Prediction, written before any code change.** Change: besides the letterboxed full
+frame, encode six overlapping 720 x 720 tiles of every frame (2 rows x 3 columns) and score
+a frame by its best view. The backpack then covers about 22 x 34 px.
+
+1. Q06 moves to a V1 frame at rank 1 and its margin turns positive.
+2. Q01 and Q04 stay wrong and may get worse: they fail because of the gym bleachers, not
+   because anything is small, and tiles of the bleachers will match "benches" even better.
+3. Cost: CLIP encoding grows about 7x (27 s to roughly 190 s on this laptop) and the index
+   from about 1 MB to about 7 MB. Query latency stays about the same, because encoding the
+   query text dominates and scoring 3,360 vectors instead of 480 is a small matrix product.

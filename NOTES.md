@@ -898,3 +898,30 @@ and the word set and the object check are chosen there too. The result is judged
 untouched set W (`eval/paraphrase7_*`, six real and eight absent queries, committed before
 the run). Rule fixed beforehand: adopted only if it makes at least as many right decisions
 on W as the current system and no fewer on the official 20; P to V no longer count as tests.
+
+Result (`experiments/stage6_current/`, `experiments/stage6_bigcal/`): refitted on 97 items
+(47 to keep, 50 to reject), calibration chose `words=target`, `min_support < -0.01142` and
+the object check `object_z < 0.2061`, balanced accuracy 0.742 on those 97 items.
+
+| Setup | official | **W (untouched)** | P to V (now calibration, in-sample) | All 98 |
+|---|---|---|---|---|
+| **Current** | 13 | **4/14** | 38 | 55 |
+| Refitted on 97 items | 12 | 4/14 | 41 | 57 |
+
+Not adopted: equal on W, one fewer on the official 20. Both setups give the same answer for
+every W query: the bus, the cyclist and the pink bench are found; the snack table, the
+hydrant and the waiting room are wrongly rejected; and seven of the eight absent queries are
+answered (a white van on the grass, basketball in the gym, a stroller at the snack table, a
+man in a red cap, a motorbike, a ladder, an orange traffic cone; only the dog on the bench is
+rejected).
+
+**What this says.** With three times the calibration data the rule fits the old sets
+better (in-sample) but decides W exactly as before, so more data is not the missing piece:
+at the frame the search picks, CLIP's word-by-word evidence does not tell an absent object
+from a present one reliably when the rest of the scene matches. Over the six sets that were
+untouched when first run (R, S, T, U, V, W), the current system makes 36 of 68 right
+decisions: 20 of 35 real queries answered at a labelled moment and 16 of 33 absent queries
+rejected. It rejects absent things reliably only when the query names a property the frame
+contradicts (a colour, mostly). A check that looks for the object itself, such as an
+open-vocabulary detector run on the chosen frames, would be the next real step; it needs
+the frames at search time and adds a model, so it is left for later.

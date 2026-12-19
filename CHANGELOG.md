@@ -4,6 +4,10 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## After checkpoint 3 (2026-12-19)
 
+- `calibrate --extra-sets` adds whole labelled sets to calibration. Refitting the rule on 97
+  items (with the six used reworded sets) did not change any answer on the untouched seventh
+  set W (4/14 both) and lost one official query; not adopted. Seventh reworded set
+  `eval/paraphrase7_*` added. Untouched-set record of the current system: 36/68.
 - Option, not default: `calibrate --fuse W` ranks frames with a weighted sum of both models'
   standardised scores. Equal weights: 1/12 on the untouched sixth set V against 3/12 for the
   current system, 42/84 against 51/84 overall; not adopted. Sixth reworded set

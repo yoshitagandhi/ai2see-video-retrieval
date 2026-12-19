@@ -18,9 +18,11 @@ not there, scored against hand-labelled windows in `eval/ground_truth.json`): 13
 right decisions (10 correct frames, 3 correct NOT_FOUND), against 11 of 20 for
 checkpoint 3 (ViT-B/32 alone) and 9 of 20 for the checkpoint 2 system. Measurements,
 before/after evidence, rejected attempts and the remaining failures are in `NOTES.md`.
-On five sets of reworded queries, each untouched when first run, it makes 32 of 54 right
-decisions (7/10, 8/10, 3/10, 11/12 and 3/12; `eval/paraphrase2_*` to `eval/paraphrase6_*`);
-rejecting absent things is the least reliable part on new wording (15 of 25).
+On six sets of reworded queries, each untouched when first run, it makes 36 of 68 right
+decisions (`eval/paraphrase2_*` to `eval/paraphrase7_*`): 20 of 35 real queries are answered
+at a labelled moment, and 16 of 33 absent queries are rejected. Rejection is the weak part on
+new wording: it works when the query names something the frame contradicts (often a colour),
+not when an absent object sits in a scene that otherwise matches.
 `python -m retrieval.run_sets --index index --rule retrieval/rejection_rule.json --out-dir run`
 scores the current setup on every labelled set.
 

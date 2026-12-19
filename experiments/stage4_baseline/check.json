@@ -1,0 +1,104 @@
+{
+  "baseline": {
+    "all": {
+      "counts": {
+        "correct": 13,
+        "wrong_location": 5,
+        "missed": 2,
+        "false_match": 2,
+        "correct_reject": 2,
+        "right_decisions": 15,
+        "queries": 24
+      },
+      "per_query": {
+        "Q01": "correct",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "correct",
+        "Q05": "missed",
+        "Q06": "correct",
+        "Q07": "correct",
+        "Q08": "correct",
+        "Q09": "correct",
+        "Q10": "correct",
+        "Q11": "correct",
+        "Q12": "wrong_location",
+        "Q13": "wrong_location",
+        "Q14": "false_match",
+        "Q15": "missed",
+        "Q16": "correct_reject",
+        "Q17": "correct",
+        "Q18": "false_match",
+        "Q19": "wrong_location",
+        "Q20": "correct_reject",
+        "Q21": "correct",
+        "Q22": "correct",
+        "Q23": "wrong_location",
+        "Q24": "wrong_location"
+      }
+    },
+    "Q01-Q13": {
+      "counts": {
+        "correct": 10,
+        "wrong_location": 2,
+        "missed": 1,
+        "false_match": 0,
+        "correct_reject": 0,
+        "right_decisions": 10,
+        "queries": 13
+      },
+      "per_query": {
+        "Q01": "correct",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "correct",
+        "Q05": "missed",
+        "Q06": "correct",
+        "Q07": "correct",
+        "Q08": "correct",
+        "Q09": "correct",
+        "Q10": "correct",
+        "Q11": "correct",
+        "Q12": "wrong_location",
+        "Q13": "wrong_location"
+      }
+    },
+    "Q14-Q20": {
+      "counts": {
+        "correct": 1,
+        "wrong_location": 1,
+        "missed": 1,
+        "false_match": 2,
+        "correct_reject": 2,
+        "right_decisions": 3,
+        "queries": 7
+      },
+      "per_query": {
+        "Q14": "false_match",
+        "Q15": "missed",
+        "Q16": "correct_reject",
+        "Q17": "correct",
+        "Q18": "false_match",
+        "Q19": "wrong_location",
+        "Q20": "correct_reject"
+      }
+    },
+    "Q21-Q24": {
+      "counts": {
+        "correct": 2,
+        "wrong_location": 2,
+        "missed": 0,
+        "false_match": 0,
+        "correct_reject": 0,
+        "right_decisions": 2,
+        "queries": 4
+      },
+      "per_query": {
+        "Q21": "correct",
+        "Q22": "correct",
+        "Q23": "wrong_location",
+        "Q24": "wrong_location"
+      }
+    }
+  }
+}

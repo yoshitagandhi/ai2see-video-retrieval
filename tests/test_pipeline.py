@@ -417,3 +417,11 @@ def test_a_second_model_can_check_the_words_at_the_chosen_frame():
     shifted = FrameIndex(white_bus, [frames[1], frames[0]], manifest)
     with pytest.raises(ValueError):
         check_same_frames(ranking, shifted)
+
+
+def test_target_words_leave_out_the_scenery():
+    text = "Find a backpack with a camouflage print lying on a bench."
+    assert "bench" in content_words(text, "all")
+    assert content_words(text, "target") == ["backpack", "camouflage", "print", "lying"]
+    with pytest.raises(ValueError):
+        content_words(text, "nouns")

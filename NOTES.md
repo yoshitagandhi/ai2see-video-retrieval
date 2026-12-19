@@ -687,3 +687,31 @@ Defaults now: `main.py index` builds the B/16 index and the B/32 evidence index 
 own; the rule in `retrieval/rejection_rule.json` was recalibrated with
 `python -m retrieval.calibrate --index INDEX --extra-ids Q01-Q13`. `--no-evidence`,
 `--model ViT-B-32-quickgelu --tiles 2x3` and `--pooling focus` give back the earlier setups.
+
+### Reworded queries and the other candidate's triggers
+
+Both systems were checked on wording neither was tuned on.
+
+**Ours on reworded queries** (`eval/paraphrase_queries.json`, written after all tuning:
+five official queries reworded, labels copied from the originals, and five reworded absent
+queries; `experiments/stage3_two_models/paraphrase_*`): 5/10 right decisions. ViT-B/16 put
+the top frame in a labelled window for all five present queries, but the word test rejected
+three of them, twice because of a scenery word: "bench" (-0.013) for the camouflage
+backpack, "table" (-0.014) for the orange chips, and "bun" (-0.030) for the person bending
+over a bag. Three of the five absent queries were rejected ("yellow", "bike", "yellow");
+a red bike by the pink bench (V2 31.5 s, a cyclist) and a dog on the gym floor were not.
+The search generalises to new wording; the rejection step is the weak part.
+
+**The other candidate's Stage 3 checks** (commit e067f33) start only on particular
+wording: "bright/vivid/neon" + a colour, "in/inside/of/at" + up to two words + a place noun,
+and "exchange/handoff across ... as ... reaches/passes". Applying their three regular
+expressions to text alone (no model needed): none of them starts for any of the five
+reworded absent queries above, and for 4 of our 10 absent calibration queries ("through
+the waiting room", "through the parking lot", "across the gym floor", "down the
+locker-lined hallway"). Their README states that queries without a recognised constraint
+keep the Stage 2 answer, which is always FOUND. On the official 20 their answers are all
+correct on our labels (20/20 against our 13/20).
+
+A second reworded set, `eval/paraphrase2_queries.json` (SHA-256 eaada199...2fda7f) and
+`eval/paraphrase2_truth.json` (96d777c4...ca3c1b9), was written before the next change was
+run, so that change can be tested on wording it was not designed on.

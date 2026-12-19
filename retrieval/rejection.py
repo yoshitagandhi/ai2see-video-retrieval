@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 
 from retrieval.index_store import FrameIndex
-from retrieval.search import LEADING_INSTRUCTION, TIME_CLAUSE, Searcher
+from retrieval.search import LEADING_INSTRUCTION, TIME_CLAUSE, Searcher, target_phrase
 
 logger = logging.getLogger(__name__)
 
@@ -44,13 +44,22 @@ STOPWORDS = {
 }
 
 
-def content_words(text: str) -> list[str]:
+WORD_SETS = ("all", "target")
+
+
+def content_words(text: str, words: str = "all") -> list[str]:
     """Words of the query that name things or properties, in order, without repeats.
 
     Words in a time clause ("after the bus and bicycle are gone") are left out:
-    they describe another moment, so the answer frame need not show them.
+    they describe another moment, so the answer frame need not show them. With
+    words="target" only the target phrase is used (the words before "on",
+    "near", "beside" and similar), so scenery words such as "bench" or "table"
+    cannot reject an answer on their own.
     """
-    description = TIME_CLAUSE.sub("", LEADING_INSTRUCTION.sub("", text)).strip().rstrip(".")
+    if words not in WORD_SETS:
+        raise ValueError(f"Unknown word set '{words}', expected one of {WORD_SETS}")
+    source = target_phrase(text) if words == "target" else text
+    description = TIME_CLAUSE.sub("", LEADING_INSTRUCTION.sub("", source)).strip().rstrip(".")
     words = []
     for token in re.findall(r"[A-Za-z][A-Za-z'-]*", description):
         lowered = token.lower()
@@ -82,6 +91,7 @@ class RejectionRule:
     pooling: str = "focus"
     routing: bool = False
     max_conflict_gap: float | None = None
+    words: str = "all"
 
     def accepts(self, features: dict) -> bool:
         """Reject when the object is clearly stronger outside the named place, or when the signal is too low."""
@@ -100,15 +110,17 @@ class RejectionRule:
             raise ValueError(f"Unknown rejection feature '{data['feature']}'")
         gap = data.get("max_conflict_gap")
         return cls(data["feature"], float(data["threshold"]), data.get("prompt_mode", "caption"), data.get("pooling", "focus"),
-                   bool(data.get("routing", False)), None if gap is None else float(gap))
+                   bool(data.get("routing", False)), None if gap is None else float(gap), data.get("words", "all"))
 
     def save(self, path: str | Path, extra: dict | None = None) -> None:
-        payload = {"feature": self.feature, "threshold": self.threshold, "max_conflict_gap": self.max_conflict_gap,
+        payload = {"feature": self.feature, "threshold": self.threshold, "words": self.words,
+                   "max_conflict_gap": self.max_conflict_gap,
                    "prompt_mode": self.prompt_mode, "pooling": self.pooling, "routing": self.routing, **(extra or {})}
         Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
-def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker: Searcher | None = None) -> dict:
+def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker: Searcher | None = None,
+                      words: str = "all") -> dict:
     """Signals for one query, given its pooled scores over every frame.
 
     top_score and peak_z come from the scores that chose the frame; the
@@ -127,7 +139,7 @@ def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker
         "weakest_word": None,
         "word_support": {},
     }
-    words = content_words(text)
+    words = content_words(text, words)
     if not words:
         return features
     one_frame = FrameIndex(checker.index.embeddings[best_row:best_row + 1], [checker.index.frames[best_row]], checker.index.manifest)

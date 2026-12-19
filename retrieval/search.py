@@ -243,7 +243,7 @@ class Searcher:
             else:
                 from retrieval.rejection import evidence_features
 
-                found = evidence_features(self, query["text"], row_scores, evidence)
+                found = evidence_features(self, query["text"], row_scores, evidence, rule.words)
                 found["conflict_gap"] = place["conflict_gap"] if place else None
                 found["accepted"] = rule.accepts(found)
                 if found["accepted"]:
@@ -378,7 +378,7 @@ def run_search(
             "evidence_index": None if evidence is None else {"path": str(evidence_index), "pooling": evidence_pooling,
                                                              "model": evidence.encoder.model_name},
             "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,
-                                                         "threshold": rule.threshold,
+                                                         "threshold": rule.threshold, "words": rule.words,
                                                          "max_conflict_gap": rule.max_conflict_gap},
             "search_all_queries_s": round(search_seconds, 3),
             "not_found": sum(answer["status"] == "NOT_FOUND" for answer in answers),

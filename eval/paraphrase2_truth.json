@@ -1,0 +1,85 @@
+{
+  "description": "Second reworded-query check, written before the 'object words only' change was run, after the first reworded set (P01-P10) had been used to motivate it. Labels for R01-R05 copied from the official query in 'source'. Never used to choose or fit anything.",
+  "queries": [
+    {
+      "id": "R01",
+      "source": "Q03",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 29.0,
+          "end_s": 38.5
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "source": "Q04",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "source": "Q08",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "source": "Q01",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "source": "Q10",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 0.0,
+          "end_s": 12.0
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "R07",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "R08",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "R09",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "R10",
+      "absent": true,
+      "windows": []
+    }
+  ]
+}

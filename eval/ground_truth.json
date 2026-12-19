@@ -1,5 +1,5 @@
 {
-  "description": "Hand-labelled time windows in which each query's evidence is visible. Drafted with an AI assistant by stepping through zoomed frames at exact timestamps (0.5 s steps around each event); each query is marked once the author has checked it against the videos. Used only to measure the system; main.py never reads this file.",
+  "description": "Hand-labelled time windows in which each query's evidence is visible. Drafted with an AI assistant by stepping through zoomed frames at exact timestamps (0.5 s steps around each event); each query is marked once the author has checked it against the videos. Used only to measure the system; main.py never reads this file. Stage 3 adds Q14-Q20, labelled with the AI assistant from zoomed frame strips; queries marked absent have no windows and the correct answer is NOT_FOUND.",
   "queries": [
     {
       "id": "Q01",
@@ -186,6 +186,71 @@
       ],
       "note": "seated behind the snack table until 9.0 s, rising at 9.5 s, standing by 10.0 to 10.5 s",
       "checked_by_author": false
+    },
+    {
+      "id": "Q14",
+      "absent": true,
+      "windows": [],
+      "note": "absent: V3 checked every 2 s; people walk on the gym floor but no bicycle or cyclist appears",
+      "checked_by_author": false
+    },
+    {
+      "id": "Q15",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "note": "the small sign on a slim black pole stands by the pale wall on the left of V1 for the whole clip (zoomed crop checked every 3 s)",
+      "checked_by_author": false
+    },
+    {
+      "id": "Q16",
+      "absent": true,
+      "windows": [],
+      "note": "absent: the only bus in V2 is white (Q02); no yellow school bus in V1-V4 checked every 2 s",
+      "checked_by_author": false
+    },
+    {
+      "id": "Q17",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "note": "light handbag on the black bench beside the seated person in a light top for the whole of V1 (zoomed crop checked every 3 s)",
+      "checked_by_author": false
+    },
+    {
+      "id": "Q18",
+      "absent": true,
+      "windows": [],
+      "note": "absent: V4 checked every 1 s around the table and every 2 s overall; nobody wears a helmet",
+      "checked_by_author": false
+    },
+    {
+      "id": "Q19",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 50.5,
+          "end_s": 52.0
+        }
+      ],
+      "note": "the customer in dark sunglasses reaches across the snack table and the seller in blue reaches back; hands meet at about 51.5-51.7 s (checked every 0.27 s). At 1.3-1.9 s and 7.5-8.0 s she only points at the table while the seller stays seated, so those moments are not counted",
+      "checked_by_author": false
+    },
+    {
+      "id": "Q20",
+      "absent": true,
+      "windows": [],
+      "note": "absent: V1 checked every 2 s; the pink bench is there but no bicycle",
+      "checked_by_author": false
     }
-  ]
+  ],
+  "checked_by_author": false
 }

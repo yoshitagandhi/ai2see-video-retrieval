@@ -15,10 +15,12 @@ import cv2
 import numpy as np
 import pytest
 
+from retrieval.check_answers import compare, score_file
 from retrieval.contact_sheet import read_frames_at
 from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, to_square
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
+from retrieval.rejection import RejectionRule, choose_threshold, content_words
 from retrieval.search import Searcher, load_queries, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
 
@@ -302,3 +304,55 @@ def test_focus_pooling_scores_tiles_with_the_target_only():
     assert mix_answer[0]["video_id"] == "bench_only"
     assert focus_answer[0]["video_id"] == "with_bag"
     assert details[0]["tile_prompt"] == "a small bag resting"
+
+
+class WordEncoder(FakeEncoder):
+    """Embeds text as the sum of one direction per known word, so dropping a word moves the score."""
+
+    WORDS = {"yellow": 0, "bus": 1, "white": 2}
+
+    def encode_texts(self, texts):
+        out = []
+        for text in texts:
+            vector = np.array([0.0, 0.0, 0.0, 0.1])
+            for word in text.lower().replace(".", " ").split():
+                if word in self.WORDS:
+                    vector[self.WORDS[word]] += 1.0
+            out.append(vector / np.linalg.norm(vector))
+        return np.array(out, np.float32)
+
+
+def test_leave_one_word_out_rejects_a_query_whose_colour_the_frame_contradicts():
+    """A white bus supports "bus" but not "yellow": removing "yellow" raises the score, so the query is rejected."""
+    white_bus = np.array([[[0.0, 1.0, 1.0, 0.0]]], np.float32) / np.sqrt(2)
+    frames = [{"video_id": "V2", "frame_index": 0, "time_s": 15.0}]
+    index = FrameIndex(white_bus, frames, {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    rule = RejectionRule("min_support", 0.0, "raw", "full")
+    queries = [{"id": "absent", "text": "Find a yellow bus."}, {"id": "present", "text": "Find a white bus."}]
+    answers, details = Searcher(index, WordEncoder(), "raw", "full").search(queries, rule=rule)
+    assert answers[0] == {"id": "absent", "status": "NOT_FOUND"}
+    assert details[0]["evidence"]["weakest_word"] == "yellow" and details[0]["evidence"]["min_support"] < 0
+    assert answers[1]["status"] == "FOUND" and answers[1]["time_s"] == 15.0
+    assert min(details[1]["evidence"]["word_support"].values()) > 0
+    assert content_words("Find a bright yellow school bus driving past the parked cars.") == [
+        "bright", "yellow", "school", "bus", "driving", "parked", "cars"]
+
+
+def test_threshold_choice_balances_kept_and_rejected():
+    result = choose_threshold([0.30, 0.25, 0.10, -0.05, 0.12], [True, True, True, False, False])
+    assert result["threshold"] == pytest.approx(0.185)
+    assert (result["wanted_kept"], result["unwanted_rejected"]) == (2, 2)
+    assert result["balanced_accuracy"] == pytest.approx(5 / 6, abs=1e-3)
+    with pytest.raises(ValueError):
+        choose_threshold([0.1, 0.2], [True, True])
+
+
+def test_answer_groups_and_changes():
+    labels = {"P": [{"video_id": "V1", "start_s": 0.0, "end_s": 5.0}], "A": []}
+    before = score_file([{"id": "P", "status": "FOUND", "video_id": "V1", "time_s": 2.0, "score": 0.3},
+                         {"id": "A", "status": "FOUND", "video_id": "V2", "time_s": 1.0, "score": 0.3}], labels)
+    after = score_file([{"id": "P", "status": "NOT_FOUND"}, {"id": "A", "status": "NOT_FOUND"}], labels)
+    assert before["per_query"] == {"P": "correct", "A": "false_match"}
+    assert after["counts"]["correct_reject"] == 1 and after["counts"]["missed"] == 1
+    changes = compare(before, after)
+    assert changes["false_matches_rejected"] == ["A"] and changes["genuine_matches_lost"] == ["P"]

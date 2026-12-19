@@ -1,0 +1,14 @@
+{
+  "feature": "mean_support",
+  "threshold": 0.00428,
+  "prompt_mode": "caption",
+  "pooling": "focus",
+  "chosen_on": "10 present + 10 absent calibration queries from eval/calibration_queries.json",
+  "calibration": {
+    "threshold": 0.00428,
+    "balanced_accuracy": 0.85,
+    "present_kept": 8,
+    "absent_rejected": 9,
+    "gap_in_std": 0.2281
+  }
+}

@@ -1,0 +1,154 @@
+"""Decide when a query has no matching evidence and should return NOT_FOUND.
+
+For each query the best frame is found as usual, then three evidence signals
+are computed:
+  top_score    the best frame's pooled cosine score
+  peak_z       how far the best frame stands above all frames for this query,
+               in standard deviations
+  min_support  leave-one-word-out evidence: each content word of the query is
+               removed in turn and the best frame is scored again. support(word)
+               = score(full query) - score(query without the word). A word the
+               frame shows lowers the score when removed (positive support); a
+               word the frame contradicts raises it (negative support). The
+               weakest word decides: a white bus does not support "yellow", and a
+               hallway with no helmet does not support "helmet".
+  mean_support the average support over all content words, a steadier but
+               less pointed version of the same test
+
+A rule is one signal and a threshold, chosen on a separate calibration set by
+retrieval/calibrate.py and stored as JSON. A query is answered FOUND only when
+its signal is at least the threshold.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from retrieval.index_store import FrameIndex
+from retrieval.search import LEADING_INSTRUCTION, Searcher
+
+logger = logging.getLogger(__name__)
+
+FEATURES = ("top_score", "peak_z", "min_support", "mean_support")
+STOPWORDS = {
+    "a", "an", "the", "of", "on", "in", "at", "to", "and", "or", "with", "near", "beside", "next",
+    "across", "behind", "between", "from", "toward", "towards", "as", "by", "into", "onto", "over",
+    "under", "its", "their", "his", "her", "is", "are", "be", "that", "this", "some", "someone",
+    "show", "find", "locate", "while", "after", "before", "who", "which", "past", "through", "up",
+}
+
+
+def content_words(text: str) -> list[str]:
+    """Words of the query that name things or properties, in order, without repeats."""
+    description = LEADING_INSTRUCTION.sub("", text).strip().rstrip(".")
+    words = []
+    for token in re.findall(r"[A-Za-z][A-Za-z'-]*", description):
+        lowered = token.lower()
+        if lowered not in STOPWORDS and len(lowered) > 1 and lowered not in words:
+            words.append(lowered)
+    return words
+
+
+def drop_word(text: str, word: str) -> str:
+    """The query with every occurrence of one word removed."""
+    without = re.sub(rf"(?i)\b{re.escape(word)}\b", " ", text)
+    return re.sub(r"\s+", " ", without).replace(" ,", ",").replace(" .", ".").strip()
+
+
+DEFAULT_RULE_PATH = Path(__file__).with_name("rejection_rule.json")
+
+
+@dataclass
+class RejectionRule:
+    """Answer NOT_FOUND when feature < threshold.
+
+    prompt_mode and pooling record the search settings the threshold was
+    calibrated with, because the scores move when either changes.
+    """
+
+    feature: str
+    threshold: float
+    prompt_mode: str = "caption"
+    pooling: str = "focus"
+
+    def accepts(self, features: dict) -> bool:
+        return features[self.feature] >= self.threshold
+
+    @classmethod
+    def load(cls, path: str | Path) -> "RejectionRule":
+        path = Path(path)
+        if not path.exists():
+            raise FileNotFoundError(f"No rejection rule at {path}; run python -m retrieval.calibrate first, or pass --no-reject")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data["feature"] not in FEATURES:
+            raise ValueError(f"Unknown rejection feature '{data['feature']}'")
+        return cls(data["feature"], float(data["threshold"]), data.get("prompt_mode", "caption"), data.get("pooling", "focus"))
+
+    def save(self, path: str | Path, extra: dict | None = None) -> None:
+        payload = {"feature": self.feature, "threshold": self.threshold,
+                   "prompt_mode": self.prompt_mode, "pooling": self.pooling, **(extra or {})}
+        Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def evidence_features(searcher: Searcher, text: str, scores: np.ndarray) -> dict:
+    """Signals for one query, given its pooled scores over every frame."""
+    best_row = int(np.argmax(scores))
+    spread = float(scores.std())
+    features = {
+        "top_score": float(scores[best_row]),
+        "peak_z": float((scores[best_row] - scores.mean()) / spread) if spread > 0 else 0.0,
+        "min_support": 0.0,
+        "mean_support": 0.0,
+        "weakest_word": None,
+        "word_support": {},
+    }
+    words = content_words(text)
+    if not words:
+        return features
+    one_frame = FrameIndex(searcher.index.embeddings[best_row:best_row + 1], [searcher.index.frames[best_row]], searcher.index.manifest)
+    probe = Searcher(one_frame, searcher.encoder, searcher.prompt_mode, searcher.pooling)
+    frame_scores = probe.score([text] + [drop_word(text, word) for word in words])[:, 0]
+    support = {word: round(float(frame_scores[0] - value), 5) for word, value in zip(words, frame_scores[1:])}
+    weakest = min(support, key=support.get)
+    features.update(min_support=support[weakest], mean_support=round(float(np.mean(list(support.values()))), 5),
+                    weakest_word=weakest, word_support=support)
+    return features
+
+
+def choose_threshold(values: list[float], wanted: list[bool]) -> dict:
+    """Pick the threshold on one signal that best separates answers to keep from answers to reject.
+
+    wanted is True where the answer should be kept (the query's evidence is
+    there and the top frame shows it). Every midpoint between neighbouring
+    calibration values is tried (plus one below the lowest, which accepts
+    everything). The score is balanced accuracy, the mean of the share of
+    wanted answers kept and the share of unwanted answers rejected, so a rule
+    cannot look good by rejecting everything. Ties go to the
+    threshold furthest from any calibration value (the widest gap), measured in
+    standard deviations of the signal so different signals can be compared.
+    """
+    values_array = np.asarray(values, dtype=float)
+    present_array = np.asarray(wanted, dtype=bool)
+    if present_array.all() or not present_array.any():
+        raise ValueError("Calibration needs answers both to keep and to reject")
+    ordered = np.unique(values_array)
+    candidates = [ordered[0] - 1e-6] + [(a + b) / 2 for a, b in zip(ordered[:-1], ordered[1:])]
+    spread = float(values_array.std()) or 1.0
+    best = None
+    for threshold in candidates:
+        accept = values_array >= threshold
+        kept = float(accept[present_array].mean())
+        rejected = float((~accept[~present_array]).mean())
+        gap = float(np.abs(values_array - threshold).min()) / spread
+        candidate = {"threshold": round(float(threshold), 5), "balanced_accuracy": round((kept + rejected) / 2, 4),
+                     "wanted_kept": int(accept[present_array].sum()), "unwanted_rejected": int((~accept[~present_array]).sum()),
+                     "gap_in_std": round(gap, 4)}
+        if best is None or (candidate["balanced_accuracy"], candidate["gap_in_std"]) > (best["balanced_accuracy"], best["gap_in_std"]):
+            best = candidate
+    return best

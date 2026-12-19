@@ -10,7 +10,9 @@ following are reported:
 Several indexes (for example built with different resize modes), prompt modes
 and view-pooling rules can be compared in one run, and a contact sheet of one
 query's top-ranked frames per setting can be drawn to compare the same evidence
-before and after a change. The labels are never used by main.py.
+before and after a change. Queries labelled absent (no windows) have no
+correct frame to rank, so they are skipped here and scored by
+retrieval/check_answers.py instead. The labels are never used by main.py.
 """
 
 from __future__ import annotations
@@ -104,7 +106,7 @@ def evaluate(
     poolings = poolings or ["full"]
     queries = load_queries(queries_path)
     truth = load_truth(truth_path)
-    labelled = [q for q in queries if q["id"] in truth]
+    labelled = [q for q in queries if truth.get(q["id"])]
     if not labelled:
         raise ValueError("None of the queries has a labelled window")
 

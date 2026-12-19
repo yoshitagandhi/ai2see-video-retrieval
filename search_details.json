@@ -3,15 +3,22 @@
   "pooling": "focus",
   "views_per_frame": 7,
   "weights_check": "match",
-  "model_load_s": 2.179,
+  "model_load_s": 2.596,
+  "rejection_rule": {
+    "path": "C:\\Users\\Yoshita\\Downloads\\Documents\\ai2see-video-retrieval\\retrieval\\rejection_rule.json",
+    "feature": "min_support",
+    "threshold": -0.01408
+  },
+  "search_all_queries_s": 13.558,
+  "not_found": 6,
   "warm_query_latency": {
-    "queries_timed": 65,
+    "queries_timed": 100,
     "rounds": 5,
-    "p50_ms": 69.43,
-    "p95_ms": 102.57,
-    "mean_ms": 75.38,
-    "max_ms": 111.75,
-    "batch_ms_per_query": 65.58,
+    "p50_ms": 68.93,
+    "p95_ms": 87.52,
+    "mean_ms": 70.99,
+    "max_ms": 127.34,
+    "batch_ms_per_query": 69.03,
     "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
   },
   "frames_searched": 480,
@@ -54,7 +61,23 @@
           "score": 0.28,
           "view": 4
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.282576322555542,
+        "peak_z": 1.202135443687439,
+        "min_support": -0.02238,
+        "mean_support": -0.00289,
+        "weakest_word": "area",
+        "word_support": {
+          "indoor": 0.01387,
+          "waiting": -0.0152,
+          "area": -0.02238,
+          "several": 0.00437,
+          "rows": 0.00633,
+          "benches": -0.00433
+        },
+        "accepted": false
+      }
     },
     {
       "id": "Q02",
@@ -92,7 +115,24 @@
           "score": 0.3365,
           "view": 5
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.3455352187156677,
+        "peak_z": 2.7772629261016846,
+        "min_support": -0.00601,
+        "mean_support": 0.01248,
+        "weakest_word": "foreground",
+        "word_support": {
+          "large": 0.00219,
+          "white": 0.00242,
+          "bus": 0.03317,
+          "passing": 0.00228,
+          "foreground": -0.00601,
+          "parking": 0.03732,
+          "lot": 0.01596
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q03",
@@ -130,7 +170,21 @@
           "score": 0.2926,
           "view": 5
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.3087519109249115,
+        "peak_z": 3.1707355976104736,
+        "min_support": -0.00331,
+        "mean_support": 0.01045,
+        "weakest_word": "parked",
+        "word_support": {
+          "riding": 0.01822,
+          "bicycle": 0.01837,
+          "parked": -0.00331,
+          "cars": 0.00851
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q04",
@@ -168,7 +222,23 @@
           "score": 0.215,
           "view": 5
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.21758437156677246,
+        "peak_z": 1.6562594175338745,
+        "min_support": -0.00848,
+        "mean_support": -0.00257,
+        "weakest_word": "person",
+        "word_support": {
+          "person": -0.00848,
+          "seated": 0.00657,
+          "pink": -0.0074,
+          "red": -0.00383,
+          "bench": -0.00819,
+          "window": 0.00589
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q05",
@@ -206,7 +276,24 @@
           "score": 0.2622,
           "view": 4
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.2655348479747772,
+        "peak_z": 2.763010025024414,
+        "min_support": -0.01619,
+        "mean_support": -0.00415,
+        "weakest_word": "foreground",
+        "word_support": {
+          "pedestrian": 0.00058,
+          "walking": -0.00113,
+          "left": -0.00247,
+          "foreground": -0.01619,
+          "bus": 0.00119,
+          "bicycle": -0.01466,
+          "gone": 0.00361
+        },
+        "accepted": false
+      }
     },
     {
       "id": "Q06",
@@ -244,7 +331,22 @@
           "score": 0.2195,
           "view": 5
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.22363677620887756,
+        "peak_z": 2.469090223312378,
+        "min_support": -0.00999,
+        "mean_support": 0.00163,
+        "weakest_word": "camouflage-pattern",
+        "word_support": {
+          "camouflage-pattern": -0.00999,
+          "backpack": 0.00769,
+          "resting": -0.00186,
+          "black": 0.01445,
+          "bench": -0.00214
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q07",
@@ -282,7 +384,25 @@
           "score": 0.2677,
           "view": 6
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.27128374576568604,
+        "peak_z": 1.9868521690368652,
+        "min_support": -0.00262,
+        "mean_support": 0.00126,
+        "weakest_word": "red",
+        "word_support": {
+          "small": 0.00399,
+          "red": -0.00262,
+          "fire": 7e-05,
+          "hydrant": 0.00392,
+          "grass": -0.0018,
+          "edge": -0.00095,
+          "parking": 0.00745,
+          "lot": 3e-05
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q08",
@@ -320,7 +440,23 @@
           "score": 0.2478,
           "view": 6
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.2532111406326294,
+        "peak_z": 2.1902809143066406,
+        "min_support": -0.01926,
+        "mean_support": 0.00016,
+        "weakest_word": "drink",
+        "word_support": {
+          "silver": -4e-05,
+          "drink": -0.01926,
+          "dispensers": 0.01766,
+          "table": -0.00881,
+          "gym": 0.00188,
+          "bleachers": 0.0095
+        },
+        "accepted": false
+      }
     },
     {
       "id": "Q09",
@@ -358,7 +494,23 @@
           "score": 0.2622,
           "view": 5
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.2648889124393463,
+        "peak_z": 2.095571994781494,
+        "min_support": -0.01376,
+        "mean_support": 0.00586,
+        "weakest_word": "table",
+        "word_support": {
+          "orange": 0.0057,
+          "snack": -0.00343,
+          "packets": 0.02178,
+          "folding": 0.00467,
+          "table": -0.01376,
+          "lockers": 0.02021
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q10",
@@ -396,7 +548,28 @@
           "score": 0.2873,
           "view": 5
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.28983455896377563,
+        "peak_z": 2.1378867626190186,
+        "min_support": -0.00501,
+        "mean_support": 0.00389,
+        "weakest_word": "top",
+        "word_support": {
+          "person": 0.00814,
+          "red": -0.00057,
+          "top": -0.00501,
+          "standing": 0.00472,
+          "wooden": -0.00291,
+          "gym": 0.02281,
+          "floor": 0.00854,
+          "left": 0.00484,
+          "entire": 0.00047,
+          "block": 0.00122,
+          "chairs": 0.00054
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q11",
@@ -434,7 +607,27 @@
           "score": 0.2311,
           "view": 6
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.2396409809589386,
+        "peak_z": 1.9619883298873901,
+        "min_support": -0.00863,
+        "mean_support": 0.00309,
+        "weakest_word": "green",
+        "word_support": {
+          "person": 0.00292,
+          "black": 0.01471,
+          "jacket": -0.00363,
+          "green": -0.00863,
+          "shoes": 0.00114,
+          "high": -0.00281,
+          "bun": -0.00603,
+          "bending": 0.009,
+          "bag": 0.00633,
+          "floor": 0.01791
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q12",
@@ -472,7 +665,24 @@
           "score": 0.2751,
           "view": 4
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.27916380763053894,
+        "peak_z": 2.259380340576172,
+        "min_support": -0.00467,
+        "mean_support": 0.00306,
+        "weakest_word": "blue",
+        "word_support": {
+          "light": -0.00052,
+          "blue": -0.00467,
+          "reaching": 0.0056,
+          "drinks": -0.00198,
+          "table": 0.00454,
+          "gym": 0.00447,
+          "bleachers": 0.01396
+        },
+        "accepted": true
+      }
     },
     {
       "id": "Q13",
@@ -510,7 +720,414 @@
           "score": 0.2796,
           "view": 5
         }
-      ]
+      ],
+      "evidence": {
+        "top_score": 0.2819755971431732,
+        "peak_z": 1.4888578653335571,
+        "min_support": -0.00038,
+        "mean_support": 0.01046,
+        "weakest_word": "snack",
+        "word_support": {
+          "person": 0.00607,
+          "blue": 0.00502,
+          "shirt": 0.0071,
+          "getting": 0.01945,
+          "chair": 0.03452,
+          "snack": -0.00038,
+          "table": 0.00143
+        },
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q14",
+      "text": "Show a cyclist riding across the wooden floor of the gym.",
+      "prompt": "a photo of a cyclist riding across the wooden floor of the gym",
+      "tile_prompt": "a photo of a cyclist riding across the wooden floor of the gym",
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 50.0,
+          "score": 0.3066,
+          "view": 1
+        },
+        {
+          "video_id": "V3",
+          "time_s": 45.5,
+          "score": 0.3017,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 50.5,
+          "score": 0.3009,
+          "view": 1
+        },
+        {
+          "video_id": "V3",
+          "time_s": 44.0,
+          "score": 0.3008,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 43.5,
+          "score": 0.3006,
+          "view": 4
+        }
+      ],
+      "evidence": {
+        "top_score": 0.30660513043403625,
+        "peak_z": 2.2284464836120605,
+        "min_support": -0.00962,
+        "mean_support": 0.0127,
+        "weakest_word": "wooden",
+        "word_support": {
+          "cyclist": 0.01206,
+          "riding": 0.00762,
+          "wooden": -0.00962,
+          "floor": -0.0013,
+          "gym": 0.05473
+        },
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q15",
+      "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+      "prompt": "a photo of the small freestanding sign on a slim black pole beside the pale wall in the waiting room",
+      "tile_prompt": "a photo of the small freestanding sign",
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 54.0,
+          "score": 0.2406,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 52.0,
+          "score": 0.2389,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 53.5,
+          "score": 0.2375,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 3.0,
+          "score": 0.2343,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 9.5,
+          "score": 0.2338,
+          "view": 6
+        }
+      ],
+      "evidence": {
+        "top_score": 0.24064043164253235,
+        "peak_z": 2.2200496196746826,
+        "min_support": -0.01094,
+        "mean_support": 0.00082,
+        "weakest_word": "sign",
+        "word_support": {
+          "small": -0.00157,
+          "freestanding": 0.00071,
+          "sign": -0.01094,
+          "slim": -0.00098,
+          "black": -0.00134,
+          "pole": 0.0003,
+          "pale": -0.00028,
+          "wall": 0.00328,
+          "waiting": 0.00357,
+          "room": 0.01549
+        },
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q16",
+      "text": "Find a bright yellow school bus driving past the parked cars.",
+      "prompt": "a photo of a bright yellow school bus driving past the parked cars",
+      "tile_prompt": "a photo of a bright yellow school bus driving past the parked cars",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 15.0,
+          "score": 0.3082,
+          "view": 5
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.5,
+          "score": 0.3063,
+          "view": 3
+        },
+        {
+          "video_id": "V2",
+          "time_s": 14.5,
+          "score": 0.3052,
+          "view": 5
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.5,
+          "score": 0.3028,
+          "view": 3
+        },
+        {
+          "video_id": "V2",
+          "time_s": 13.0,
+          "score": 0.3021,
+          "view": 5
+        }
+      ],
+      "evidence": {
+        "top_score": 0.3082294464111328,
+        "peak_z": 2.030329465866089,
+        "min_support": -0.01934,
+        "mean_support": 0.00131,
+        "weakest_word": "yellow",
+        "word_support": {
+          "bright": -0.01264,
+          "yellow": -0.01934,
+          "school": 0.00639,
+          "bus": 0.01177,
+          "driving": 0.01775,
+          "parked": 0.0014,
+          "cars": 0.00383
+        },
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q17",
+      "text": "Show a light-colored handbag on a black bench beside a seated person wearing a light top.",
+      "prompt": "a photo of a light-colored handbag on a black bench beside a seated person wearing a light top",
+      "tile_prompt": "a photo of a light-colored handbag",
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 54.0,
+          "score": 0.2115,
+          "view": 1
+        },
+        {
+          "video_id": "V4",
+          "time_s": 52.0,
+          "score": 0.2108,
+          "view": 1
+        },
+        {
+          "video_id": "V4",
+          "time_s": 52.5,
+          "score": 0.2108,
+          "view": 1
+        },
+        {
+          "video_id": "V4",
+          "time_s": 13.0,
+          "score": 0.2104,
+          "view": 1
+        },
+        {
+          "video_id": "V4",
+          "time_s": 1.5,
+          "score": 0.2091,
+          "view": 1
+        }
+      ],
+      "evidence": {
+        "top_score": 0.21154773235321045,
+        "peak_z": 1.3247029781341553,
+        "min_support": -0.00805,
+        "mean_support": 0.00114,
+        "weakest_word": "handbag",
+        "word_support": {
+          "light-colored": 0.00465,
+          "handbag": -0.00805,
+          "black": -0.00157,
+          "bench": -0.00092,
+          "seated": -0.00086,
+          "person": 0.00258,
+          "wearing": -0.00101,
+          "light": 0.01814,
+          "top": -0.00266
+        },
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q18",
+      "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+      "prompt": "a photo of a person in the locker-lined hallway wearing a bright yellow motorcycle helmet",
+      "tile_prompt": "a photo of a person in the locker-lined hallway wearing a bright yellow motorcycle helmet",
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 48.0,
+          "score": 0.2715,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 58.5,
+          "score": 0.2698,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 56.5,
+          "score": 0.2684,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 40.0,
+          "score": 0.2682,
+          "view": 6
+        },
+        {
+          "video_id": "V4",
+          "time_s": 57.0,
+          "score": 0.268,
+          "view": 6
+        }
+      ],
+      "evidence": {
+        "top_score": 0.27151814103126526,
+        "peak_z": 2.085355281829834,
+        "min_support": -0.01562,
+        "mean_support": -0.00084,
+        "weakest_word": "yellow",
+        "word_support": {
+          "person": -0.00699,
+          "locker-lined": 0.00811,
+          "hallway": 0.03887,
+          "wearing": -0.00825,
+          "bright": -0.01211,
+          "yellow": -0.01562,
+          "motorcycle": -0.00614,
+          "helmet": -0.0046
+        },
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q19",
+      "text": "Show an exchange across the snack table as the customer in dark sunglasses reaches toward the seller.",
+      "prompt": "a photo of an exchange across the snack table as the customer in dark sunglasses reaches toward the seller",
+      "tile_prompt": "a photo of an exchange across the snack table as the customer in dark sunglasses reaches toward the seller",
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 52.0,
+          "score": 0.262,
+          "view": 2
+        },
+        {
+          "video_id": "V4",
+          "time_s": 54.5,
+          "score": 0.2562,
+          "view": 2
+        },
+        {
+          "video_id": "V4",
+          "time_s": 45.5,
+          "score": 0.256,
+          "view": 2
+        },
+        {
+          "video_id": "V4",
+          "time_s": 54.0,
+          "score": 0.2558,
+          "view": 2
+        },
+        {
+          "video_id": "V4",
+          "time_s": 50.0,
+          "score": 0.2556,
+          "view": 5
+        }
+      ],
+      "evidence": {
+        "top_score": 0.26200079917907715,
+        "peak_z": 1.4915335178375244,
+        "min_support": -0.01083,
+        "mean_support": 0.00187,
+        "weakest_word": "sunglasses",
+        "word_support": {
+          "exchange": 0.00066,
+          "snack": 0.02622,
+          "table": 0.01092,
+          "customer": -0.01013,
+          "dark": 0.00706,
+          "sunglasses": -0.01083,
+          "reaches": 0.00094,
+          "seller": -0.00992
+        },
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q20",
+      "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+      "prompt": "a photo of a red bicycle parked beside the pink bench in the waiting room",
+      "tile_prompt": "a photo of a red bicycle parked",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 35.5,
+          "score": 0.2405,
+          "view": 6
+        },
+        {
+          "video_id": "V2",
+          "time_s": 35.0,
+          "score": 0.2389,
+          "view": 6
+        },
+        {
+          "video_id": "V2",
+          "time_s": 30.5,
+          "score": 0.2354,
+          "view": 4
+        },
+        {
+          "video_id": "V2",
+          "time_s": 32.0,
+          "score": 0.2323,
+          "view": 4
+        },
+        {
+          "video_id": "V2",
+          "time_s": 33.0,
+          "score": 0.2317,
+          "view": 5
+        }
+      ],
+      "evidence": {
+        "top_score": 0.24053102731704712,
+        "peak_z": 3.856494426727295,
+        "min_support": -0.01885,
+        "mean_support": -0.00349,
+        "weakest_word": "bicycle",
+        "word_support": {
+          "red": 0.00377,
+          "bicycle": -0.01885,
+          "parked": 0.00416,
+          "pink": -0.00719,
+          "bench": -0.00377,
+          "waiting": -0.00197,
+          "room": -0.00055
+        },
+        "accepted": false
+      }
     }
   ]
 }

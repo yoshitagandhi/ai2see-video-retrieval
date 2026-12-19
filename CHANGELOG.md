@@ -2,6 +2,23 @@
 
 Changes after each checkpoint are recorded here, newest first.
 
+## Checkpoint 3 (2026-12-19)
+
+- NOT_FOUND answers: `retrieval/rejection.py` measures leave-one-word-out evidence at the
+  best frame; `main.py search` answers `{"id", "status": "NOT_FOUND"}` when the weakest
+  content word has support below the calibrated threshold (`retrieval/rejection_rule.json`,
+  `min_support < -0.01408`). `--no-reject` restores the checkpoint 2 behaviour.
+- `retrieval/calibrate.py` chooses the signal and threshold on a calibration set (20 author
+  queries in `eval/calibration_queries.json` plus Q01 to Q13); Q14 to Q20 are held out.
+- `retrieval/check_answers.py` scores answers files including NOT_FOUND (correct, wrong
+  place, missed, false match, correct rejection) and lists the changes between two runs.
+- Labels for Q14 to Q20 (four absent); `evaluate.py` skips absent queries.
+- Results: 11/20 right decisions against 9/20 for the frozen baseline; held-out Q14 to Q20
+  4/7 against 1/7. Q16, Q18, Q20 rejected; Q05 lost; Q14 still a false match.
+- First calibration (author queries only) rejected; results kept in
+  `experiments/stage3_rejection/v1_own_set_only/`. Tests for the rule, the threshold choice
+  and answer grouping (20 tests).
+
 ## After checkpoint 2 (2026-12-19)
 
 - `--pooling focus` (new default): tiles are scored against the query's target phrase, the

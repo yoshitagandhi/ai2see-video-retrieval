@@ -416,3 +416,154 @@ p50 69.4 ms / p95 102.6 ms with identical answers (`mix`: 50.9 / 65.5 ms; baseli
 43.9 / 48.8 ms). Indexing cost is unchanged. A version that keeps the place words but drops only large objects would need
 an understanding of which context matters, which a simple phrase split does not have.
 
+
+## Checkpoint 3: say NOT_FOUND when the evidence is missing
+
+Seven queries were added (Q14 to Q20), for 20 in total over V1 to V4. Four describe things
+that are not in any clip. The system must now answer `{"id": ..., "status": "NOT_FOUND"}`
+when nothing matches, without rejecting real matches.
+
+### Labels for Q14 to Q20
+
+Drafted with the AI assistant from frame strips and added to `eval/ground_truth.json`
+(`checked_by_author: false` until the author confirms them):
+
+| Query | Label | How it was checked |
+|---|---|---|
+| Q14 cyclist on the gym floor | absent | V3 every 2 s: people walk on the floor, no bicycle |
+| Q15 small sign on a slim black pole, waiting room | V1 0 to 60 s | zoomed crop of V1's left wall every 3 s |
+| Q16 bright yellow school bus | absent | the only bus (V2) is white; all clips every 2 s |
+| Q17 light handbag on a black bench beside a seated person in a light top | V1 0 to 60 s | zoomed crop every 3 s |
+| Q18 person in a yellow motorcycle helmet, locker hallway | absent | V4 every 1 s around the table, every 2 s overall |
+| Q19 exchange across the snack table, customer in dark sunglasses | V4 50.5 to 52.0 s | every 0.27 s: hands meet across the table at about 51.5 s. At 1.3 to 1.9 s and 7.5 to 8.0 s she only points while the seller stays seated, so those are not counted |
+| Q20 red bicycle beside the pink bench | absent | V1 every 2 s |
+
+### Frozen baseline
+
+The checkpoint 2 code was run unchanged on all 20 queries (git tag `stage3-frozen-baseline`,
+commit a0a0f3a; `experiments/stage3_baseline/`). It always answers FOUND, so every absent
+query becomes a false match:
+
+| Subset | Correct | Wrong place | False match on absent | Right decisions |
+|---|---|---|---|---|
+| Q01 to Q13 | 8 | 5 | - | 8/13 |
+| Q14 to Q20 | 1 (Q19) | 2 (Q15, Q17 answered in V4) | 4 (Q14, Q16, Q18, Q20) | 1/7 |
+| All 20 | 9 | 7 | 4 | 9/20 |
+
+The absent queries do not score lower than real ones: Q14 (0.307) and Q16 (0.308) beat
+most correct answers, and Q16's frame is the white bus. A plain score threshold cannot work.
+
+### Rejection rule: leave-one-word-out evidence
+
+After the normal search, each content word of the query is removed in turn and the best
+frame is scored again (`retrieval/rejection.py`). support(word) = score(full query) -
+score(query without the word). A word the frame shows lowers the score when it is removed;
+a word the frame contradicts raises it. For Q16 at the white bus, removing "yellow" raises
+the score by 0.019, so "yellow" has support -0.019 and is the weakest word.
+
+Four signals were measured for every query: `top_score`, `peak_z` (how far the best frame
+stands above all 480 frames), `min_support` (the weakest word) and `mean_support`. A rule is
+one signal and a threshold, chosen by `retrieval/calibrate.py` for the best balanced accuracy
+(the mean of the share of answers to keep that are kept and the share of answers to reject
+that are rejected), so rejecting everything scores 0.5, not well.
+
+### Calibration attempt 1, rejected
+
+The first calibration set was 20 queries written for this purpose (`eval/calibration_queries.json`):
+10 things visible in the clips (the boom lift, the bleachers, the lockers) and 10 absent
+ones (a dog under a bench, a police car, a skateboarder in the gym). It chose
+`mean_support < 0.00428` (0.85 on calibration). On the 20 official queries it gave 6 right
+decisions against the baseline's 9: it rejected Q16, Q18 and Q20 but lost six correct
+answers (Q04, Q05, Q06, Q07, Q12, Q19). The calibration positives were large, whole-scene
+objects that CLIP agrees with easily; the official queries describe small objects and
+actions, whose words get lower support even when the frame is right. Results kept in
+`experiments/stage3_rejection/v1_own_set_only/`.
+
+### Calibration attempt 2, used
+
+Two changes:
+
+1. The target is whether the answer is trustworthy, not whether the object exists. An
+   answer is "keep" only when the evidence exists and the top frame shows it (inside a
+   labelled window, or in the named clip for the author's queries). Absent queries and
+   wrong-place answers are "reject", since returning them is a false match. Two of the
+   author's own present items (C01, C02) were answered from the wrong clip, so they count
+   as "reject".
+2. Calibration set: the 20 author queries plus Q01 to Q13, whose labels were checked in
+   earlier stages (33 items: 16 keep, 17 reject). Q14 to Q20 are the held-out set: never
+   used to fit the threshold.
+
+Disclosure: the decision to change the calibration was made after seeing attempt 1 fail on
+all 20 queries, Q14 to Q20 included. No threshold or word list was set by looking at
+Q14 to Q20, and their per-query signals were first printed after the final run.
+
+| Signal | Threshold | Balanced accuracy | Keep answers kept | Reject answers rejected |
+|---|---|---|---|---|
+| top_score | 0.2941 | 0.660 | 7/16 | 15/17 |
+| peak_z | 1.905 | 0.643 | 14/16 | 7/17 |
+| **min_support** | **-0.01408** | **0.704** | **15/16** | 8/17 |
+| mean_support | 0.0046 | 0.664 | 9/16 | 13/17 |
+
+Rule used: **NOT_FOUND when the weakest content word has support below -0.01408**, that
+is, when removing one word of the query raises the best frame's score by more than 0.014.
+Saved to `retrieval/rejection_rule.json` and loaded by `main.py search` by default
+(`--no-reject` restores the checkpoint 2 behaviour). The separation is modest (0.704), and
+the threshold sits only 0.04 standard deviations from the nearest calibration value, so it
+is fragile; it was kept because it gave up the fewest correct answers.
+
+### Results
+
+`python -m retrieval.check_answers`, `experiments/stage3_rejection/comparison.json`:
+
+| Subset | Setting | Correct | Wrong place | Missed | False match | Correct NOT_FOUND | Right decisions |
+|---|---|---|---|---|---|---|---|
+| Q01 to Q13 (calibration) | baseline | 8 | 5 | 0 | - | - | 8/13 |
+| | attempt 1 | 3 | 1 | 9 | - | - | 3/13 |
+| | **final** | 7 | 3 | 3 | - | - | 7/13 |
+| Q14 to Q20 (held out) | baseline | 1 | 2 | 0 | 4 | 0 | 1/7 |
+| | attempt 1 | 0 | 0 | 3 | 1 | 3 | 3/7 |
+| | **final** | 1 | 2 | 0 | 1 | 3 | **4/7** |
+| All 20 | baseline | 9 | 7 | 0 | 4 | 0 | 9/20 |
+| | **final** | 8 | 5 | 3 | 1 | 3 | **11/20** |
+
+From baseline to final:
+
+- False matches rejected: Q16, Q18, Q20 (held out), and the wrong-place answers to Q01 and
+  Q08 are withheld (calibration set).
+- Genuine match lost: Q05 (calibration set).
+- False match kept: Q14. Wrong places kept: Q10, Q11, Q13, Q15, Q17.
+
+### Visible evidence (`experiments/stage3_rejection/contact_sheet.jpg`)
+
+| Query | Final answer | Weakest word (support) | What the frame shows |
+|---|---|---|---|
+| Q16 yellow school bus | NOT_FOUND | yellow (-0.019) | the best frame was the white bus (V2 15.0 s) |
+| Q18 yellow motorcycle helmet | NOT_FOUND | yellow (-0.016) | the best frame was the locker hallway (V4 48.0 s) with nobody in a helmet |
+| Q20 red bicycle by the pink bench | NOT_FOUND | bicycle (-0.019) | the best frame was V2 35.5 s, the cyclist in the parking lot, not the waiting room |
+| Q14 cyclist on the gym floor | V3 50.0 s, kept | wooden (-0.010) | a person walking on the gym floor; "cyclist" and "riding" both have positive support, so CLIP takes a walking person as partly a cyclist |
+| Q19 exchange, customer in sunglasses | V4 52.0 s, kept, correct | sunglasses (-0.011) | the customer at the table at the end of the exchange |
+| Q15 sign on a black pole | V4 54.0 s, kept, wrong clip | sign (-0.011) | the locker hallway; the sign is in V1. The rule saw the doubt but not enough |
+| Q17 light handbag on a black bench | V4 54.0 s, kept, wrong clip | handbag (-0.008) | the locker hallway; the handbag is in V1 |
+| Q05 pedestrian after the bus and bicycle are gone | NOT_FOUND, lost | foreground (-0.016), bicycle (-0.015) | the right frame, rejected because the query names things that must be absent |
+
+Q05 is a structural limit of this rule: words inside "after the bus and bicycle are gone"
+describe things that should not be in the frame, so a correct frame contradicts them.
+Handling that needs the query split into a target and a time condition, which is the
+temporal work planned for Checkpoint 4.
+
+### Cost
+
+Indexing is unchanged. The evidence test scores the best frame again for every content
+word (5 to 10 extra prompts per query, each encoded twice with `focus` pooling). Searching
+all 20 queries with the test took 13.6 s on the laptop CPU, about 0.68 s per query,
+against about 69 ms per query (warm p50) for ranking alone. The prompts are encoded query by
+query; encoding all of them in one batch is the first optimisation for Checkpoint 4.
+
+### Limits
+
+- 33 calibration items is small; the threshold is close to several calibration values.
+- Q14 to Q20 labels were drafted with the AI assistant and still need the author's check.
+- The rule judges words one at a time, so it cannot reject a query whose words are each
+  plausible but whose combination is false (Q14: a walking person on a wooden gym floor).
+- Wrong-place answers whose words are all weakly supported (Q15, Q17) are kept; they are
+  retrieval errors more than rejection errors.

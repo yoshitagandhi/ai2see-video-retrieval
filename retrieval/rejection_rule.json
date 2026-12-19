@@ -1,0 +1,14 @@
+{
+  "feature": "min_support",
+  "threshold": -0.01408,
+  "prompt_mode": "caption",
+  "pooling": "focus",
+  "chosen_on": "33 calibration items: eval/calibration_queries.json plus Q01-Q13",
+  "calibration": {
+    "threshold": -0.01408,
+    "balanced_accuracy": 0.704,
+    "wanted_kept": 15,
+    "unwanted_rejected": 8,
+    "gap_in_std": 0.0424
+  }
+}

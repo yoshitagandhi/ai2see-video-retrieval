@@ -5,8 +5,10 @@
 
 index  samples every video in the folder, encodes the frames with CLIP and saves
        the index to disk (see retrieval/index_store.py for the file layout).
-search loads a saved index, answers every query with its single best frame and
-       writes a JSON array with one item per query, in input order.
+search loads a saved index, answers every query with its single best frame, or
+       NOT_FOUND when the calibrated rejection rule (retrieval/rejection.py)
+       finds no supporting evidence, and writes a JSON array with one item per
+       query, in input order.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import sys
 import time
 
 from retrieval.search import POOLING_MODES, PROMPT_MODES
+from retrieval.rejection import DEFAULT_RULE_PATH
 
 logger = logging.getLogger("main")
 
@@ -46,11 +49,15 @@ def run_query(args: argparse.Namespace) -> None:
     """Answer a queries file against a saved index."""
     from retrieval.search import run_search
 
+    rule_path = None if args.no_reject else args.reject_rule
     answers = run_search(
-        args.index, args.queries, args.out, args.details, args.prompt_mode, args.latency_rounds, args.pooling
+        args.index, args.queries, args.out, args.details, args.prompt_mode, args.latency_rounds, args.pooling, rule_path
     )
     for answer in answers:
-        logger.info("%s -> %s at %.1f s (score %.4f)", answer["id"], answer["video_id"], answer["time_s"], answer["score"])
+        if answer["status"] == "FOUND":
+            logger.info("%s -> %s at %.1f s (score %.4f)", answer["id"], answer["video_id"], answer["time_s"], answer["score"])
+        else:
+            logger.info("%s -> NOT_FOUND", answer["id"])
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -78,6 +85,9 @@ def build_parser() -> argparse.ArgumentParser:
     search_cmd.add_argument("--prompt-mode", choices=PROMPT_MODES, default="caption", help="How query text is given to CLIP")
     search_cmd.add_argument("--latency-rounds", type=int, default=5, help="Times each query is re-run for the latency figures")
     search_cmd.add_argument("--pooling", choices=POOLING_MODES, default="focus", help="How view scores become a frame score")
+    search_cmd.add_argument("--reject-rule", default=str(DEFAULT_RULE_PATH),
+                            help="Calibrated rejection rule JSON (written by python -m retrieval.calibrate)")
+    search_cmd.add_argument("--no-reject", action="store_true", help="Always answer FOUND, as in Stages 1 and 2")
     search_cmd.set_defaults(handler=run_query)
     return parser
 

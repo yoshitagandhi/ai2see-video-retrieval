@@ -1,0 +1,25 @@
+{
+  "description": "Calibration set for the Stage 3 rejection rule, written by the author and the AI assistant. None of these is one of the 20 official queries, so the official queries stay untouched by tuning. Present items were checked on frames every 2 s of the named video; absent items were checked against the same 2 s sheets of all four videos. Used only by retrieval/calibrate.py; main.py never reads this file.",
+  "queries": [
+    {"id": "C01", "present": true, "video_id": "V1", "text": "Find the black wall panel with a white scales-of-justice symbol in the waiting room."},
+    {"id": "C02", "present": true, "video_id": "V1", "text": "Show the tall white kiosk machines against the back wall of the waiting room."},
+    {"id": "C03", "present": true, "video_id": "V2", "text": "Find an orange boom lift parked among the cars in the parking lot."},
+    {"id": "C04", "present": true, "video_id": "V2", "text": "Show a dark red SUV parked at the edge of the grass."},
+    {"id": "C05", "present": true, "video_id": "V2", "text": "Find a dark blue SUV parked in the foreground of the parking lot."},
+    {"id": "C06", "present": true, "video_id": "V3", "text": "Show the basketball hoop hanging above the stage at the far end of the gym."},
+    {"id": "C07", "present": true, "video_id": "V3", "text": "Find the red bleacher benches in the foreground of the gym."},
+    {"id": "C08", "present": true, "video_id": "V4", "text": "Show the long row of pale lockers along the hallway wall."},
+    {"id": "C09", "present": true, "video_id": "V4", "text": "Find a man in a grey sweatshirt standing with his hands behind his back in the hallway."},
+    {"id": "C10", "present": true, "video_id": "V4", "text": "Show a grey trash can beside the snack table in the hallway."},
+    {"id": "N01", "present": false, "video_id": null, "text": "Find a dog lying under the black bench in the waiting room."},
+    {"id": "N02", "present": false, "video_id": null, "text": "Show a person carrying a surfboard through the waiting room."},
+    {"id": "N03", "present": false, "video_id": null, "text": "Find a green garbage truck driving through the parking lot."},
+    {"id": "N04", "present": false, "video_id": null, "text": "Show a police car with flashing lights in the parking lot."},
+    {"id": "N05", "present": false, "video_id": null, "text": "Find a person on a skateboard rolling across the gym floor."},
+    {"id": "N06", "present": false, "video_id": null, "text": "Show a basketball player dunking at the hoop in the gym."},
+    {"id": "N07", "present": false, "video_id": null, "text": "Find a child riding a scooter down the locker-lined hallway."},
+    {"id": "N08", "present": false, "video_id": null, "text": "Show a person in a bright orange safety vest at the snack table."},
+    {"id": "N09", "present": false, "video_id": null, "text": "Find a blue umbrella open beside the pink bench in the waiting room."},
+    {"id": "N10", "present": false, "video_id": null, "text": "Show a white horse standing in the parking lot."}
+  ]
+}

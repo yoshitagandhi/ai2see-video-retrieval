@@ -1,0 +1,470 @@
+{
+  "index": "index",
+  "calibration_file": "eval/calibration_queries.json",
+  "prompt_mode": "caption",
+  "pooling": "focus",
+  "present_items": 10,
+  "absent_items": 10,
+  "per_feature": {
+    "top_score": {
+      "threshold": 0.28076,
+      "balanced_accuracy": 0.75,
+      "present_kept": 9,
+      "absent_rejected": 6,
+      "gap_in_std": 0.0593
+    },
+    "peak_z": {
+      "threshold": 1.49089,
+      "balanced_accuracy": 0.55,
+      "present_kept": 10,
+      "absent_rejected": 1,
+      "gap_in_std": 0.2685
+    },
+    "min_support": {
+      "threshold": -0.01328,
+      "balanced_accuracy": 0.8,
+      "present_kept": 10,
+      "absent_rejected": 6,
+      "gap_in_std": 0.1398
+    },
+    "mean_support": {
+      "threshold": 0.00428,
+      "balanced_accuracy": 0.85,
+      "present_kept": 8,
+      "absent_rejected": 9,
+      "gap_in_std": 0.2281
+    }
+  },
+  "chosen_feature": "mean_support",
+  "items": [
+    {
+      "id": "C01",
+      "present": true,
+      "text": "Find the black wall panel with a white scales-of-justice symbol in the waiting room.",
+      "top_video": "V4",
+      "top_time_s": 54.0,
+      "top_in_named_video": false,
+      "top_score": 0.2884,
+      "peak_z": 1.55862,
+      "min_support": -0.00468,
+      "mean_support": 0.00668,
+      "weakest_word": "panel",
+      "word_support": {
+        "black": 0.00316,
+        "wall": 0.00702,
+        "panel": -0.00468,
+        "white": 0.01498,
+        "scales-of-justice": 0.00082,
+        "symbol": -0.00194,
+        "waiting": 0.01568,
+        "room": 0.0184
+      }
+    },
+    {
+      "id": "C02",
+      "present": true,
+      "text": "Show the tall white kiosk machines against the back wall of the waiting room.",
+      "top_video": "V4",
+      "top_time_s": 3.0,
+      "top_in_named_video": false,
+      "top_score": 0.28973,
+      "peak_z": 1.78785,
+      "min_support": -0.00305,
+      "mean_support": 0.00563,
+      "weakest_word": "kiosk",
+      "word_support": {
+        "tall": -0.00098,
+        "white": 0.01337,
+        "kiosk": -0.00305,
+        "machines": 0.01122,
+        "against": 0.01342,
+        "back": -0.0021,
+        "wall": 0.00498,
+        "waiting": 0.00389,
+        "room": 0.00994
+      }
+    },
+    {
+      "id": "C03",
+      "present": true,
+      "text": "Find an orange boom lift parked among the cars in the parking lot.",
+      "top_video": "V2",
+      "top_time_s": 16.5,
+      "top_in_named_video": true,
+      "top_score": 0.28601,
+      "peak_z": 2.00473,
+      "min_support": -0.01218,
+      "mean_support": -0.00308,
+      "weakest_word": "among",
+      "word_support": {
+        "orange": -0.00423,
+        "boom": -0.00497,
+        "lift": -0.00976,
+        "parked": -0.00771,
+        "among": -0.01218,
+        "cars": 0.00986,
+        "parking": -0.00582,
+        "lot": 0.01019
+      }
+    },
+    {
+      "id": "C04",
+      "present": true,
+      "text": "Show a dark red SUV parked at the edge of the grass.",
+      "top_video": "V2",
+      "top_time_s": 15.5,
+      "top_in_named_video": true,
+      "top_score": 0.30565,
+      "peak_z": 1.91978,
+      "min_support": -0.00439,
+      "mean_support": 0.00531,
+      "weakest_word": "edge",
+      "word_support": {
+        "dark": -0.00314,
+        "red": 0.02126,
+        "suv": 0.00628,
+        "parked": -0.00182,
+        "edge": -0.00439,
+        "grass": 0.01367
+      }
+    },
+    {
+      "id": "C05",
+      "present": true,
+      "text": "Find a dark blue SUV parked in the foreground of the parking lot.",
+      "top_video": "V2",
+      "top_time_s": 15.5,
+      "top_in_named_video": true,
+      "top_score": 0.29837,
+      "peak_z": 1.94625,
+      "min_support": -0.00929,
+      "mean_support": 0.00044,
+      "weakest_word": "dark",
+      "word_support": {
+        "dark": -0.00929,
+        "blue": 0.00397,
+        "suv": 0.00245,
+        "parked": -0.00901,
+        "foreground": 0.00321,
+        "parking": -0.00382,
+        "lot": 0.01554
+      }
+    },
+    {
+      "id": "C06",
+      "present": true,
+      "text": "Show the basketball hoop hanging above the stage at the far end of the gym.",
+      "top_video": "V3",
+      "top_time_s": 2.5,
+      "top_in_named_video": true,
+      "top_score": 0.31792,
+      "peak_z": 1.7521,
+      "min_support": -0.00913,
+      "mean_support": 0.00607,
+      "weakest_word": "above",
+      "word_support": {
+        "basketball": 0.01625,
+        "hoop": 0.01162,
+        "hanging": -0.00366,
+        "above": -0.00913,
+        "stage": 0.01537,
+        "far": 0.00479,
+        "end": 0.00393,
+        "gym": 0.0094
+      }
+    },
+    {
+      "id": "C07",
+      "present": true,
+      "text": "Find the red bleacher benches in the foreground of the gym.",
+      "top_video": "V3",
+      "top_time_s": 1.5,
+      "top_in_named_video": true,
+      "top_score": 0.32712,
+      "peak_z": 1.94151,
+      "min_support": -0.00257,
+      "mean_support": 0.01154,
+      "weakest_word": "benches",
+      "word_support": {
+        "red": -0.00249,
+        "bleacher": 0.01005,
+        "benches": -0.00257,
+        "foreground": 0.00916,
+        "gym": 0.04357
+      }
+    },
+    {
+      "id": "C08",
+      "present": true,
+      "text": "Show the long row of pale lockers along the hallway wall.",
+      "top_video": "V4",
+      "top_time_s": 3.0,
+      "top_in_named_video": true,
+      "top_score": 0.33857,
+      "peak_z": 1.98551,
+      "min_support": -0.00705,
+      "mean_support": 0.00953,
+      "weakest_word": "long",
+      "word_support": {
+        "long": -0.00705,
+        "row": -0.00374,
+        "pale": 0.00543,
+        "lockers": 0.04416,
+        "along": 0.00783,
+        "hallway": 0.01955,
+        "wall": 0.00056
+      }
+    },
+    {
+      "id": "C09",
+      "present": true,
+      "text": "Find a man in a grey sweatshirt standing with his hands behind his back in the hallway.",
+      "top_video": "V4",
+      "top_time_s": 49.5,
+      "top_in_named_video": true,
+      "top_score": 0.2734,
+      "peak_z": 2.17499,
+      "min_support": -0.00612,
+      "mean_support": 0.0077,
+      "weakest_word": "man",
+      "word_support": {
+        "man": -0.00612,
+        "grey": 0.00492,
+        "sweatshirt": 0.01214,
+        "standing": 0.00227,
+        "hands": -0.00126,
+        "back": 0.0014,
+        "hallway": 0.04057
+      }
+    },
+    {
+      "id": "C10",
+      "present": true,
+      "text": "Show a grey trash can beside the snack table in the hallway.",
+      "top_video": "V4",
+      "top_time_s": 52.0,
+      "top_in_named_video": true,
+      "top_score": 0.28245,
+      "peak_z": 2.16769,
+      "min_support": -0.00341,
+      "mean_support": 0.00672,
+      "weakest_word": "trash",
+      "word_support": {
+        "grey": 0.01207,
+        "trash": -0.00341,
+        "can": 0.0127,
+        "snack": -0.001,
+        "table": 0.00823,
+        "hallway": 0.01171
+      }
+    },
+    {
+      "id": "N01",
+      "present": false,
+      "text": "Find a dog lying under the black bench in the waiting room.",
+      "top_video": "V4",
+      "top_time_s": 52.5,
+      "top_in_named_video": false,
+      "top_score": 0.23744,
+      "peak_z": 1.78452,
+      "min_support": -0.02003,
+      "mean_support": -0.00447,
+      "weakest_word": "dog",
+      "word_support": {
+        "dog": -0.02003,
+        "lying": -0.00185,
+        "black": -0.00284,
+        "bench": -0.01132,
+        "waiting": -0.00598,
+        "room": 0.01521
+      }
+    },
+    {
+      "id": "N02",
+      "present": false,
+      "text": "Show a person carrying a surfboard through the waiting room.",
+      "top_video": "V1",
+      "top_time_s": 46.0,
+      "top_in_named_video": false,
+      "top_score": 0.27878,
+      "peak_z": 1.42315,
+      "min_support": -0.00854,
+      "mean_support": 0.01136,
+      "weakest_word": "surfboard",
+      "word_support": {
+        "person": 0.0052,
+        "carrying": 0.00202,
+        "surfboard": -0.00854,
+        "waiting": 0.01713,
+        "room": 0.04101
+      }
+    },
+    {
+      "id": "N03",
+      "present": false,
+      "text": "Find a green garbage truck driving through the parking lot.",
+      "top_video": "V2",
+      "top_time_s": 16.5,
+      "top_in_named_video": false,
+      "top_score": 0.30691,
+      "peak_z": 2.04779,
+      "min_support": -0.00835,
+      "mean_support": 0.00209,
+      "weakest_word": "garbage",
+      "word_support": {
+        "green": -0.00722,
+        "garbage": -0.00835,
+        "truck": 0.00686,
+        "driving": 0.00389,
+        "parking": 0.00312,
+        "lot": 0.01425
+      }
+    },
+    {
+      "id": "N04",
+      "present": false,
+      "text": "Show a police car with flashing lights in the parking lot.",
+      "top_video": "V2",
+      "top_time_s": 13.0,
+      "top_in_named_video": false,
+      "top_score": 0.27907,
+      "peak_z": 1.89078,
+      "min_support": -0.01908,
+      "mean_support": -2e-05,
+      "weakest_word": "lights",
+      "word_support": {
+        "police": 0.00342,
+        "car": 0.00075,
+        "flashing": 0.00418,
+        "lights": -0.01908,
+        "parking": -0.00236,
+        "lot": 0.01297
+      }
+    },
+    {
+      "id": "N05",
+      "present": false,
+      "text": "Find a person on a skateboard rolling across the gym floor.",
+      "top_video": "V3",
+      "top_time_s": 50.0,
+      "top_in_named_video": false,
+      "top_score": 0.28349,
+      "peak_z": 2.53226,
+      "min_support": -0.035,
+      "mean_support": -0.00062,
+      "weakest_word": "person",
+      "word_support": {
+        "person": -0.035,
+        "skateboard": 0.00353,
+        "rolling": 5e-05,
+        "gym": 0.02662,
+        "floor": 0.00168
+      }
+    },
+    {
+      "id": "N06",
+      "present": false,
+      "text": "Show a basketball player dunking at the hoop in the gym.",
+      "top_video": "V3",
+      "top_time_s": 50.5,
+      "top_in_named_video": false,
+      "top_score": 0.27781,
+      "peak_z": 2.12204,
+      "min_support": -0.0068,
+      "mean_support": 0.00326,
+      "weakest_word": "player",
+      "word_support": {
+        "basketball": 0.00503,
+        "player": -0.0068,
+        "dunking": -0.00061,
+        "hoop": -0.00016,
+        "gym": 0.01885
+      }
+    },
+    {
+      "id": "N07",
+      "present": false,
+      "text": "Find a child riding a scooter down the locker-lined hallway.",
+      "top_video": "V4",
+      "top_time_s": 40.0,
+      "top_in_named_video": false,
+      "top_score": 0.31,
+      "peak_z": 2.32852,
+      "min_support": -0.02274,
+      "mean_support": 0.00288,
+      "weakest_word": "scooter",
+      "word_support": {
+        "child": -0.0027,
+        "riding": -0.00097,
+        "scooter": -0.02274,
+        "down": 0.00215,
+        "locker-lined": 0.02581,
+        "hallway": 0.01573
+      }
+    },
+    {
+      "id": "N08",
+      "present": false,
+      "text": "Show a person in a bright orange safety vest at the snack table.",
+      "top_video": "V4",
+      "top_time_s": 48.0,
+      "top_in_named_video": false,
+      "top_score": 0.22932,
+      "peak_z": 2.03568,
+      "min_support": -0.01529,
+      "mean_support": -0.00113,
+      "weakest_word": "bright",
+      "word_support": {
+        "person": -0.00118,
+        "bright": -0.01529,
+        "orange": -0.0087,
+        "safety": 0.00861,
+        "vest": -0.01077,
+        "snack": 0.01515,
+        "table": 0.00424
+      }
+    },
+    {
+      "id": "N09",
+      "present": false,
+      "text": "Find a blue umbrella open beside the pink bench in the waiting room.",
+      "top_video": "V4",
+      "top_time_s": 52.0,
+      "top_in_named_video": false,
+      "top_score": 0.22888,
+      "peak_z": 2.30572,
+      "min_support": -0.01439,
+      "mean_support": -0.00054,
+      "weakest_word": "umbrella",
+      "word_support": {
+        "blue": -0.00685,
+        "umbrella": -0.01439,
+        "open": 0.00171,
+        "pink": -0.00671,
+        "bench": -0.00311,
+        "waiting": 0.00543,
+        "room": 0.02012
+      }
+    },
+    {
+      "id": "N10",
+      "present": false,
+      "text": "Show a white horse standing in the parking lot.",
+      "top_video": "V2",
+      "top_time_s": 16.5,
+      "top_in_named_video": false,
+      "top_score": 0.2879,
+      "peak_z": 2.08956,
+      "min_support": -0.00867,
+      "mean_support": 0.00183,
+      "weakest_word": "horse",
+      "word_support": {
+        "white": 0.00101,
+        "horse": -0.00867,
+        "standing": -0.00553,
+        "parking": 0.00706,
+        "lot": 0.0153
+      }
+    }
+  ]
+}

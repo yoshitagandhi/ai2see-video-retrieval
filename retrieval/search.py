@@ -147,8 +147,13 @@ class Searcher:
             record["view"] = int(view)
         return record
 
-    def search(self, queries: list[dict], top_k: int = 5) -> tuple[list[dict], list[dict]]:
-        """Return the answers in input order, plus top-k details for analysis."""
+    def search(self, queries: list[dict], top_k: int = 5, rule=None) -> tuple[list[dict], list[dict]]:
+        """Return the answers in input order, plus top-k details for analysis.
+
+        With a rejection rule (retrieval.rejection.RejectionRule), each query's
+        evidence signals are measured at its best frame and the answer becomes
+        {"id", "status": "NOT_FOUND"} when the rule does not accept them.
+        """
         if not queries:
             return [], []
         scores, views = self.pool(self.view_scores([query["text"] for query in queries]))
@@ -156,13 +161,25 @@ class Searcher:
         for query, row_scores, row_views in zip(queries, scores, views):
             ranked = np.argsort(-row_scores, kind="stable")[:top_k]
             best = self.frame_record(int(ranked[0]), row_scores[ranked[0]])
-            answers.append({"id": query["id"], "status": "FOUND", **best})
+            evidence = None
+            if rule is None:
+                answers.append({"id": query["id"], "status": "FOUND", **best})
+            else:
+                from retrieval.rejection import evidence_features
+
+                evidence = evidence_features(self, query["text"], row_scores)
+                evidence["accepted"] = rule.accepts(evidence)
+                if evidence["accepted"]:
+                    answers.append({"id": query["id"], "status": "FOUND", **best})
+                else:
+                    answers.append({"id": query["id"], "status": "NOT_FOUND"})
             details.append({
                 "id": query["id"],
                 "text": query["text"],
                 "prompt": to_prompt(query["text"], self.prompt_mode),
                 "tile_prompt": to_prompt(target_phrase(query["text"]), self.prompt_mode) if self.pooling == "focus" else None,
                 "top": [self.frame_record(int(row), row_scores[row], row_views[row]) for row in ranked],
+                "evidence": evidence,
             })
         return answers, details
 
@@ -213,7 +230,7 @@ def check_weights(manifest_encoder: dict, encoder) -> str:
 
 def run_search(
     index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
-    latency_rounds: int = 5, pooling: str = "full",
+    latency_rounds: int = 5, pooling: str = "full", rule_path=None,
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -226,8 +243,18 @@ def run_search(
     load_seconds = time.perf_counter() - start
     weights_check = check_weights(index.manifest["encoder"], encoder)
 
+    rule = None
+    if rule_path:
+        from retrieval.rejection import RejectionRule
+
+        rule = RejectionRule.load(rule_path)
+        if (rule.prompt_mode, rule.pooling) != (prompt_mode, pooling):
+            logger.warning("Rejection rule was calibrated with %s/%s but search uses %s/%s",
+                           rule.prompt_mode, rule.pooling, prompt_mode, pooling)
     searcher = Searcher(index, encoder, prompt_mode, pooling)
-    answers, details = searcher.search(queries)
+    start = time.perf_counter()
+    answers, details = searcher.search(queries, rule=rule)
+    search_seconds = time.perf_counter() - start
 
     Path(out_path).write_text(json.dumps(answers, indent=2), encoding="utf-8")
     logger.info("Wrote %d answers to %s", len(answers), out_path)
@@ -239,6 +266,10 @@ def run_search(
             "views_per_frame": int(index.embeddings.shape[1]),
             "weights_check": weights_check,
             "model_load_s": round(load_seconds, 3),
+            "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,
+                                                         "threshold": rule.threshold},
+            "search_all_queries_s": round(search_seconds, 3),
+            "not_found": sum(answer["status"] == "NOT_FOUND" for answer in answers),
             "warm_query_latency": searcher.measure_latency(queries, latency_rounds),
             "frames_searched": len(index.frames),
             "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
@@ -264,7 +295,10 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     answers = run_search(args.index, args.queries, args.out, args.details, args.prompt_mode, pooling=args.pooling)
     for answer in answers:
-        logger.info("%s -> %s at %.1f s (score %.4f)", answer["id"], answer["video_id"], answer["time_s"], answer["score"])
+        if answer["status"] == "FOUND":
+            logger.info("%s -> %s at %.1f s (score %.4f)", answer["id"], answer["video_id"], answer["time_s"], answer["score"])
+        else:
+            logger.info("%s -> NOT_FOUND", answer["id"])
 
 
 if __name__ == "__main__":

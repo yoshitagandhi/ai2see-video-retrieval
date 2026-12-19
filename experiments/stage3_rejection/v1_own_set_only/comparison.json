@@ -1,0 +1,193 @@
+{
+  "baseline": {
+    "all": {
+      "counts": {
+        "correct": 9,
+        "wrong_location": 7,
+        "missed": 0,
+        "false_match": 4,
+        "correct_reject": 0,
+        "right_decisions": 9,
+        "queries": 20
+      },
+      "per_query": {
+        "Q01": "wrong_location",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "correct",
+        "Q05": "correct",
+        "Q06": "correct",
+        "Q07": "correct",
+        "Q08": "wrong_location",
+        "Q09": "correct",
+        "Q10": "wrong_location",
+        "Q11": "wrong_location",
+        "Q12": "correct",
+        "Q13": "wrong_location",
+        "Q14": "false_match",
+        "Q15": "wrong_location",
+        "Q16": "false_match",
+        "Q17": "wrong_location",
+        "Q18": "false_match",
+        "Q19": "correct",
+        "Q20": "false_match"
+      }
+    },
+    "Q01-Q13": {
+      "counts": {
+        "correct": 8,
+        "wrong_location": 5,
+        "missed": 0,
+        "false_match": 0,
+        "correct_reject": 0,
+        "right_decisions": 8,
+        "queries": 13
+      },
+      "per_query": {
+        "Q01": "wrong_location",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "correct",
+        "Q05": "correct",
+        "Q06": "correct",
+        "Q07": "correct",
+        "Q08": "wrong_location",
+        "Q09": "correct",
+        "Q10": "wrong_location",
+        "Q11": "wrong_location",
+        "Q12": "correct",
+        "Q13": "wrong_location"
+      }
+    },
+    "Q14-Q20": {
+      "counts": {
+        "correct": 1,
+        "wrong_location": 2,
+        "missed": 0,
+        "false_match": 4,
+        "correct_reject": 0,
+        "right_decisions": 1,
+        "queries": 7
+      },
+      "per_query": {
+        "Q14": "false_match",
+        "Q15": "wrong_location",
+        "Q16": "false_match",
+        "Q17": "wrong_location",
+        "Q18": "false_match",
+        "Q19": "correct",
+        "Q20": "false_match"
+      }
+    }
+  },
+  "updated": {
+    "all": {
+      "counts": {
+        "correct": 3,
+        "wrong_location": 1,
+        "missed": 12,
+        "false_match": 1,
+        "correct_reject": 3,
+        "right_decisions": 6,
+        "queries": 20
+      },
+      "per_query": {
+        "Q01": "missed",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "missed",
+        "Q05": "missed",
+        "Q06": "missed",
+        "Q07": "missed",
+        "Q08": "missed",
+        "Q09": "correct",
+        "Q10": "missed",
+        "Q11": "missed",
+        "Q12": "missed",
+        "Q13": "wrong_location",
+        "Q14": "false_match",
+        "Q15": "missed",
+        "Q16": "correct_reject",
+        "Q17": "missed",
+        "Q18": "correct_reject",
+        "Q19": "missed",
+        "Q20": "correct_reject"
+      }
+    },
+    "Q01-Q13": {
+      "counts": {
+        "correct": 3,
+        "wrong_location": 1,
+        "missed": 9,
+        "false_match": 0,
+        "correct_reject": 0,
+        "right_decisions": 3,
+        "queries": 13
+      },
+      "per_query": {
+        "Q01": "missed",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "missed",
+        "Q05": "missed",
+        "Q06": "missed",
+        "Q07": "missed",
+        "Q08": "missed",
+        "Q09": "correct",
+        "Q10": "missed",
+        "Q11": "missed",
+        "Q12": "missed",
+        "Q13": "wrong_location"
+      }
+    },
+    "Q14-Q20": {
+      "counts": {
+        "correct": 0,
+        "wrong_location": 0,
+        "missed": 3,
+        "false_match": 1,
+        "correct_reject": 3,
+        "right_decisions": 3,
+        "queries": 7
+      },
+      "per_query": {
+        "Q14": "false_match",
+        "Q15": "missed",
+        "Q16": "correct_reject",
+        "Q17": "missed",
+        "Q18": "correct_reject",
+        "Q19": "missed",
+        "Q20": "correct_reject"
+      }
+    }
+  },
+  "changes": {
+    "from": "baseline",
+    "to": "updated",
+    "false_matches_rejected": [
+      "Q16",
+      "Q18",
+      "Q20"
+    ],
+    "genuine_matches_lost": [
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q12",
+      "Q19"
+    ],
+    "wrong_answers_withheld": [
+      "Q01",
+      "Q08",
+      "Q10",
+      "Q11",
+      "Q15",
+      "Q17"
+    ],
+    "false_matches_kept": [
+      "Q14"
+    ],
+    "other_changes": []
+  }
+}

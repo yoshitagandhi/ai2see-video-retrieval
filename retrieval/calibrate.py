@@ -1,0 +1,166 @@
+"""Choose the rejection rule on a calibration set, keeping the newest queries for testing.
+
+    python -m retrieval.calibrate --index index_tiles --calibration eval/calibration_queries.json \
+        --extra-queries queries.json --extra-ids Q01-Q13
+
+The calibration set is the author's own present/absent queries
+(eval/calibration_queries.json) plus, optionally, official queries from
+earlier stages with their labelled windows (--extra-ids). For every item the
+normal search runs and the evidence signals of retrieval/rejection.py are
+measured at its best frame. An answer is "wanted" when the evidence exists and
+the best frame shows it: for the author's present items, the top frame is in the
+named video; for official items, it lies inside a labelled window. Absent items
+and wrong answers are "unwanted", because returning them is a false match.
+For each signal the threshold with the best balanced accuracy is found, and the
+signal that separates wanted from unwanted answers best (ties: widest gap)
+becomes the rule, saved to retrieval/rejection_rule.json, which main.py search
+loads by default. Queries not named in --extra-ids are never read here.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from retrieval.index_store import load_index
+from retrieval.rejection import DEFAULT_RULE_PATH, FEATURES, RejectionRule, choose_threshold, evidence_features
+from retrieval.search import POOLING_MODES, PROMPT_MODES, Searcher, load_queries
+
+logger = logging.getLogger(__name__)
+
+
+def load_calibration(path: str | Path) -> list[dict]:
+    """Read the author's calibration queries: id, text, present and (for present ones) video_id."""
+    items = json.loads(Path(path).read_text(encoding="utf-8"))["queries"]
+    for item in items:
+        if not {"id", "text", "present"} <= set(item):
+            raise ValueError(f"Calibration item needs id, text and present: {item}")
+    return items
+
+
+def expand_ids(spec: str | None) -> list[str]:
+    """'Q01-Q13' or 'Q01,Q02' into a list of IDs."""
+    if not spec:
+        return []
+    ids = []
+    for part in spec.split(","):
+        if "-" in part:
+            start, end = part.split("-")
+            prefix = start.rstrip("0123456789")
+            width = len(start) - len(prefix)
+            ids += [f"{prefix}{number:0{width}d}" for number in range(int(start[len(prefix):]), int(end[len(prefix):]) + 1)]
+        else:
+            ids.append(part.strip())
+    return ids
+
+
+def official_items(queries_path, truth_path, ids: list[str]) -> list[dict]:
+    """Official queries named in ids, with their labelled windows (empty means absent)."""
+    if not ids:
+        return []
+    queries = {q["id"]: q for q in load_queries(queries_path)}
+    truth = {str(item["id"]): item["windows"] for item in json.loads(Path(truth_path).read_text(encoding="utf-8"))["queries"]}
+    missing = [query_id for query_id in ids if query_id not in queries or query_id not in truth]
+    if missing:
+        raise ValueError(f"No query text or label for {missing}")
+    return [{"id": query_id, "text": queries[query_id]["text"], "present": bool(truth[query_id]), "windows": truth[query_id]}
+            for query_id in ids]
+
+
+def answer_wanted(item: dict, top: dict) -> bool:
+    """True when the evidence exists and the top frame shows it."""
+    if not item["present"]:
+        return False
+    if "windows" in item:
+        return any(top["video_id"] == w["video_id"] and w["start_s"] <= top["time_s"] <= w["end_s"] for w in item["windows"])
+    return top["video_id"] == item.get("video_id")
+
+
+def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", pooling: str = "focus") -> tuple[RejectionRule, dict]:
+    """Measure every signal on the calibration items and pick the rule."""
+    from retrieval.encoder import ClipEncoder
+
+    index = load_index(index_dir)
+    encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
+    searcher = Searcher(index, encoder, prompt_mode, pooling)
+    scores = searcher.score([item["text"] for item in items])
+
+    rows = []
+    for item, row_scores in zip(items, scores):
+        features = evidence_features(searcher, item["text"], row_scores)
+        top = index.frames[int(np.argmax(row_scores))]
+        rows.append({
+            "id": item["id"], "present": item["present"], "wanted": answer_wanted(item, top), "text": item["text"],
+            "top_video": top["video_id"], "top_time_s": top["time_s"],
+            **{name: round(features[name], 5) for name in FEATURES},
+            "weakest_word": features["weakest_word"], "word_support": features["word_support"],
+        })
+
+    wanted = [row["wanted"] for row in rows]
+    per_feature = {name: choose_threshold([row[name] for row in rows], wanted) for name in FEATURES}
+    chosen = max(FEATURES, key=lambda name: (per_feature[name]["balanced_accuracy"], per_feature[name]["gap_in_std"]))
+    rule = RejectionRule(chosen, per_feature[chosen]["threshold"], prompt_mode, pooling)
+    report = {
+        "index": str(index_dir),
+        "prompt_mode": prompt_mode,
+        "pooling": pooling,
+        "calibration_ids": [row["id"] for row in rows],
+        "wanted_answers": sum(wanted),
+        "unwanted_answers": len(wanted) - sum(wanted),
+        "per_feature": per_feature,
+        "chosen_feature": chosen,
+        "items": rows,
+    }
+    return rule, report
+
+
+def main() -> int:
+    """Command line: calibrate and save the rejection rule."""
+    parser = argparse.ArgumentParser(description="Calibrate the NOT_FOUND rejection rule.")
+    parser.add_argument("--index", required=True)
+    parser.add_argument("--calibration", default="eval/calibration_queries.json", help="The author's own present/absent queries")
+    parser.add_argument("--extra-queries", default="queries.json", help="Official queries file, used only for --extra-ids")
+    parser.add_argument("--extra-ids", default=None, help="Official query IDs to add to calibration, e.g. Q01-Q13")
+    parser.add_argument("--truth", default="eval/ground_truth.json")
+    parser.add_argument("--prompt-mode", choices=PROMPT_MODES, default="caption")
+    parser.add_argument("--pooling", choices=POOLING_MODES, default="focus")
+    parser.add_argument("--out", default=str(DEFAULT_RULE_PATH), help="Where to save the chosen rule")
+    parser.add_argument("--report", default=None, help="Optional JSON with every item's signals")
+    args = parser.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    try:
+        items = load_calibration(args.calibration) + official_items(args.extra_queries, args.truth, expand_ids(args.extra_ids))
+        rule, report = calibrate(args.index, items, args.prompt_mode, args.pooling)
+    except (FileNotFoundError, ValueError, KeyError) as error:
+        logger.error("%s", error)
+        return 1
+
+    rule.save(args.out, {"chosen_on": f"{len(items)} calibration items: {args.calibration}"
+                                      + (f" plus {args.extra_ids}" if args.extra_ids else ""),
+                         "calibration": report["per_feature"][rule.feature]})
+    if args.report:
+        Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.report).write_text(json.dumps(report, indent=2), encoding="utf-8")
+
+    print("\nid   present wanted top      top_score peak_z  min_support mean_support weakest word")
+    for row in report["items"]:
+        print(f"{row['id']:4} {str(row['present']):7} {str(row['wanted']):6} {row['top_video']}@{row['top_time_s']:<5} "
+              f"{row['top_score']:<9.4f} {row['peak_z']:<7.3f} {row['min_support']:<11.4f} {row['mean_support']:<12.4f} "
+              f"{row['weakest_word']}")
+    print(f"\nfeature       threshold  balanced acc  wanted kept   unwanted rejected  gap (std)")
+    for name, result in report["per_feature"].items():
+        print(f"{name:13} {result['threshold']:<10} {result['balanced_accuracy']:<13} "
+              f"{result['wanted_kept']}/{report['wanted_answers']:<11} {result['unwanted_rejected']}/{report['unwanted_answers']:<16} "
+              f"{result['gap_in_std']}")
+    print(f"\nchosen rule: NOT_FOUND when {rule.feature} < {rule.threshold}  (saved to {args.out})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

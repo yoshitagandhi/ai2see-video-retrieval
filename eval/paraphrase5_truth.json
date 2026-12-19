@@ -1,0 +1,101 @@
+{
+  "description": "Fifth reworded-query check, written before prompt templates and the object check were run. 'source' names the official query whose window is copied, or says how an own window was set. U07-U12 are absent (checked against the 2 s frame sheets of all four clips). Never used to choose or fit anything.",
+  "queries": [
+    {
+      "id": "U01",
+      "source": "Q02",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 13.5,
+          "end_s": 22.5
+        }
+      ]
+    },
+    {
+      "id": "U02",
+      "source": "Q03",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 29.0,
+          "end_s": 38.5
+        }
+      ]
+    },
+    {
+      "id": "U03",
+      "source": "Q04",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "U04",
+      "source": "Q17",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "U05",
+      "source": "own: chairs visible in V3 at every 2 s sample",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "U06",
+      "source": "own: pedestrian near the red SUV or crossing left from 40 s on the 2 s sheet",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 40.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "U07",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "U08",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "U09",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "U10",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "U11",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "U12",
+      "absent": true,
+      "windows": []
+    }
+  ]
+}

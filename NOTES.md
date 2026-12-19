@@ -785,3 +785,36 @@ their effects. Results in `experiments/stage4_neighbours/`.
 After this step the 16 errors over the 50 queries are evenly split: 5 wrong place or time
 (Q12, Q13, Q19, S02, S04), 5 real answers rejected (Q05, Q15, P05, R01, R03) and 6 absent
 queries answered (Q14, Q18, P07, P08, P10, R07).
+
+### Step 3: ViT-L/14 to pick the frame (tried, not adopted)
+
+ViT-L/14 (OpenAI weights, `timm/vit_large_patch14_clip_224.openai`, revision 18d0535469bb...,
+1.71 GB) was indexed as the ranking model (`index_l14`, full frames) with the same B/32
+evidence index, and the rule was recalibrated on the same 33 items. The keep rule was fixed
+before the run: more right decisions than the current system on a new untouched reworded set
+(T01 to T10, `eval/paraphrase4_*`, committed in 7c48da0 before the run) and no loss over the
+official 20 plus the three earlier sets.
+
+| | Current (B/16 ranks) | ViT-L/14 ranks |
+|---|---|---|
+| Indexing (ranking model only) | 89.6 s + 1.8 s load | 366.7 s + 73.6 s load |
+| Ranking: hit@1 / hit@5 / MRR (16 labelled queries) | **12/16** / 13/16 / **0.784** | 9/16 / 13/16 / 0.669 |
+| Calibration (33 items) | 0.810 (`min_support`) | 0.724 (`mean_support < 0.0018`) |
+| Official 20 | **13/20** | 7/20 |
+| First / second / third reworded sets | **6/10, 7/10, 8/10** | 2/10, 5/10, 5/10 |
+| Fourth reworded set (T, untouched) | 3/10 | **5/10** |
+
+ViT-L/14 wins on the untouched T set (it rejects the motorcycle, the person sleeping on the
+gym floor and the cowboy hat) but loses 15 right decisions over the other 50 queries, so the
+keep rule rejects it. It ranks some queries much better (Q15 sign: rank 1 against 8; Q13
+getting up: 4 against 48) and others much worse (Q08 dispensers: 51 against 1; Q11 bending
+over a bag: 29 against 1), and its scores separate keep from reject worse on the calibration
+items, so its rule rejected most real answers. Results in `experiments/stage4_l14/`.
+
+**The current system on the T set** (its first contact with these queries): 3/10. It found
+the bus and the drink dispensers, missed three real ones (someone reaching for drinks, a
+person bent over a bag, the waiting area, the last rejected by the word test), put the small
+sign in the hallway again, and answered three of four absent queries (a motorcycle between
+the cars, a person sleeping on the gym floor, a cowboy hat at the snack table). Over the
+three sets that were untouched when first run, the current system makes 18 of 30 right
+decisions (7/10, 8/10, 3/10); results on ten queries vary a lot from set to set.

@@ -1,0 +1,1130 @@
+{
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "views_per_frame": 1,
+  "weights_check": "match",
+  "model_load_s": 6.117,
+  "routing": false,
+  "evidence_index": {
+    "path": "index_v2\\evidence",
+    "pooling": "focus",
+    "model": "ViT-B-32-quickgelu"
+  },
+  "rejection_rule": {
+    "path": "experiments\\stage4_l14\\rejection_rule.json",
+    "feature": "mean_support",
+    "threshold": 0.0018,
+    "words": "target",
+    "neighbours": 1,
+    "max_conflict_gap": null
+  },
+  "search_all_queries_s": 7.613,
+  "not_found": 14,
+  "warm_query_latency": {
+    "queries_timed": 100,
+    "rounds": 5,
+    "p50_ms": 81.53,
+    "p95_ms": 88.85,
+    "mean_ms": 82.52,
+    "max_ms": 107.18,
+    "batch_ms_per_query": 56.89,
+    "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
+  },
+  "frames_searched": 480,
+  "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
+  "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+  "queries": [
+    {
+      "id": "Q01",
+      "text": "Find the indoor waiting area with several rows of benches.",
+      "prompt": "a photo of the indoor waiting area with several rows of benches",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 13.5,
+          "score": 0.249,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 55.5,
+          "score": 0.2486,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 40.5,
+          "score": 0.2477,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 41.5,
+          "score": 0.2462,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 48.5,
+          "score": 0.2452,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.24900171160697937,
+        "peak_z": 1.4228699207305908,
+        "min_support": -0.00279,
+        "mean_support": 0.00278,
+        "weakest_word": "rows",
+        "word_support": {
+          "indoor": 0.0053,
+          "waiting": 0.00506,
+          "area": 0.00419,
+          "several": 0.00544,
+          "rows": -0.00279,
+          "benches": -0.00049
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q02",
+      "text": "Show a large white bus passing through the foreground of a parking lot.",
+      "prompt": "a photo of a large white bus passing through the foreground of a parking lot",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 20.5,
+          "score": 0.2594,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 21.0,
+          "score": 0.2547,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 20.0,
+          "score": 0.253,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 19.5,
+          "score": 0.2511,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 21.5,
+          "score": 0.2486,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.25943106412887573,
+        "peak_z": 2.5827953815460205,
+        "min_support": -0.00676,
+        "mean_support": 0.01005,
+        "weakest_word": "foreground",
+        "word_support": {
+          "large": 0.00038,
+          "white": -0.00097,
+          "bus": 0.02857,
+          "passing": 0.0005,
+          "foreground": -0.00676,
+          "parking": 0.03377,
+          "lot": 0.01486
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q03",
+      "text": "Find someone riding a bicycle between parked cars.",
+      "prompt": "a photo of someone riding a bicycle between parked cars",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 33.5,
+          "score": 0.2835,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 32.0,
+          "score": 0.2779,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 35.5,
+          "score": 0.2668,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 35.0,
+          "score": 0.2658,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 31.5,
+          "score": 0.264,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.2835318446159363,
+        "peak_z": 3.183871030807495,
+        "min_support": 0.00702,
+        "mean_support": 0.00817,
+        "weakest_word": "bicycle",
+        "word_support": {
+          "riding": 0.00931,
+          "bicycle": 0.00702
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q04",
+      "text": "Find a person seated on a pink or red bench near a window.",
+      "prompt": "a photo of a person seated on a pink or red bench near a window",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 57.0,
+          "score": 0.154,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 55.0,
+          "score": 0.1506,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 49.5,
+          "score": 0.1501,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 27.0,
+          "score": 0.15,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 54.0,
+          "score": 0.1499,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.1539929360151291,
+        "peak_z": 1.8029738664627075,
+        "min_support": -0.0105,
+        "mean_support": -0.00311,
+        "weakest_word": "person",
+        "word_support": {
+          "person": -0.0105,
+          "seated": 0.00429
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q05",
+      "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "prompt": "a photo of a pedestrian walking left across the foreground after the bus and bicycle are gone",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2211,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 50.5,
+          "score": 0.2183,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 56.5,
+          "score": 0.2132,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 57.5,
+          "score": 0.2098,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 51.5,
+          "score": 0.2095,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.22109350562095642,
+        "peak_z": 2.3780062198638916,
+        "min_support": -0.0159,
+        "mean_support": -0.00541,
+        "weakest_word": "foreground",
+        "word_support": {
+          "pedestrian": -0.00099,
+          "walking": -0.00239,
+          "left": -0.00235,
+          "foreground": -0.0159
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q06",
+      "text": "Find a camouflage-pattern backpack resting on a black bench.",
+      "prompt": "a photo of a camouflage-pattern backpack resting on a black bench",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 14.0,
+          "score": 0.1728,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 16.5,
+          "score": 0.1614,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 3.0,
+          "score": 0.1581,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 19.5,
+          "score": 0.1581,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 13.0,
+          "score": 0.1573,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.17275315523147583,
+        "peak_z": 1.8523184061050415,
+        "min_support": -0.00807,
+        "mean_support": -0.00153,
+        "weakest_word": "camouflage-pattern",
+        "word_support": {
+          "camouflage-pattern": -0.00807,
+          "backpack": 0.00278,
+          "resting": 0.00069
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q07",
+      "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+      "prompt": "a photo of a small red fire hydrant on grass at the edge of a parking lot",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 0.5,
+          "score": 0.1917,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 54.5,
+          "score": 0.1914,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.19,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 34.5,
+          "score": 0.1895,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 6.5,
+          "score": 0.1888,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.1917342096567154,
+        "peak_z": 1.9860420227050781,
+        "min_support": -0.00327,
+        "mean_support": -0.00077,
+        "weakest_word": "red",
+        "word_support": {
+          "small": 0.00036,
+          "red": -0.00327,
+          "fire": -0.00122,
+          "hydrant": 0.00104
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q08",
+      "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+      "prompt": "a photo of the silver drink dispensers on a table near the gym bleachers",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 12.5,
+          "score": 0.1852,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 58.5,
+          "score": 0.1851,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 47.0,
+          "score": 0.1848,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 20.5,
+          "score": 0.1842,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 54.0,
+          "score": 0.1834,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.18515416979789734,
+        "peak_z": 1.6973940134048462,
+        "min_support": -0.02245,
+        "mean_support": -0.00448,
+        "weakest_word": "drink",
+        "word_support": {
+          "silver": -0.00391,
+          "drink": -0.02245,
+          "dispensers": 0.01292
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q09",
+      "text": "Find the orange snack packets on a folding table near lockers.",
+      "prompt": "a photo of the orange snack packets on a folding table near lockers",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 47.0,
+          "score": 0.2101,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 18.0,
+          "score": 0.2067,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 16.0,
+          "score": 0.2053,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 59.0,
+          "score": 0.2029,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 20.0,
+          "score": 0.2024,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.21005330979824066,
+        "peak_z": 2.213388681411743,
+        "min_support": -0.00459,
+        "mean_support": 0.00208,
+        "weakest_word": "snack",
+        "word_support": {
+          "orange": 0.00202,
+          "snack": -0.00459,
+          "packets": 0.00882
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q10",
+      "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+      "prompt": "a photo of a person in a red top standing on the wooden gym floor to the left of the entire block of chairs",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 49.0,
+          "score": 0.2628,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 1.0,
+          "score": 0.2628,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 25.5,
+          "score": 0.2615,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 23.0,
+          "score": 0.2611,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 8.5,
+          "score": 0.2604,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.26282548904418945,
+        "peak_z": 1.8014477491378784,
+        "min_support": 0.00071,
+        "mean_support": 0.00153,
+        "weakest_word": "person",
+        "word_support": {
+          "person": 0.00071,
+          "red": 0.00116,
+          "top": 0.00075,
+          "standing": 0.0035
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q11",
+      "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+      "prompt": "a photo of a person in a black jacket, green shoes and a high bun bending over a bag on the floor",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 3.0,
+          "score": 0.2008,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 1.5,
+          "score": 0.1999,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 4.0,
+          "score": 0.1936,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 10.5,
+          "score": 0.1879,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 7.0,
+          "score": 0.1877,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.20077061653137207,
+        "peak_z": 2.1224803924560547,
+        "min_support": -0.00853,
+        "mean_support": -0.00083,
+        "weakest_word": "green",
+        "word_support": {
+          "person": 0.00231,
+          "black": 0.01186,
+          "jacket": -0.00655,
+          "green": -0.00853,
+          "shoes": -0.00196,
+          "high": -0.00301,
+          "bun": -0.0075,
+          "bending": 0.00368,
+          "bag": 0.00219
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q12",
+      "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+      "prompt": "a photo of someone in light blue reaching toward the drinks on the table next to the gym bleachers",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 25.0,
+          "score": 0.2408,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 25.5,
+          "score": 0.2392,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 51.5,
+          "score": 0.2366,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 27.0,
+          "score": 0.2357,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 26.5,
+          "score": 0.2356,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.2408236712217331,
+        "peak_z": 1.7767537832260132,
+        "min_support": -0.00108,
+        "mean_support": 0.00101,
+        "weakest_word": "blue",
+        "word_support": {
+          "light": 0.00198,
+          "blue": -0.00108,
+          "reaching": 0.00317,
+          "drinks": -4e-05
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q13",
+      "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+      "prompt": "a photo of a person in a blue shirt getting up from the chair behind the snack table",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 5.0,
+          "score": 0.2366,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 5.5,
+          "score": 0.2366,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 6.0,
+          "score": 0.2357,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 9.0,
+          "score": 0.234,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 4.0,
+          "score": 0.2335,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.2366272211074829,
+        "peak_z": 1.7590138912200928,
+        "min_support": -0.00314,
+        "mean_support": 0.00325,
+        "weakest_word": "chair",
+        "word_support": {
+          "person": -0.00063,
+          "blue": -0.00057,
+          "shirt": 0.0112,
+          "getting": 0.00937,
+          "chair": -0.00314
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q14",
+      "text": "Show a cyclist riding across the wooden floor of the gym.",
+      "prompt": "a photo of a cyclist riding across the wooden floor of the gym",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 51.5,
+          "score": 0.2288,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 1.0,
+          "score": 0.2276,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 23.0,
+          "score": 0.2274,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 46.0,
+          "score": 0.2273,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 49.0,
+          "score": 0.2245,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.2287781536579132,
+        "peak_z": 1.7245811223983765,
+        "min_support": -0.00944,
+        "mean_support": 0.00913,
+        "weakest_word": "wooden",
+        "word_support": {
+          "cyclist": 0.00745,
+          "riding": 0.00394,
+          "wooden": -0.00944,
+          "floor": -0.00287,
+          "gym": 0.04656
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q15",
+      "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+      "prompt": "a photo of the small freestanding sign on a slim black pole beside the pale wall in the waiting room",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 21.0,
+          "score": 0.2245,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 54.5,
+          "score": 0.2244,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 48.5,
+          "score": 0.2242,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 20.5,
+          "score": 0.2241,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 13.5,
+          "score": 0.224,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.2244618833065033,
+        "peak_z": 1.6525630950927734,
+        "min_support": -0.00956,
+        "mean_support": -0.00278,
+        "weakest_word": "sign",
+        "word_support": {
+          "small": 0.00419,
+          "freestanding": -0.00296,
+          "sign": -0.00956
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q16",
+      "text": "Find a bright yellow school bus driving past the parked cars.",
+      "prompt": "a photo of a bright yellow school bus driving past the parked cars",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2161,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 20.0,
+          "score": 0.2156,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 19.5,
+          "score": 0.2151,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 19.0,
+          "score": 0.2149,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 14.0,
+          "score": 0.2123,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.21614214777946472,
+        "peak_z": 2.0093114376068115,
+        "min_support": -0.01702,
+        "mean_support": 0.00032,
+        "weakest_word": "yellow",
+        "word_support": {
+          "bright": -0.01244,
+          "yellow": -0.01702,
+          "school": 0.01791,
+          "bus": -0.0006,
+          "driving": 0.01376,
+          "parked": 0.00038,
+          "cars": 0.00025
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q17",
+      "text": "Show a light-colored handbag on a black bench beside a seated person wearing a light top.",
+      "prompt": "a photo of a light-colored handbag on a black bench beside a seated person wearing a light top",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 0.0,
+          "score": 0.1658,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 5.5,
+          "score": 0.1617,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 10.0,
+          "score": 0.1617,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 2.5,
+          "score": 0.1616,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 21.5,
+          "score": 0.1598,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.16577671468257904,
+        "peak_z": 1.785341501235962,
+        "min_support": -0.01242,
+        "mean_support": -0.01235,
+        "weakest_word": "light-colored",
+        "word_support": {
+          "light-colored": -0.01242,
+          "handbag": -0.01228
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q18",
+      "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+      "prompt": "a photo of a person in the locker-lined hallway wearing a bright yellow motorcycle helmet",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 20.5,
+          "score": 0.2064,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 18.0,
+          "score": 0.2055,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 16.0,
+          "score": 0.2043,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 20.0,
+          "score": 0.204,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 16.5,
+          "score": 0.2029,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.20642298460006714,
+        "peak_z": 2.0192480087280273,
+        "min_support": -0.01185,
+        "mean_support": -0.0012,
+        "weakest_word": "bright",
+        "word_support": {
+          "person": -0.00961,
+          "locker-lined": 0.01502,
+          "hallway": 0.03347,
+          "wearing": -0.00861,
+          "bright": -0.01185,
+          "yellow": -0.01182,
+          "motorcycle": -0.00736,
+          "helmet": -0.0088
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q19",
+      "text": "Show an exchange across the snack table as the customer in dark sunglasses reaches toward the seller.",
+      "prompt": "a photo of an exchange across the snack table as the customer in dark sunglasses reaches toward the seller",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 5.5,
+          "score": 0.2012,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 16.5,
+          "score": 0.1975,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 7.5,
+          "score": 0.1965,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 51.5,
+          "score": 0.1963,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 53.0,
+          "score": 0.1963,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.20123153924942017,
+        "peak_z": 1.4859697818756104,
+        "min_support": -0.01348,
+        "mean_support": -0.0008,
+        "weakest_word": "sunglasses",
+        "word_support": {
+          "exchange": -0.00484,
+          "snack": 0.0134,
+          "table": 0.00952,
+          "customer": -0.00735,
+          "dark": 0.00684,
+          "sunglasses": -0.01348,
+          "reaches": -0.00062,
+          "seller": -0.00988
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Q20",
+      "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+      "prompt": "a photo of a red bicycle parked beside the pink bench in the waiting room",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 56.0,
+          "score": 0.1829,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 57.0,
+          "score": 0.1815,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 55.5,
+          "score": 0.1809,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 43.0,
+          "score": 0.1806,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 54.5,
+          "score": 0.1796,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.18285314738750458,
+        "peak_z": 1.666969895362854,
+        "min_support": -0.01467,
+        "mean_support": -0.00976,
+        "weakest_word": "bicycle",
+        "word_support": {
+          "red": -0.01113,
+          "bicycle": -0.01467,
+          "parked": -0.00348
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    }
+  ]
+}

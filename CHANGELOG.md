@@ -4,6 +4,9 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## After checkpoint 3 (2026-12-19)
 
+- Tried ViT-L/14 as the ranking model: better on the untouched fourth reworded set (5/10
+  against 3/10) but 15 right decisions worse over the other 50 queries and about 4 times
+  slower to index; not adopted. Fourth reworded set `eval/paraphrase4_*` added.
 - Word test averaged over the chosen frame and one sampled frame on each side (`neighbours`
   in the rule, `--neighbours` in calibrate, default 1). Default rule now `words=target`,
   `neighbours=1`, `min_support < -0.01258`. Untouched third reworded set 8/10 (was 7/10);

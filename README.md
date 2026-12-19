@@ -18,8 +18,8 @@ not there, scored against hand-labelled windows in `eval/ground_truth.json`): 13
 right decisions (10 correct frames, 3 correct NOT_FOUND), against 11 of 20 for
 checkpoint 3 (ViT-B/32 alone) and 9 of 20 for the checkpoint 2 system. Measurements,
 before/after evidence, rejected attempts and the remaining failures are in `NOTES.md`.
-On reworded queries written before each change was run it makes the right decision on 7
-of 10 (`eval/paraphrase2_queries.json`) and 8 of 10 (`eval/paraphrase3_queries.json`).
+On three sets of ten reworded queries, each untouched when first run, it makes 18 of 30 right
+decisions (7, 8 and 3 per set; `eval/paraphrase2_*`, `eval/paraphrase3_*`, `eval/paraphrase4_*`).
 
 ![Contact sheet](contact_sheet.jpg)
 

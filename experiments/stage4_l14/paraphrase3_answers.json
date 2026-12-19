@@ -1,0 +1,57 @@
+[
+  {
+    "id": "S01",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 19.5,
+    "score": 0.2391
+  },
+  {
+    "id": "S02",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 33.5,
+    "score": 0.2905
+  },
+  {
+    "id": "S03",
+    "status": "NOT_FOUND"
+  },
+  {
+    "id": "S04",
+    "status": "NOT_FOUND"
+  },
+  {
+    "id": "S05",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 0.5,
+    "score": 0.1855
+  },
+  {
+    "id": "S06",
+    "status": "NOT_FOUND"
+  },
+  {
+    "id": "S07",
+    "status": "NOT_FOUND"
+  },
+  {
+    "id": "S08",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 3.5,
+    "score": 0.2578
+  },
+  {
+    "id": "S09",
+    "status": "NOT_FOUND"
+  },
+  {
+    "id": "S10",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 58.0,
+    "score": 0.2337
+  }
+]

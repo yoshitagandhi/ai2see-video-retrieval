@@ -1,0 +1,209 @@
+{
+  "setup": "main.py default search",
+  "text_pass": "trimmed",
+  "queries_file": "queries.json",
+  "queries_sha256": "5f442d95209adb95b624e128b6a3802ca4690fe532cdf4d17c497b641a87d4f1",
+  "index": "index",
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "cpu_count": 12,
+    "torch": "2.16.0+cpu",
+    "torch_threads": 6,
+    "open_clip": "4.3.0",
+    "device": "cpu"
+  },
+  "frames": {
+    "search_index": 480,
+    "evidence_index": 480,
+    "views_per_frame": {
+      "search_index": 1,
+      "evidence_index": 7
+    }
+  },
+  "build_recorded": {
+    "indexes": [
+      {
+        "model": "ViT-B-16-quickgelu",
+        "frames": null,
+        "total_s": 99.46,
+        "timing_s": {
+          "indexing_total": 97.086,
+          "clip_encoding": 86.511,
+          "decoding_and_preprocessing": 10.576,
+          "model_load": 2.371
+        }
+      },
+      {
+        "model": "ViT-B-32-quickgelu",
+        "frames": null,
+        "total_s": 167.26,
+        "timing_s": {
+          "indexing_total": 165.182,
+          "clip_encoding": 155.049,
+          "decoding_and_preprocessing": 10.133,
+          "model_load": 2.075
+        }
+      }
+    ],
+    "total_s": 266.72
+  },
+  "disk_bytes": 7923633,
+  "warm": {
+    "passes": 3,
+    "queries_per_pass": 24,
+    "timings": 72,
+    "p50_ms": 153.89,
+    "p95_ms": 266.96,
+    "mean_ms": 162.79,
+    "max_ms": 334.53,
+    "pass_seconds": [
+      4.03,
+      3.82,
+      3.87
+    ],
+    "per_query_ms": {
+      "Q01": [
+        139.2,
+        152.9,
+        146.4
+      ],
+      "Q02": [
+        175.5,
+        161.7,
+        171.2
+      ],
+      "Q03": [
+        91.7,
+        102.6,
+        91.2
+      ],
+      "Q04": [
+        101.2,
+        111.1,
+        106.4
+      ],
+      "Q05": [
+        149.8,
+        160.9,
+        150.3
+      ],
+      "Q06": [
+        112.9,
+        121.6,
+        116.4
+      ],
+      "Q07": [
+        143.9,
+        140.0,
+        147.6
+      ],
+      "Q08": [
+        113.1,
+        129.8,
+        117.0
+      ],
+      "Q09": [
+        115.1,
+        114.3,
+        109.9
+      ],
+      "Q10": [
+        175.3,
+        167.3,
+        163.6
+      ],
+      "Q11": [
+        263.1,
+        255.9,
+        269.0
+      ],
+      "Q12": [
+        160.0,
+        148.1,
+        157.4
+      ],
+      "Q13": [
+        225.4,
+        160.8,
+        162.3
+      ],
+      "Q14": [
+        140.3,
+        143.7,
+        134.4
+      ],
+      "Q15": [
+        154.9,
+        134.6,
+        134.7
+      ],
+      "Q16": [
+        170.9,
+        159.9,
+        156.9
+      ],
+      "Q17": [
+        177.3,
+        122.3,
+        185.1
+      ],
+      "Q18": [
+        334.5,
+        208.0,
+        195.2
+      ],
+      "Q19": [
+        229.8,
+        226.8,
+        209.7
+      ],
+      "Q20": [
+        116.8,
+        115.0,
+        128.7
+      ],
+      "Q21": [
+        150.0,
+        175.8,
+        238.2
+      ],
+      "Q22": [
+        138.6,
+        159.2,
+        136.6
+      ],
+      "Q23": [
+        176.7,
+        178.0,
+        161.2
+      ],
+      "Q24": [
+        276.2,
+        265.3,
+        283.9
+      ]
+    }
+  },
+  "detector": null,
+  "text_trim_check": {
+    "search_model": {
+      "used": true,
+      "max_difference": 0.0
+    },
+    "evidence_model": {
+      "used": true,
+      "max_difference": 0.0
+    }
+  },
+  "cold_start": {
+    "runs_s": [
+      15.8,
+      14.98
+    ],
+    "median_s": 15.39,
+    "query": "Q01"
+  },
+  "caching": "Frame embeddings are loaded once and reused by every query. No text embeddings, scores or answers are kept between queries or passes. OS file cache warm after the first cold run."
+}

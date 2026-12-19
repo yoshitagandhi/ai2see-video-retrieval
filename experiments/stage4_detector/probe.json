@@ -1,0 +1,132 @@
+{
+  "rule": "experiments/stage4_detector/probe_rule.json",
+  "best": {
+    "min_detector": 0.0561,
+    "balanced_accuracy": 0.875,
+    "wanted_kept": 3,
+    "unwanted_rejected": 5,
+    "gap": 0.0142
+  },
+  "rows": [
+    {
+      "id": "Q03",
+      "text": "Find someone riding a bicycle between parked cars.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 30.5,
+      "detector": 0.1211,
+      "detector_phrases": {
+        "person": 0.1565,
+        "bicycle": 0.1211
+      }
+    },
+    {
+      "id": "Q05",
+      "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 52.0,
+      "detector": 0.0703,
+      "detector_phrases": {
+        "pedestrian": 0.0703
+      }
+    },
+    {
+      "id": "Q07",
+      "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 52.5,
+      "detector": 0.0102,
+      "detector_phrases": {
+        "small red fire hydrant": 0.0102
+      }
+    },
+    {
+      "id": "Q14",
+      "text": "Show a cyclist riding across the wooden floor of the gym.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 52.5,
+      "detector": 0.0418,
+      "detector_phrases": {
+        "cyclist": 0.0418
+      }
+    },
+    {
+      "id": "Q15",
+      "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 33.0,
+      "detector": 0.0164,
+      "detector_phrases": {
+        "small freestanding sign": 0.0164
+      }
+    },
+    {
+      "id": "Q16",
+      "text": "Find a bright yellow school bus driving past the parked cars.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 15.0,
+      "detector": 0.1605,
+      "detector_phrases": {
+        "bright yellow school bus": 0.1605
+      }
+    },
+    {
+      "id": "Q18",
+      "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 57.0,
+      "detector": 0.0107,
+      "detector_phrases": {
+        "person": 0.4453,
+        "bright yellow motorcycle helmet": 0.0107
+      }
+    },
+    {
+      "id": "Q20",
+      "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 32.0,
+      "detector": 0.1386,
+      "detector_phrases": {
+        "red bicycle": 0.1386
+      }
+    },
+    {
+      "id": "Q21",
+      "text": "Find a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 48.5,
+      "detector": 0.0712,
+      "detector_phrases": {
+        "pedestrian": 0.0712,
+        "dark clothes": 0.0744
+      }
+    }
+  ]
+}

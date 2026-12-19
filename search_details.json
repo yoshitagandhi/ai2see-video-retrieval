@@ -3,10 +3,28 @@
   "pooling": "full",
   "views_per_frame": 1,
   "weights_check": "match",
-  "model_load_s": 5.36,
+  "model_load_s": 4.519,
   "routing": false,
+  "event_order": true,
+  "order_condition": "contrast",
+  "detector": {
+    "status": "not used by the rule",
+    "model": null,
+    "min_detector": null
+  },
+  "text_trim": {
+    "requested": true,
+    "search_model": {
+      "used": true,
+      "max_difference": 0.0
+    },
+    "evidence_model": {
+      "used": true,
+      "max_difference": 0.0
+    }
+  },
   "evidence_index": {
-    "path": "index_v2\\evidence",
+    "path": "index\\evidence",
     "pooling": "focus",
     "model": "ViT-B-32-quickgelu"
   },
@@ -16,18 +34,19 @@
     "threshold": -0.01258,
     "words": "target",
     "neighbours": 1,
+    "fuse": 0.0,
     "max_conflict_gap": null
   },
-  "search_all_queries_s": 6.624,
-  "not_found": 4,
+  "search_all_queries_s": 3.546,
+  "not_found": 3,
   "warm_query_latency": {
-    "queries_timed": 100,
+    "queries_timed": 120,
     "rounds": 5,
-    "p50_ms": 39.36,
-    "p95_ms": 48.91,
-    "mean_ms": 41.03,
-    "max_ms": 80.94,
-    "batch_ms_per_query": 33.15,
+    "p50_ms": 25.44,
+    "p95_ms": 61.0,
+    "mean_ms": 30.7,
+    "max_ms": 66.64,
+    "batch_ms_per_query": 16.89,
     "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
   },
   "frames_searched": 480,
@@ -72,11 +91,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
-        "top_score": 0.284683495759964,
-        "peak_z": 0.958742082118988,
+        "top_score": 0.2846835255622864,
+        "peak_z": 0.9587419629096985,
         "min_support": -0.00236,
         "mean_support": 0.00305,
+        "object_z": 0.4364,
         "weakest_word": "rows",
         "word_support": {
           "indoor": 0.00458,
@@ -128,11 +149,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.3217927813529968,
         "peak_z": 2.9540867805480957,
         "min_support": -0.00669,
         "mean_support": 0.01152,
+        "object_z": 2.6357,
         "weakest_word": "foreground",
         "word_support": {
           "large": -0.00035,
@@ -185,11 +208,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
-        "top_score": 0.28607338666915894,
-        "peak_z": 2.4591550827026367,
+        "top_score": 0.2860734164714813,
+        "peak_z": 2.459155559539795,
         "min_support": 0.01164,
         "mean_support": 0.01407,
+        "object_z": 3.8347,
         "weakest_word": "bicycle",
         "word_support": {
           "riding": 0.01649,
@@ -237,11 +262,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.18986687064170837,
         "peak_z": 1.8671488761901855,
         "min_support": -0.00901,
         "mean_support": -0.00446,
+        "object_z": 1.1062,
         "weakest_word": "person",
         "word_support": {
           "person": -0.00901,
@@ -259,50 +286,146 @@
       "top": [
         {
           "video_id": "V2",
-          "time_s": 49.5,
-          "score": 0.2738,
-          "view": 0
-        },
-        {
-          "video_id": "V2",
           "time_s": 52.0,
-          "score": 0.2697,
-          "view": 0
-        },
-        {
-          "video_id": "V2",
-          "time_s": 48.5,
-          "score": 0.2691,
-          "view": 0
-        },
-        {
-          "video_id": "V2",
-          "time_s": 49.0,
-          "score": 0.2682,
+          "score": 0.2741,
           "view": 0
         },
         {
           "video_id": "V2",
           "time_s": 57.0,
-          "score": 0.2673,
+          "score": 0.2727,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2716,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 57.5,
+          "score": 0.2698,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.5,
+          "score": 0.2674,
           "view": 0
         }
       ],
       "place": null,
+      "order": {
+        "main": "a pedestrian walking left across the foreground",
+        "condition": "the bus and bicycle are gone",
+        "parts": [
+          "the bus",
+          "bicycle"
+        ],
+        "relation": "after",
+        "kind": "leaving",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.5,
+                "end_s": 44.5,
+                "peak_s": 43.5
+              },
+              {
+                "start_s": 11.5,
+                "end_s": 12.5,
+                "peak_s": 12.0
+              }
+            ],
+            "event_time_s": 44.5,
+            "allowed_frames": 30,
+            "condition_peak_z": 0.3001,
+            "condition_contrast": 0.5464,
+            "main_best_z": -0.1619,
+            "total": 0.3845
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 13.5,
+                "end_s": 22.5,
+                "peak_s": 15.5
+              },
+              {
+                "start_s": 30.5,
+                "end_s": 35.5,
+                "peak_s": 31.0
+              }
+            ],
+            "event_time_s": 35.5,
+            "allowed_frames": 48,
+            "condition_peak_z": 5.2406,
+            "condition_contrast": 4.4296,
+            "main_best_z": 2.2419,
+            "total": 6.6715
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 17.5,
+                "end_s": 22.5,
+                "peak_s": 19.0
+              },
+              {
+                "start_s": 49.5,
+                "end_s": 53.0,
+                "peak_s": 50.5
+              }
+            ],
+            "event_time_s": 53.0,
+            "allowed_frames": 13,
+            "condition_peak_z": 0.2513,
+            "condition_contrast": 0.6279,
+            "main_best_z": -0.3039,
+            "total": 0.324
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 35.0,
+                "peak_s": 30.0
+              },
+              {
+                "start_s": 0.0,
+                "end_s": 0.5,
+                "peak_s": 0.0
+              }
+            ],
+            "event_time_s": 35.0,
+            "allowed_frames": 49,
+            "condition_peak_z": 0.8205,
+            "condition_contrast": 0.8213,
+            "main_best_z": 1.7775,
+            "total": 2.5989
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
       "evidence": {
-        "top_score": 0.27379608154296875,
-        "peak_z": 2.327742099761963,
-        "min_support": -0.01649,
-        "mean_support": -0.00735,
+        "top_score": 0.2740635275840759,
+        "peak_z": 1.5956967906001407,
+        "min_support": -0.00417,
+        "mean_support": -0.00129,
+        "object_z": 2.9817,
         "weakest_word": "foreground",
         "word_support": {
-          "pedestrian": -0.00574,
-          "walking": -0.00515,
-          "left": -0.00202,
-          "foreground": -0.01649
+          "pedestrian": 0.00269,
+          "walking": -0.00183,
+          "left": -0.00184,
+          "foreground": -0.00417
         },
         "conflict_gap": null,
-        "accepted": false
+        "accepted": true
       }
     },
     {
@@ -343,11 +466,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.20785246789455414,
         "peak_z": 1.7300267219543457,
         "min_support": -0.00925,
         "mean_support": -0.00268,
+        "object_z": 1.1352,
         "weakest_word": "camouflage-pattern",
         "word_support": {
           "camouflage-pattern": -0.00925,
@@ -396,11 +521,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.26773977279663086,
         "peak_z": 1.9786591529846191,
         "min_support": -0.00218,
         "mean_support": 0.00059,
+        "object_z": 2.0379,
         "weakest_word": "red",
         "word_support": {
           "small": 0.00269,
@@ -450,11 +577,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.23517325520515442,
         "peak_z": 1.71794593334198,
         "min_support": -0.01057,
         "mean_support": -0.00718,
+        "object_z": -0.9213,
         "weakest_word": "dispensers",
         "word_support": {
           "silver": -0.00919,
@@ -503,11 +632,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.2626523971557617,
         "peak_z": 2.046422243118286,
         "min_support": -0.00374,
         "mean_support": 0.00406,
+        "object_z": 1.436,
         "weakest_word": "snack",
         "word_support": {
           "orange": 0.00518,
@@ -556,11 +687,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
-        "top_score": 0.29196906089782715,
-        "peak_z": 1.7127829790115356,
+        "top_score": 0.29196909070014954,
+        "peak_z": 1.7127830982208252,
         "min_support": -0.00112,
         "mean_support": 0.00015,
+        "object_z": 0.6888,
         "weakest_word": "top",
         "word_support": {
           "person": -0.00038,
@@ -610,11 +743,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.22342033684253693,
-        "peak_z": 1.457762360572815,
+        "peak_z": 1.4577618837356567,
         "min_support": -0.00971,
         "mean_support": -0.00183,
+        "object_z": 0.2775,
         "weakest_word": "green",
         "word_support": {
           "person": -0.0032,
@@ -669,11 +804,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.2891772389411926,
         "peak_z": 1.6755871772766113,
         "min_support": -0.00317,
         "mean_support": -8e-05,
+        "object_z": 0.0082,
         "weakest_word": "blue",
         "word_support": {
           "light": 1e-05,
@@ -723,11 +860,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.284369558095932,
         "peak_z": 1.915060043334961,
         "min_support": 0.00165,
         "mean_support": 0.00757,
+        "object_z": -0.1627,
         "weakest_word": "chair",
         "word_support": {
           "person": 0.00519,
@@ -778,11 +917,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
-        "top_score": 0.2826806306838989,
-        "peak_z": 1.9404410123825073,
+        "top_score": 0.2826806604862213,
+        "peak_z": 1.9404414892196655,
         "min_support": -0.00881,
         "mean_support": 0.00913,
+        "object_z": 1.5773,
         "weakest_word": "wooden",
         "word_support": {
           "cyclist": 0.00739,
@@ -833,11 +974,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.2268078774213791,
         "peak_z": 1.4200929403305054,
         "min_support": -0.01276,
         "mean_support": -0.00657,
+        "object_z": 0.9324,
         "weakest_word": "sign",
         "word_support": {
           "small": -0.00122,
@@ -886,11 +1029,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.2952972948551178,
         "peak_z": 2.0532162189483643,
         "min_support": -0.01843,
         "mean_support": 0.00111,
+        "object_z": 1.9937,
         "weakest_word": "yellow",
         "word_support": {
           "bright": -0.01242,
@@ -943,11 +1088,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
-        "top_score": 0.21138745546340942,
-        "peak_z": 1.7856110334396362,
+        "top_score": 0.2113874852657318,
+        "peak_z": 1.7856115102767944,
         "min_support": -0.01238,
         "mean_support": -0.0113,
+        "object_z": 0.3915,
         "weakest_word": "light-colored",
         "word_support": {
           "light-colored": -0.01238,
@@ -995,11 +1142,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
         "top_score": 0.2512453496456146,
         "peak_z": 2.115471839904785,
         "min_support": -0.0117,
         "mean_support": -5e-05,
+        "object_z": 1.9707,
         "weakest_word": "yellow",
         "word_support": {
           "person": -0.00671,
@@ -1053,11 +1202,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
-        "top_score": 0.2656629979610443,
-        "peak_z": 1.7763571739196777,
+        "top_score": 0.2656630277633667,
+        "peak_z": 1.7763569355010986,
         "min_support": -0.01083,
         "mean_support": 8e-05,
+        "object_z": 1.0197,
         "weakest_word": "sunglasses",
         "word_support": {
           "exchange": 0.00034,
@@ -1111,11 +1262,13 @@
         }
       ],
       "place": null,
+      "order": null,
       "evidence": {
-        "top_score": 0.2061958611011505,
-        "peak_z": 1.9042575359344482,
+        "top_score": 0.2061958909034729,
+        "peak_z": 1.9042572975158691,
         "min_support": -0.03823,
         "mean_support": -0.01643,
+        "object_z": 2.0269,
         "weakest_word": "bicycle",
         "word_support": {
           "red": -0.01282,
@@ -1124,6 +1277,450 @@
         },
         "conflict_gap": null,
         "accepted": false
+      }
+    },
+    {
+      "id": "Q21",
+      "text": "Find a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway.",
+      "prompt": "a photo of a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 48.5,
+          "score": 0.2837,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2827,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 57.0,
+          "score": 0.2816,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2793,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 48.0,
+          "score": 0.278,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": null,
+      "evidence": {
+        "top_score": 0.28372496366500854,
+        "peak_z": 2.2386884689331055,
+        "min_support": -0.01169,
+        "mean_support": -0.00271,
+        "object_z": 3.1554,
+        "weakest_word": "clothes",
+        "word_support": {
+          "pedestrian": 0.0039,
+          "wearing": -0.0004,
+          "dark": -0.00791,
+          "clothes": -0.01169,
+          "visible": 0.00255
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q22",
+      "text": "Show the bus crossing in front of the orange lift, before the cyclist appears.",
+      "prompt": "a photo of the bus crossing in front of the orange lift, before the cyclist appears",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 18.0,
+          "score": 0.2711,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 21.0,
+          "score": 0.2695,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 17.5,
+          "score": 0.2694,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 19.5,
+          "score": 0.269,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.5,
+          "score": 0.2685,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the bus crossing in front of the orange lift",
+        "condition": "the cyclist appears",
+        "parts": [
+          "the cyclist appears"
+        ],
+        "relation": "before",
+        "kind": "arrival",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.0,
+                "end_s": 43.5,
+                "peak_s": 42.5
+              }
+            ],
+            "event_time_s": 42.0,
+            "allowed_frames": 84,
+            "condition_peak_z": 0.3934,
+            "condition_contrast": 0.3153,
+            "main_best_z": -0.46,
+            "total": -0.1447
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 30.0,
+                "end_s": 35.5,
+                "peak_s": 31.0
+              }
+            ],
+            "event_time_s": 30.0,
+            "allowed_frames": 60,
+            "condition_peak_z": 3.4844,
+            "condition_contrast": 2.4228,
+            "main_best_z": 2.7616,
+            "total": 5.1844
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 53.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 49.0,
+            "allowed_frames": 98,
+            "condition_peak_z": -0.3761,
+            "condition_contrast": 0.8735,
+            "main_best_z": -0.5308,
+            "total": 0.3427
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 33.5,
+                "peak_s": 29.5
+              }
+            ],
+            "event_time_s": 27.0,
+            "allowed_frames": 54,
+            "condition_peak_z": 0.9692,
+            "condition_contrast": 0.483,
+            "main_best_z": 0.9095,
+            "total": 1.3925
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2711454927921295,
+        "peak_z": 1.809784897423042,
+        "min_support": 0.00483,
+        "mean_support": 0.03178,
+        "object_z": 2.8362,
+        "weakest_word": "crossing",
+        "word_support": {
+          "bus": 0.05873,
+          "crossing": 0.00483
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q23",
+      "text": "After bending down over a black bag, show the customer upright again with the bag on their shoulder at the snack table.",
+      "prompt": "a photo of After bending down over a black bag, show the customer upright again with the bag on their shoulder at the snack table",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 39.0,
+          "score": 0.2558,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 42.0,
+          "score": 0.2529,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 39.5,
+          "score": 0.2523,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 52.5,
+          "score": 0.2517,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 52.0,
+          "score": 0.2509,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the customer upright again with the bag on their shoulder at the snack table",
+        "condition": "a person bending down over a black bag",
+        "parts": [
+          "a person bending down over a black bag"
+        ],
+        "relation": "after",
+        "kind": "action",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 1.5,
+                "end_s": 2.5,
+                "peak_s": 2.5
+              }
+            ],
+            "event_time_s": 2.5,
+            "allowed_frames": 114,
+            "condition_peak_z": 0.9904,
+            "condition_contrast": 0.2486,
+            "main_best_z": 0.4991,
+            "total": 0.7477
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 59.5,
+                "peak_s": 57.0
+              }
+            ],
+            "event_time_s": 59.5,
+            "allowed_frames": 0,
+            "condition_peak_z": 0.3234,
+            "condition_contrast": 1.1721
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 51.0,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 51.0,
+            "allowed_frames": 17,
+            "condition_peak_z": -0.607,
+            "condition_contrast": 0.4249,
+            "main_best_z": -0.7765,
+            "total": -0.3516
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 26.5,
+                "end_s": 35.0,
+                "peak_s": 29.5
+              }
+            ],
+            "event_time_s": 35.0,
+            "allowed_frames": 49,
+            "condition_peak_z": 2.0187,
+            "condition_contrast": 0.797,
+            "main_best_z": 1.8066,
+            "total": 2.6036
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2557621896266937,
+        "peak_z": 2.166691270117834,
+        "min_support": -0.01044,
+        "mean_support": -0.00335,
+        "object_z": 0.4183,
+        "weakest_word": "bag",
+        "word_support": {
+          "customer": -0.00227,
+          "upright": 0.00265,
+          "bag": -0.01044
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Q24",
+      "text": "Show the dark-clothed person walking left across the open gym floor toward the drinks table after someone in light blue has arrived there.",
+      "prompt": "a photo of the dark-clothed person walking left across the open gym floor toward the drinks table after someone in light blue has arrived there",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 54.0,
+          "score": 0.3021,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 53.0,
+          "score": 0.2999,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 54.5,
+          "score": 0.2995,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 55.0,
+          "score": 0.297,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 53.5,
+          "score": 0.296,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the dark-clothed person walking left across the open gym floor toward the drinks table",
+        "condition": "someone in light blue has arrived at the drinks table",
+        "parts": [
+          "someone in light blue has arrived at the drinks table"
+        ],
+        "relation": "after",
+        "kind": "arrival",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 51.0,
+                "end_s": 54.0,
+                "peak_s": 53.0
+              }
+            ],
+            "event_time_s": 51.0,
+            "allowed_frames": 17,
+            "condition_peak_z": 0.5956,
+            "condition_contrast": 0.6673,
+            "main_best_z": 0.2056,
+            "total": 0.8729
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 59.5,
+                "peak_s": 52.0
+              }
+            ],
+            "event_time_s": 47.0,
+            "allowed_frames": 25,
+            "condition_peak_z": -0.255,
+            "condition_contrast": 0.6835,
+            "main_best_z": -0.6895,
+            "total": -0.0059
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 52.5,
+                "end_s": 59.5,
+                "peak_s": 55.0
+              }
+            ],
+            "event_time_s": 52.5,
+            "allowed_frames": 14,
+            "condition_peak_z": -0.0423,
+            "condition_contrast": 0.3433,
+            "main_best_z": 1.1778,
+            "total": 1.5211
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 0.0,
+                "end_s": 3.0,
+                "peak_s": 0.0
+              }
+            ],
+            "event_time_s": 0.0,
+            "allowed_frames": 119,
+            "condition_peak_z": 2.1865,
+            "condition_contrast": 0.4305,
+            "main_best_z": 1.0072,
+            "total": 1.4377
+          }
+        },
+        "chosen_video": "V3",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.3020820617675781,
+        "peak_z": 1.7948935141919466,
+        "min_support": -0.01062,
+        "mean_support": 0.00624,
+        "object_z": 1.8382,
+        "weakest_word": "drinks",
+        "word_support": {
+          "dark-clothed": 0.03147,
+          "person": 0.00292,
+          "walking": 0.00708,
+          "left": 0.00429,
+          "open": -0.00916,
+          "gym": 0.02882,
+          "floor": 0.00448,
+          "drinks": -0.01062,
+          "table": -0.00312
+        },
+        "conflict_gap": null,
+        "accepted": true
       }
     }
   ]

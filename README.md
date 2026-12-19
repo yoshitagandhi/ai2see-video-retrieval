@@ -12,15 +12,19 @@ checks the query's words at that frame: if removing one word makes the frame mat
 better, the frame contradicts the query and the answer is `NOT_FOUND`.
 
 The rejection threshold was calibrated on separate queries (`retrieval/calibrate.py`).
+Queries that name two moments ("X after Y", "Before Y, show X") are answered by an
+event-order step (`retrieval/order.py`): the main event is searched only on the asked-for side
+of the condition event, in the video where the condition clearly happens.
 
-Results on the supplied clips (four videos, 20 queries, four of them about things that are
-not there, scored against hand-labelled windows in `eval/ground_truth.json`): 13 of 20
-right decisions (10 correct frames, 3 correct NOT_FOUND), against 11 of 20 for
-checkpoint 3 (ViT-B/32 alone) and 9 of 20 for the checkpoint 2 system. Measurements,
-before/after evidence, rejected attempts and the remaining failures are in `NOTES.md`.
-On six sets of reworded queries, each untouched when first run, it makes 36 of 68 right
-decisions (`eval/paraphrase2_*` to `eval/paraphrase7_*`): 20 of 35 real queries are answered
-at a labelled moment, and 16 of 33 absent queries are rejected. Rejection is the weak part on
+Results on the supplied clips (four videos, 24 public queries, four of them about things that
+are not there, scored against hand-labelled windows in `eval/ground_truth.json`): **18 of 24
+right decisions** (16 correct frames, 2 correct NOT_FOUND), against 15 of 24 for the frozen
+Stage 3 system. The Stage 4 report is `REPORT.md`; measurements, before/after evidence,
+rejected attempts and the remaining failures are in `NOTES.md`. On six sets of reworded
+queries, each untouched when first run, it makes 36 of 68 right decisions
+(`eval/paraphrase2_*` to `eval/paraphrase7_*`): 20 of 35 real queries are answered at a
+labelled moment, and 16 of 33 absent queries are rejected; on two untouched event-order sets
+(`eval/order_*`, `eval/order2_*`) it makes 4 of 19. Rejection is the weak part on
 new wording: it works when the query names something the frame contradicts (often a colour),
 not when an absent object sits in a scene that otherwise matches.
 `python -m retrieval.run_sets --index index --rule retrieval/rejection_rule.json --out-dir run`
@@ -78,6 +82,10 @@ Optional flags:
 | search | `--no-reject` | off | always answer FOUND, as in checkpoints 1 and 2 |
 | search | `--prompt-mode ensemble` | off | average five camera-style prompt templates (tried, not adopted; see NOTES.md) |
 | search | `--route` | off | experimental place routing; needs a rule calibrated with `python -m retrieval.calibrate --route` (see NOTES.md) |
+| search | `--no-order` | off | treat "X after Y" as one description, as in Stages 1 to 3 |
+| search | `--order-condition` | `contrast` | how the condition event rates a video: its rise within the video, or `peak` (its best score) |
+| search | `--full-text-pass` | off | encode text over all 77 token positions (the slower Stage 3 pass; same results) |
+| index | `--store-frames` | off | also store a 960 px JPEG per frame for the optional detector check (`pip install -r requirements-detector.txt`, `python -m retrieval.calibrate_detector`; tried, not adopted) |
 
 The search command always uses the model recorded in the index manifest, so
 queries and frames are encoded by the same model.
@@ -102,9 +110,13 @@ with `search --pooling full --no-reject` is the Checkpoint 1 baseline, and
 --no-evidence` and the checkpoint 3 rule (`experiments/stage3_rejection/rejection_rule.json`)
 is checkpoint 3.
 
-Cost on a laptop CPU for four one-minute clips: indexing 255 s in total (ViT-B/16 90 s,
-ViT-B/32 with tiles 162 s, model loads 4 s); warm query latency 43 ms (p50) for ranking,
-and 11.8 s for all 20 queries with the word check (about 0.6 s per query).
+Cost on a laptop CPU for four one-minute clips (`python -m retrieval.benchmark --index index
+--queries queries.json --out bench.json`, fresh build of the submitted system): 480 frames,
+indexing 267 s (ViT-B/16 99 s, ViT-B/32 with tiles 167 s, model loads included), 7.9 MB on disk,
+cold start to the first answer 15.4 s, warm 154 ms (p50) and 267 ms (p95) per query including the
+word check and event order. Text is encoded over only the token positions it uses, which cut warm
+latency from 417 to 147 ms (p50) in a back-to-back comparison with identical answers; see
+`REPORT.md`.
 
 ## Output format
 
@@ -136,7 +148,11 @@ and 11.8 s for all 20 queries with the word check (about 0.6 s per query).
    `manifest.json` (model identifiers, weights fingerprint, sampling settings, timings,
    index size). The ViT-B/32 index sits in `evidence/` inside the main index.
 4. **Search** (`retrieval/search.py`): queries are encoded in one batch, scored against
-   every frame with ViT-B/16, and the highest-scoring frame wins.
+   every frame with ViT-B/16, and the highest-scoring frame wins. Text is encoded over only the
+   token positions it uses (`retrieval/encoder.py`, checked against the full pass at first use).
+   A query with "after/before/once/until" goes through `retrieval/order.py`: the condition
+   event's run of frames is found in each video, and the main event is taken from the asked-for
+   side of it.
 5. **Rejection** (`retrieval/rejection.py`): at that frame, ViT-B/32 scores the query with
    each word of its target phrase removed in turn (scenery after "on/near/beside" and words
    in an "after/before" clause are skipped), averaged over the frame and its neighbours
@@ -157,8 +173,10 @@ eval/ground_truth.json      hand-labelled windows used only for evaluation (empt
 eval/calibration_queries.json  author-written present/absent queries for calibration
 retrieval/rejection_rule.json  the calibrated NOT_FOUND rule loaded by search
 tests/test_pipeline.py      fast tests with synthetic videos and a fake encoder
-answers.json                answers for queries.json (Q01 to Q20) with the current defaults
-search_details.json         top-5 frames per query and warm query latency
+answers.json                answers for queries.json (Q01 to Q24) with the current defaults
+REPORT.md                   Stage 4 report: results, measurements, failure analyses
+retrieval/benchmark.py      Stage 4 measurements: frames, build time, disk, cold start, warm p50/p95
+search_details.json         top-5 frames, event-order choices and word-test evidence per query
 contact_sheet.jpg           best frame per query
 experiments/                outputs of the experiments described in NOTES.md
 experiments/stage2_baseline frozen Checkpoint 1 code on four videos, before any Stage 2 change
@@ -168,6 +186,8 @@ experiments/stage3_rejection calibration, answers, comparison and contact sheet 
 experiments/stage3_routing  place routing experiment (not adopted)
 experiments/model_b16       ViT-B/16 ranking evaluation and the two-model trials
 experiments/stage3_two_models  the default two-model run: calibration, answers, comparison
+experiments/stage4_baseline frozen Stage 3 system on all 24 public queries, before any Stage 4 change
+experiments/stage4_*        event order, video choice, speed measurements, detector trial, final run
 docs/what_clip_sees.png     frames after letterboxing, as CLIP receives them
 NOTES.md  AGENT_LOG.md  CHANGELOG.md
 ```
@@ -181,5 +201,8 @@ The original videos and the generated index folders are not committed.
 - Model: CLIP, Radford et al., "Learning Transferable Visual Models From Natural
   Language Supervision", 2021, OpenAI weights loaded through
   [open_clip](https://github.com/mlfoundations/open_clip).
+- Optional detector (not used by default): OWL-ViT, Minderer et al., "Simple Open-Vocabulary
+  Object Detection with Vision Transformers", 2022, `google/owlvit-base-patch32` through
+  Hugging Face transformers.
 - No third-party code was copied. The code was written with an AI coding assistant
   and checked as described in `AGENT_LOG.md`.

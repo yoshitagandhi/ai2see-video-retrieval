@@ -1093,3 +1093,20 @@ full-resolution frames (about 4 times the 70 MB stored here) and a slower search
 was no time to test it on an untouched set. The code stays as an option
 (`index --store-frames`, `python -m retrieval.calibrate_detector`), off by default; frames
 are no longer stored by default.
+
+### Final run of the submitted system
+
+Rebuilt from scratch with the two submission commands (`python main.py index --videos videos
+--out index`, then `search`); the new embeddings are bit-identical to `index_v2` (largest
+difference 0.0 for both models). `answers.json` (`experiments/stage4_final/`): **18/24 right
+decisions** against 15/24 for the frozen baseline; gained Q05, Q23 and Q24, lost none. Final
+measurements (`experiments/stage4_bench/final.json`): 480 frames, build 266.7 s, 7.92 MB, cold
+start 15.39 s (median of 15.80 and 14.98 s), warm p50 153.9 ms and p95 267.0 ms over 72 timings.
+These were taken after `pip install transformers` upgraded huggingface_hub to 2.8.0, so the
+slower cold start than in step 3 (13.58 s) is not attributed to the code.
+
+Detector probe on official queries outside its calibration (`experiments/stage4_detector/probe.json`):
+"cyclist" scores 0.042 at Q14's answer (V3 52.5 s) and "bright yellow motorcycle helmet" 0.011
+at Q18's (V4 57.0 s), both low as they should be, but the real fire hydrant of Q07 scores 0.010
+and the real pedestrian of Q05 0.070, so the probe's own best limit (0.056) would also reject
+real answers on the calibration set, where it was not chosen.

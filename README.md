@@ -18,8 +18,9 @@ not there, scored against hand-labelled windows in `eval/ground_truth.json`): 13
 right decisions (10 correct frames, 3 correct NOT_FOUND), against 11 of 20 for
 checkpoint 3 (ViT-B/32 alone) and 9 of 20 for the checkpoint 2 system. Measurements,
 before/after evidence, rejected attempts and the remaining failures are in `NOTES.md`.
-On four sets of reworded queries, each untouched when first run, it makes 29 of 42 right
-decisions (7/10, 8/10, 3/10 and 11/12; `eval/paraphrase2_*` to `eval/paraphrase5_*`).
+On five sets of reworded queries, each untouched when first run, it makes 32 of 54 right
+decisions (7/10, 8/10, 3/10, 11/12 and 3/12; `eval/paraphrase2_*` to `eval/paraphrase6_*`);
+rejecting absent things is the least reliable part on new wording (15 of 25).
 `python -m retrieval.run_sets --index index --rule retrieval/rejection_rule.json --out-dir run`
 scores the current setup on every labelled set.
 

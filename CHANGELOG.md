@@ -4,6 +4,10 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## After checkpoint 3 (2026-12-19)
 
+- Option, not default: `calibrate --fuse W` ranks frames with a weighted sum of both models'
+  standardised scores. Equal weights: 1/12 on the untouched sixth set V against 3/12 for the
+  current system, 42/84 against 51/84 overall; not adopted. Sixth reworded set
+  `eval/paraphrase6_*` added.
 - Options, not default: `--prompt-mode ensemble` (five camera-style prompt templates
   averaged) and `calibrate --object-check` (lower limit on how much the object alone stands
   out at the chosen frame). Neither passed its keep rule on the untouched fifth reworded set

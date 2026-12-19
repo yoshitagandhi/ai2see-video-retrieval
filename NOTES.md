@@ -853,3 +853,31 @@ available (`--prompt-mode ensemble`, `calibrate --object-check`). Results in
 
 Over the four reworded sets that were untouched when first run, the current system makes 29
 of 42 right decisions: 7/10 (R), 8/10 (S), 3/10 (T), 11/12 (U).
+
+### Step 5: fusing the two models' rankings (tried, not adopted)
+
+Each model's frame scores are standardised per query (how far a frame stands above that
+query's mean, in standard deviations) and averaged with equal weight, fixed in advance
+(`calibrate --fuse 0.5`); the word test was recalibrated on the same 33 items
+(`words=target`, `min_support < -0.01267`, 0.732). Keep rule fixed before the run: no worse
+on a new untouched set V (V01 to V12, committed in cdc0d59 before the run, four of its six
+real queries describe actions) and no worse over the other 72 queries.
+
+| Setup | official | P | R | S | T | U | **V (untouched)** | All 84 |
+|---|---|---|---|---|---|---|---|---|
+| **Current** | 13 | 6 | 7 | 8 | 3 | 11 | **3/12** | 51 |
+| Fused ranking | 10 | 6 | 6 | 9 | 2 | 8 | 1/12 | 42 |
+
+Not adopted. B/32 with tiles pulls several frames to the wrong moment (the red top in the
+gym, the person crouching over a bag) and the combined scores separate keep from reject
+worse on the calibration items.
+
+**The current system on V** (its first contact with these queries): 3/12. It found the bus
+and the red top; the four action queries failed (reaching and crouching rejected; getting
+up and the hand-over at the wrong time, V4 0.0 s and 23.0 s), and five of the six absent
+queries were answered: a yellow taxi (V2 13.5 s), a person jogging on a treadmill (V3, where
+"treadmill" sits in the scenery part the word test no longer checks), a child sitting on the
+snack table, a man mopping the waiting room (answered in the V4 hallway) and a police
+officer by the lockers. Over the five sets that were untouched when first run, the current
+system now makes 32 of 54 right decisions (7/10, 8/10, 3/10, 11/12, 3/12): the rejection of
+absent queries is the least reliable part on new wording (15 of 25 absent queries rejected).

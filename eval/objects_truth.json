@@ -1,0 +1,101 @@
+{
+  "description": "Set Z, written and labelled before the fallback change it tests (checking the next-best frames when the best one fails verification) was coded or run. Z01-Z06 reword static objects whose labels come from earlier checks (Q15, Q07, Q08, the boom lift, the hoop, Q09; the lift is partly hidden by the bus at 18-21 s but its top stays visible); Z07-Z12 are absent, checked against the 1-2 s frame sheets of all four clips (Z12: the red vehicle near the lift is an SUV, not a pickup). Written by the AI assistant (checked_by_author false).",
+  "queries": [
+    {
+      "id": "Z01",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "checked_by_author": false
+    },
+    {
+      "id": "Z02",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "checked_by_author": false
+    },
+    {
+      "id": "Z03",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "checked_by_author": false
+    },
+    {
+      "id": "Z04",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "checked_by_author": false
+    },
+    {
+      "id": "Z05",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "checked_by_author": false
+    },
+    {
+      "id": "Z06",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ],
+      "checked_by_author": false
+    },
+    {
+      "id": "Z07",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "Z08",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "Z09",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "Z10",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "Z11",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "Z12",
+      "absent": true,
+      "windows": []
+    }
+  ]
+}

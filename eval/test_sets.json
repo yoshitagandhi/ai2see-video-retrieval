@@ -50,6 +50,11 @@
       "name": "Y",
       "queries": "eval/order2_queries.json",
       "truth": "eval/order2_truth.json"
+    },
+    {
+      "name": "Z",
+      "queries": "eval/objects_queries.json",
+      "truth": "eval/objects_truth.json"
     }
   ]
 }

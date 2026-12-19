@@ -45,6 +45,11 @@
       "name": "X",
       "queries": "eval/order_queries.json",
       "truth": "eval/order_truth.json"
+    },
+    {
+      "name": "Y",
+      "queries": "eval/order2_queries.json",
+      "truth": "eval/order2_truth.json"
     }
   ]
 }

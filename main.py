@@ -67,6 +67,7 @@ def run_query(args: argparse.Namespace) -> None:
     answers = run_search(
         args.index, args.queries, args.out, args.details, args.prompt_mode, args.latency_rounds, args.pooling, rule_path,
         routing=args.route, evidence_index=evidence_index, evidence_pooling=args.evidence_pooling,
+        order=not args.no_order,
     )
     for answer in answers:
         if answer["status"] == "FOUND":
@@ -115,6 +116,8 @@ def build_parser() -> argparse.ArgumentParser:
     search_cmd.add_argument("--route", action="store_true",
                             help="Experimental: restrict a query that names a place to the video that looks most like it "
                                  "(use with a rule calibrated with --route)")
+    search_cmd.add_argument("--no-order", action="store_true",
+                            help="Treat 'X after Y' queries as one description, as in Stages 1-3")
     search_cmd.set_defaults(handler=run_query)
     return parser
 

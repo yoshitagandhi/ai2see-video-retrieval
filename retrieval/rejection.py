@@ -41,6 +41,7 @@ STOPWORDS = {
     "across", "behind", "between", "from", "toward", "towards", "as", "by", "into", "onto", "over",
     "under", "its", "their", "his", "her", "is", "are", "be", "that", "this", "some", "someone",
     "show", "find", "locate", "while", "after", "before", "who", "which", "past", "through", "up",
+    "again", "still", "then", "now", "already",
 }
 
 

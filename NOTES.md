@@ -925,3 +925,59 @@ rejected. It rejects absent things reliably only when the query names a property
 contradicts (a colour, mostly). A check that looks for the object itself, such as an
 open-vocabulary detector run on the chosen frames, would be the next real step; it needs
 the frames at search time and adds a model, so it is left for later.
+
+## Checkpoint 4 (Stage 4)
+
+### New queries and the frozen baseline
+
+Q21 to Q24 were labelled from zoomed frame strips (every 0.5 to 1 s) of V2, V3 and V4
+(`eval/ground_truth.json`, `checked_by_author` false): Q21 V2 46.0-52.5 s, Q22 V2 18.0-21.0 s
+(the bus covers the lift's base; the cyclist first appears at about 28 s), Q23 V4 36.0-59.5 s
+(she bends over the bag at 26-35 s; she also stood with the backpack on at 17-24.5 s, before
+bending, which is why the order matters), Q24 V3 47.0-55.5 s. The Stage 3 system was then run
+unchanged on all 24 public queries and committed (0c22ed4, `experiments/stage4_baseline/`):
+**15/24 right decisions**; Q21 and Q22 right, Q23 and Q24 at the wrong moment.
+
+### Step 1: event order (`retrieval/order.py`)
+
+A query that names two moments ("X after Y", "X, before Y", "After Y, X", also "once" and
+"until") is split into the event to show and the condition event. Both are scored on every
+frame with the ranking model. In each video the condition's run is the stretch around its
+best smoothed frame that stays at least halfway between the video's median and that best
+score, with dips of up to 1 s allowed. Arrival verbs (arrives, appears, drives in, puts on,
+stands up) take the run's start as the moment, leaving verbs (is gone, has left, rides off)
+its end, with "X and Y are gone" giving each subject its own run, and other actions use the
+end for "after" and the start for "before". Only frames on the asked-for side may answer; the
+video with the highest best-allowed main score plus condition peak (both z-scores over all
+frames) is chosen. The word test then checks the main event's words only, and ignores time
+words such as "again". Both settings (halfway, 1 s) were fixed before any order query ran.
+
+Test: a new set X (`eval/order_*`, 10 queries on V2, V3 and V4; two ask for an event on the
+wrong side of the other, so NOT_FOUND is right) was committed before any order code ran
+(1dc0057). Keep rule, fixed beforehand: keep only if X improves and the official 24 do not
+fall below 15. It was written by the same assistant that wrote the parser, so it is not a
+fully independent test.
+
+| Setup | official 24 | **X (untouched)** |
+|---|---|---|
+| Without event order (`--no-order`) | 15 | 1/10 |
+| **With event order** | **17** | **3/10** |
+
+Kept and made the default (`experiments/stage4_order_off/`, `experiments/stage4_order/`).
+Q05 (now searched with "a pedestrian walking left across the foreground" only, 52.0 s) and
+Q23 (39.0 s, after the bending run that ends at 35.0 s) became right; Q22 stays right (the
+cyclist's run starts at 30.0 s, the answer is 18.0 s).
+
+What still goes wrong, from the saved runs and choices per video (`*details.json`):
+- **Wrong video from scene likeness (Q24, X05, X06).** "Someone in light blue ... at the drinks
+  table" scores high in every V4 frame (the hallway seller wears a blue shirt behind a table
+  of drinks), so V4's condition peak (z 2.19) beats V3's, where the event really happens.
+  The condition term measures how much a video looks like the condition, not whether the
+  condition happens in it.
+- **Late onset of a long state (Q24).** In V3 the light-blue person reaches the table at about
+  43 s, but the run found is 52.5-59.5 s, around the best-scoring frames.
+- **Right side of the event, wrong frame inside it (X01 30.5 s for 31-38 s, X08 54.0 s for
+  48-53 s, X10, X03).** Ranking within the allowed frames is CLIP's usual imprecision.
+- **Wrong-order query accepted (X04).** The bus query is answered at 52.0 s, after the cyclist,
+  where there is no bus; its weakest word support (-0.01229) passed the threshold (-0.01258)
+  by 0.0003. X09 was rejected correctly.

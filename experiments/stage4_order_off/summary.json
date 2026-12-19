@@ -1,0 +1,68 @@
+{
+  "index": "index_v2",
+  "rule": "retrieval/rejection_rule.json",
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "evidence_index": "index_v2\\evidence",
+  "event_order": false,
+  "sets": {
+    "official": {
+      "correct": 13,
+      "wrong_location": 5,
+      "missed": 2,
+      "false_match": 2,
+      "correct_reject": 2,
+      "right_decisions": 15,
+      "queries": 24,
+      "per_query": {
+        "Q01": "correct",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "correct",
+        "Q05": "missed",
+        "Q06": "correct",
+        "Q07": "correct",
+        "Q08": "correct",
+        "Q09": "correct",
+        "Q10": "correct",
+        "Q11": "correct",
+        "Q12": "wrong_location",
+        "Q13": "wrong_location",
+        "Q14": "false_match",
+        "Q15": "missed",
+        "Q16": "correct_reject",
+        "Q17": "correct",
+        "Q18": "false_match",
+        "Q19": "wrong_location",
+        "Q20": "correct_reject",
+        "Q21": "correct",
+        "Q22": "correct",
+        "Q23": "wrong_location",
+        "Q24": "wrong_location"
+      },
+      "search_s": 11.19
+    },
+    "X": {
+      "correct": 1,
+      "wrong_location": 7,
+      "missed": 0,
+      "false_match": 2,
+      "correct_reject": 0,
+      "right_decisions": 1,
+      "queries": 10,
+      "per_query": {
+        "X01": "wrong_location",
+        "X02": "wrong_location",
+        "X03": "wrong_location",
+        "X04": "false_match",
+        "X05": "wrong_location",
+        "X06": "wrong_location",
+        "X07": "correct",
+        "X08": "wrong_location",
+        "X09": "false_match",
+        "X10": "wrong_location"
+      },
+      "search_s": 2.05
+    }
+  }
+}

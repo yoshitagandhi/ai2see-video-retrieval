@@ -2,6 +2,17 @@
 
 Changes after each checkpoint are recorded here, newest first.
 
+## Stage 4 (2026-12-19)
+
+- Event order (`retrieval/order.py`, on by default, `--no-order` to switch off): "X after Y",
+  "X, before Y", "After Y, X", once/until. The main event is searched only on the asked-for
+  side of the condition event, found as a run of frames per video; the word test checks the
+  main event's words. Official 24: 15 to 17 right decisions (Q05, Q23); untouched order set
+  X: 1/10 to 3/10. Time words ("again", "still", "then", "now", "already") are ignored by
+  the word test. `run_sets --only` and `--no-order` added.
+- Q21 to Q24 labelled; `queries.json` holds all 24 public queries; frozen baseline in
+  `experiments/stage4_baseline/` (15/24).
+
 ## After checkpoint 3 (2026-12-19)
 
 - `calibrate --extra-sets` adds whole labelled sets to calibration. Refitting the rule on 97

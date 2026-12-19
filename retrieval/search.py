@@ -145,7 +145,8 @@ def split_place(text: str) -> tuple[str, str] | None:
 class Searcher:
     """Scores queries against every frame of a loaded index."""
 
-    def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw", pooling: str = "full", routing: bool = False):
+    def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw", pooling: str = "full", routing: bool = False,
+                 order: bool = True):
         expected = (index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
         actual = (encoder.model_name, encoder.pretrained)
         if expected != actual:
@@ -159,6 +160,7 @@ class Searcher:
         self.prompt_mode = prompt_mode
         self.pooling = pooling
         self.routing = routing
+        self.order = order
 
     def view_scores(self, texts: list[str]) -> np.ndarray:
         """Cosine similarity of every query with every view of every frame: (Q, N, V).
@@ -257,10 +259,20 @@ class Searcher:
         evidence can come from a second searcher over the same frames (for example
         a different CLIP model): this searcher picks the frame, the other one
         checks the words at that frame.
+
+        With order on, a query that names two moments ("X after Y", "Before Y,
+        show X") is answered by retrieval.order.apply_order: the main event is
+        searched only on the asked-for side of the condition event, and the word
+        test checks the main event's words.
         """
         if not queries:
             return [], []
         texts = [query["text"] for query in queries]
+        orders = [None] * len(queries)
+        if self.order:
+            from retrieval.order import parse_order
+
+            orders = [parse_order(text) for text in texts]
         scores, views = self.pool(self.view_scores(texts))
         fuse = rule.fuse if rule is not None else 0.0
         if fuse > 0:
@@ -272,7 +284,14 @@ class Searcher:
         if self.routing:
             scores, places = self.route(texts, scores)
         answers, details = [], []
-        for query, row_scores, row_views, place in zip(queries, scores, views, places):
+        for query, row_scores, row_views, place, order in zip(queries, scores, views, places, orders):
+            check_text, order_report = query["text"], None
+            if order is not None:
+                from retrieval.order import apply_order
+
+                restricted, order_report = apply_order(self, order)
+                if restricted is not None:
+                    row_scores, row_views, check_text = restricted, np.zeros(len(restricted), dtype=int), order.main
             ranked = np.argsort(-row_scores, kind="stable")[:min(top_k, int(np.isfinite(row_scores).sum()))]
             best = self.frame_record(int(ranked[0]), row_scores[ranked[0]])
             found = None
@@ -281,7 +300,7 @@ class Searcher:
             else:
                 from retrieval.rejection import evidence_features
 
-                found = evidence_features(self, query["text"], row_scores, evidence, rule.words, rule.neighbours)
+                found = evidence_features(self, check_text, row_scores, evidence, rule.words, rule.neighbours)
                 found["conflict_gap"] = place["conflict_gap"] if place else None
                 found["accepted"] = rule.accepts(found)
                 if found["accepted"]:
@@ -295,6 +314,7 @@ class Searcher:
                 "tile_prompt": to_prompt(target_phrase(query["text"]), self.prompt_mode) if self.pooling == "focus" else None,
                 "top": [self.frame_record(int(row), row_scores[row], row_views[row]) for row in ranked],
                 "place": place,
+                "order": order_report,
                 "evidence": found,
             })
         return answers, details
@@ -379,7 +399,7 @@ def check_weights(manifest_encoder: dict, encoder) -> str:
 def run_search(
     index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
     latency_rounds: int = 5, pooling: str = "full", rule_path=None, routing: bool = False,
-    evidence_index=None, evidence_pooling: str = "focus",
+    evidence_index=None, evidence_pooling: str = "focus", order: bool = True,
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -404,7 +424,7 @@ def run_search(
         if (rule.prompt_mode, rule.pooling, rule.routing) != (prompt_mode, pooling, routing):
             logger.warning("Rejection rule was calibrated with %s/%s/routing=%s but search uses %s/%s/routing=%s",
                            rule.prompt_mode, rule.pooling, rule.routing, prompt_mode, pooling, routing)
-    searcher = Searcher(index, encoder, prompt_mode, pooling, routing)
+    searcher = Searcher(index, encoder, prompt_mode, pooling, routing, order)
     evidence = None
     if evidence_index and rule is not None:
         second = load_index(evidence_index)
@@ -427,6 +447,7 @@ def run_search(
             "weights_check": weights_check,
             "model_load_s": round(load_seconds, 3),
             "routing": routing,
+            "event_order": order,
             "evidence_index": None if evidence is None else {"path": str(evidence_index), "pooling": evidence_pooling,
                                                              "model": evidence.encoder.model_name},
             "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,

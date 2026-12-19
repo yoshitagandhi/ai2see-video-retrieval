@@ -1,0 +1,1276 @@
+{
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "views_per_frame": 1,
+  "weights_check": "match",
+  "model_load_s": 3.976,
+  "routing": false,
+  "event_order": true,
+  "evidence_index": {
+    "path": "index_v2\\evidence",
+    "pooling": "focus",
+    "model": "ViT-B-32-quickgelu"
+  },
+  "rejection_rule": {
+    "path": "C:\\Users\\Yoshita\\Downloads\\Documents\\ai2see-video-retrieval\\retrieval\\rejection_rule.json",
+    "feature": "min_support",
+    "threshold": -0.01258,
+    "words": "target",
+    "neighbours": 1,
+    "fuse": 0.0,
+    "max_conflict_gap": null
+  },
+  "search_all_queries_s": 5.385,
+  "not_found": 2,
+  "warm_query_latency": {
+    "queries_timed": 10,
+    "rounds": 1,
+    "p50_ms": 114.69,
+    "p95_ms": 154.43,
+    "mean_ms": 121.35,
+    "max_ms": 171.64,
+    "batch_ms_per_query": 109.26,
+    "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
+  },
+  "frames_searched": 480,
+  "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
+  "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+  "queries": [
+    {
+      "id": "X01",
+      "text": "Show the cyclist riding across the driveway after the white bus has left.",
+      "prompt": "a photo of the cyclist riding across the driveway after the white bus has left",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 30.5,
+          "score": 0.3022,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 31.5,
+          "score": 0.2939,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.5,
+          "score": 0.2937,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 33.0,
+          "score": 0.2932,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 48.5,
+          "score": 0.2892,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the cyclist riding across the driveway",
+        "condition": "the white bus has left",
+        "parts": [
+          "the white bus"
+        ],
+        "relation": "after",
+        "kind": "leaving",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 46.0,
+                "end_s": 52.5,
+                "peak_s": 51.5
+              }
+            ],
+            "event_time_s": 52.5,
+            "allowed_frames": 14,
+            "condition_peak_z": -0.4414,
+            "main_best_z": -0.0902,
+            "total": -0.5317
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 13.5,
+                "end_s": 22.5,
+                "peak_s": 15.5
+              }
+            ],
+            "event_time_s": 22.5,
+            "allowed_frames": 74,
+            "condition_peak_z": 4.2217,
+            "main_best_z": 3.1244,
+            "total": 7.3461
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 17.5,
+                "end_s": 22.0,
+                "peak_s": 19.0
+              }
+            ],
+            "event_time_s": 22.0,
+            "allowed_frames": 75,
+            "condition_peak_z": 0.1116,
+            "main_best_z": -0.4074,
+            "total": -0.2959
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 35.0,
+                "peak_s": 30.0
+              }
+            ],
+            "event_time_s": 35.0,
+            "allowed_frames": 49,
+            "condition_peak_z": 0.4143,
+            "main_best_z": -0.2724,
+            "total": 0.142
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.3022153377532959,
+        "peak_z": 2.420433888397289,
+        "min_support": 0.00072,
+        "mean_support": 0.0172,
+        "object_z": 2.6234,
+        "weakest_word": "riding",
+        "word_support": {
+          "cyclist": 0.02077,
+          "riding": 0.00072,
+          "driveway": 0.03011
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "X02",
+      "text": "Before the white bus drives in, show the red SUV parked beside an empty driveway.",
+      "prompt": "a photo of Before the white bus drives in, show the red SUV parked beside an empty driveway",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 0.0,
+          "score": 0.2738,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 6.5,
+          "score": 0.2714,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 7.0,
+          "score": 0.2707,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 4.0,
+          "score": 0.2705,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 7.5,
+          "score": 0.2704,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the red SUV parked beside an empty driveway",
+        "condition": "the white bus drives in",
+        "parts": [
+          "the white bus drives in"
+        ],
+        "relation": "before",
+        "kind": "arrival",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.5,
+                "end_s": 52.0,
+                "peak_s": 46.5
+              }
+            ],
+            "event_time_s": 42.5,
+            "allowed_frames": 85,
+            "condition_peak_z": -0.5446,
+            "main_best_z": -0.4754,
+            "total": -1.02
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 13.5,
+                "end_s": 22.5,
+                "peak_s": 15.0
+              }
+            ],
+            "event_time_s": 13.5,
+            "allowed_frames": 27,
+            "condition_peak_z": 3.2051,
+            "main_best_z": 1.8822,
+            "total": 5.0872
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 18.0,
+                "end_s": 22.0,
+                "peak_s": 21.5
+              }
+            ],
+            "event_time_s": 18.0,
+            "allowed_frames": 36,
+            "condition_peak_z": 0.0502,
+            "main_best_z": -0.3864,
+            "total": -0.3362
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 33.5,
+                "peak_s": 29.0
+              }
+            ],
+            "event_time_s": 27.0,
+            "allowed_frames": 54,
+            "condition_peak_z": 0.2956,
+            "main_best_z": -0.1904,
+            "total": 0.1053
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.27381035685539246,
+        "peak_z": 2.5368314430703394,
+        "min_support": -0.00055,
+        "mean_support": 0.00583,
+        "object_z": 1.7023,
+        "weakest_word": "parked",
+        "word_support": {
+          "red": 0.01294,
+          "suv": 0.0051,
+          "parked": -0.00055
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "X03",
+      "text": "Once the cyclist has ridden off, find a person in dark clothes walking beside the red SUV.",
+      "prompt": "a photo of Once the cyclist has ridden off, find a person in dark clothes walking beside the red SUV",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2653,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 57.0,
+          "score": 0.2635,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 48.5,
+          "score": 0.2611,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.26,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.5,
+          "score": 0.2571,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "a person in dark clothes walking beside the red SUV",
+        "condition": "the cyclist has ridden off",
+        "parts": [
+          "the cyclist"
+        ],
+        "relation": "after",
+        "kind": "leaving",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.0,
+                "end_s": 43.5,
+                "peak_s": 42.5
+              }
+            ],
+            "event_time_s": 43.5,
+            "allowed_frames": 32,
+            "condition_peak_z": 0.2681,
+            "main_best_z": -0.3567,
+            "total": -0.0886
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 30.0,
+                "end_s": 35.5,
+                "peak_s": 31.0
+              }
+            ],
+            "event_time_s": 35.5,
+            "allowed_frames": 48,
+            "condition_peak_z": 3.9935,
+            "main_best_z": 2.536,
+            "total": 6.5295
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 53.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 53.5,
+            "allowed_frames": 12,
+            "condition_peak_z": -0.1727,
+            "main_best_z": -0.6206,
+            "total": -0.7933
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 26.5,
+                "end_s": 33.5,
+                "peak_s": 29.5
+              }
+            ],
+            "event_time_s": 33.5,
+            "allowed_frames": 52,
+            "condition_peak_z": 0.9503,
+            "main_best_z": 1.0314,
+            "total": 1.9818
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2652703821659088,
+        "peak_z": 1.5440558999512304,
+        "min_support": -0.02674,
+        "mean_support": -0.004,
+        "object_z": 1.5437,
+        "weakest_word": "dark",
+        "word_support": {
+          "person": -0.0039,
+          "dark": -0.02674,
+          "clothes": -0.00366,
+          "walking": 0.01828
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "X04",
+      "text": "Show the white bus driving past after the cyclist has ridden off.",
+      "prompt": "a photo of the white bus driving past after the cyclist has ridden off",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2538,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 39.5,
+          "score": 0.2534,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 58.5,
+          "score": 0.2531,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2525,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 59.5,
+          "score": 0.2512,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the white bus driving past",
+        "condition": "the cyclist has ridden off",
+        "parts": [
+          "the cyclist"
+        ],
+        "relation": "after",
+        "kind": "leaving",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.0,
+                "end_s": 43.5,
+                "peak_s": 42.5
+              }
+            ],
+            "event_time_s": 43.5,
+            "allowed_frames": 32,
+            "condition_peak_z": 0.2681,
+            "main_best_z": -0.624,
+            "total": -0.356
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 30.0,
+                "end_s": 35.5,
+                "peak_s": 31.0
+              }
+            ],
+            "event_time_s": 35.5,
+            "allowed_frames": 48,
+            "condition_peak_z": 3.9935,
+            "main_best_z": 1.591,
+            "total": 5.5845
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 53.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 53.5,
+            "allowed_frames": 12,
+            "condition_peak_z": -0.1727,
+            "main_best_z": -0.3008,
+            "total": -0.4735
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 26.5,
+                "end_s": 33.5,
+                "peak_s": 29.5
+              }
+            ],
+            "event_time_s": 33.5,
+            "allowed_frames": 52,
+            "condition_peak_z": 0.9503,
+            "main_best_z": 0.226,
+            "total": 1.1763
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2537921965122223,
+        "peak_z": 2.1383527352124805,
+        "min_support": -0.01229,
+        "mean_support": 0.00188,
+        "object_z": 1.4852,
+        "weakest_word": "bus",
+        "word_support": {
+          "white": 0.00736,
+          "bus": -0.01229,
+          "driving": 0.01057
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "X05",
+      "text": "Show the person in light blue walking across the gym floor before anyone has arrived at the drinks table.",
+      "prompt": "a photo of the person in light blue walking across the gym floor before anyone has arrived at the drinks table",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 4.5,
+          "score": 0.2794,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 2.5,
+          "score": 0.2769,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 4.0,
+          "score": 0.2762,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 5.0,
+          "score": 0.2759,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 5.5,
+          "score": 0.2756,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the person in light blue walking across the gym floor",
+        "condition": "anyone has arrived at the drinks table",
+        "parts": [
+          "anyone has arrived at the drinks table"
+        ],
+        "relation": "before",
+        "kind": "arrival",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 50.5,
+                "end_s": 54.0,
+                "peak_s": 53.0
+              }
+            ],
+            "event_time_s": 50.5,
+            "allowed_frames": 101,
+            "condition_peak_z": 0.8814,
+            "main_best_z": -0.5578,
+            "total": 0.3236
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.5,
+                "end_s": 59.0,
+                "peak_s": 52.0
+              }
+            ],
+            "event_time_s": 47.5,
+            "allowed_frames": 95,
+            "condition_peak_z": -0.2192,
+            "main_best_z": -0.631,
+            "total": -0.8503
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 53.0,
+                "end_s": 59.5,
+                "peak_s": 53.5
+              }
+            ],
+            "event_time_s": 53.0,
+            "allowed_frames": 106,
+            "condition_peak_z": 0.0398,
+            "main_best_z": 1.7465,
+            "total": 1.7863
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 17.5,
+                "end_s": 24.0,
+                "peak_s": 21.5
+              }
+            ],
+            "event_time_s": 17.5,
+            "allowed_frames": 35,
+            "condition_peak_z": 1.8242,
+            "main_best_z": 0.6869,
+            "total": 2.5111
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.27941182255744934,
+        "peak_z": 1.8059475155324536,
+        "min_support": -0.00787,
+        "mean_support": -0.00071,
+        "object_z": 0.1577,
+        "weakest_word": "gym",
+        "word_support": {
+          "person": 0.01385,
+          "light": -0.0009,
+          "blue": -0.00784,
+          "walking": 0.00576,
+          "gym": -0.00787,
+          "floor": -0.00724
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "X06",
+      "text": "After crossing the gym floor, show someone in light blue standing at the drinks table.",
+      "prompt": "a photo of After crossing the gym floor, show someone in light blue standing at the drinks table",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 40.5,
+          "score": 0.2678,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 53.0,
+          "score": 0.2673,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 41.0,
+          "score": 0.2659,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 41.5,
+          "score": 0.2654,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 35.5,
+          "score": 0.2635,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "someone in light blue standing at the drinks table",
+        "condition": "a person crossing the gym floor",
+        "parts": [
+          "a person crossing the gym floor"
+        ],
+        "relation": "after",
+        "kind": "action",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 11.0,
+                "end_s": 12.5,
+                "peak_s": 11.0
+              }
+            ],
+            "event_time_s": 12.5,
+            "allowed_frames": 94,
+            "condition_peak_z": -0.1371,
+            "main_best_z": 0.3702,
+            "total": 0.233
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.5,
+                "end_s": 59.5,
+                "peak_s": 49.0
+              }
+            ],
+            "event_time_s": 59.5,
+            "allowed_frames": 0,
+            "condition_peak_z": 0.5574
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 54.5,
+                "peak_s": 52.5
+              }
+            ],
+            "event_time_s": 54.5,
+            "allowed_frames": 10,
+            "condition_peak_z": 1.9833,
+            "main_best_z": 0.1718,
+            "total": 2.1551
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 31.0,
+                "peak_s": 28.5
+              }
+            ],
+            "event_time_s": 31.0,
+            "allowed_frames": 57,
+            "condition_peak_z": 0.7855,
+            "main_best_z": 1.7944,
+            "total": 2.5799
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.26783138513565063,
+        "peak_z": 1.9452588405191908,
+        "min_support": -0.00359,
+        "mean_support": 0.0018,
+        "object_z": 1.2235,
+        "weakest_word": "blue",
+        "word_support": {
+          "light": 0.00254,
+          "blue": -0.00359,
+          "standing": 0.00644
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "X07",
+      "text": "Before standing up with the backpack on, show the customer crouching over a black bag on the hallway floor.",
+      "prompt": "a photo of Before standing up with the backpack on, show the customer crouching over a black bag on the hallway floor",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 26.5,
+          "score": 0.3066,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 15.5,
+          "score": 0.3044,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 16.0,
+          "score": 0.3011,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 15.0,
+          "score": 0.3,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 14.5,
+          "score": 0.2961,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the customer crouching over a black bag on the hallway floor",
+        "condition": "a person standing up with the backpack on",
+        "parts": [
+          "a person standing up with the backpack on"
+        ],
+        "relation": "before",
+        "kind": "arrival",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 1.0,
+                "end_s": 2.5,
+                "peak_s": 2.0
+              }
+            ],
+            "event_time_s": 1.0,
+            "allowed_frames": 2,
+            "condition_peak_z": -0.2577,
+            "main_best_z": 0.4691,
+            "total": 0.2113
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 59.5,
+                "peak_s": 49.0
+              }
+            ],
+            "event_time_s": 47.0,
+            "allowed_frames": 94,
+            "condition_peak_z": 1.2259,
+            "main_best_z": -1.0198,
+            "total": 0.2061
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 55.0,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 49.0,
+            "allowed_frames": 98,
+            "condition_peak_z": 0.3281,
+            "main_best_z": -0.2716,
+            "total": 0.0564
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 34.5,
+                "peak_s": 29.5
+              }
+            ],
+            "event_time_s": 27.0,
+            "allowed_frames": 54,
+            "condition_peak_z": 2.4574,
+            "main_best_z": 1.6463,
+            "total": 4.1037
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.3065697252750397,
+        "peak_z": 3.045146755042373,
+        "min_support": -0.00171,
+        "mean_support": 3e-05,
+        "object_z": 0.1237,
+        "weakest_word": "bag",
+        "word_support": {
+          "customer": -0.00124,
+          "crouching": 0.00105,
+          "black": 0.002,
+          "bag": -0.00171
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "X08",
+      "text": "Show the man in the grey sweater walking away down the hallway after the customer has put her backpack on.",
+      "prompt": "a photo of the man in the grey sweater walking away down the hallway after the customer has put her backpack on",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 54.0,
+          "score": 0.3093,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 59.5,
+          "score": 0.3081,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 56.5,
+          "score": 0.308,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 56.0,
+          "score": 0.3069,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 28.5,
+          "score": 0.3064,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the man in the grey sweater walking away down the hallway",
+        "condition": "the customer has put her backpack on",
+        "parts": [
+          "the customer has put her backpack on"
+        ],
+        "relation": "after",
+        "kind": "arrival",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 54.5,
+                "peak_s": 53.0
+              }
+            ],
+            "event_time_s": 49.0,
+            "allowed_frames": 21,
+            "condition_peak_z": 0.6405,
+            "main_best_z": -0.1104,
+            "total": 0.5301
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 58.0,
+                "peak_s": 49.0
+              }
+            ],
+            "event_time_s": 47.0,
+            "allowed_frames": 25,
+            "condition_peak_z": 1.4332,
+            "main_best_z": 0.976,
+            "total": 2.4091
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 48.5,
+                "end_s": 55.0,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 48.5,
+            "allowed_frames": 22,
+            "condition_peak_z": -1.0113,
+            "main_best_z": 0.2736,
+            "total": -0.7377
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 34.5,
+                "peak_s": 29.0
+              }
+            ],
+            "event_time_s": 27.0,
+            "allowed_frames": 65,
+            "condition_peak_z": 2.2302,
+            "main_best_z": 2.0512,
+            "total": 4.2814
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.30931687355041504,
+        "peak_z": 1.797148730097388,
+        "min_support": -0.00267,
+        "mean_support": 0.01453,
+        "object_z": 1.5864,
+        "weakest_word": "down",
+        "word_support": {
+          "man": 0.02021,
+          "grey": 0.01503,
+          "sweater": 0.00466,
+          "walking": 0.01091,
+          "away": 0.00084,
+          "down": -0.00267,
+          "hallway": 0.05276
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "X09",
+      "text": "After the man in the grey sweater has walked off down the hallway, show a person crouching over a black bag.",
+      "prompt": "a photo of After the man in the grey sweater has walked off down the hallway, show a person crouching over a black bag",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 34.0,
+          "score": 0.2435,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 29.5,
+          "score": 0.242,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 30.0,
+          "score": 0.2414,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 34.5,
+          "score": 0.2408,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 28.5,
+          "score": 0.2407,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "a person crouching over a black bag",
+        "condition": "the man in the grey sweater has walked off down the hallway",
+        "parts": [
+          "the man in the grey sweater down the hallway"
+        ],
+        "relation": "after",
+        "kind": "leaving",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 51.0,
+                "end_s": 54.0,
+                "peak_s": 53.0
+              }
+            ],
+            "event_time_s": 54.0,
+            "allowed_frames": 11,
+            "condition_peak_z": 0.502,
+            "main_best_z": 1.0909,
+            "total": 1.5929
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 59.5,
+                "peak_s": 49.5
+              }
+            ],
+            "event_time_s": 59.5,
+            "allowed_frames": 0,
+            "condition_peak_z": 0.0635
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 46.5,
+                "end_s": 55.0,
+                "peak_s": 54.0
+              }
+            ],
+            "event_time_s": 55.0,
+            "allowed_frames": 9,
+            "condition_peak_z": 0.0561,
+            "main_best_z": -0.66,
+            "total": -0.6039
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 0.0,
+                "end_s": 0.5,
+                "peak_s": 0.0
+              }
+            ],
+            "event_time_s": 0.5,
+            "allowed_frames": 118,
+            "condition_peak_z": 1.8908,
+            "main_best_z": 1.8148,
+            "total": 3.7056
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.24346956610679626,
+        "peak_z": 2.3236928937400285,
+        "min_support": -0.01427,
+        "mean_support": -0.00744,
+        "object_z": 0.2896,
+        "weakest_word": "black",
+        "word_support": {
+          "person": -0.00522,
+          "crouching": -0.01316,
+          "black": -0.01427,
+          "bag": 0.00289
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "X10",
+      "text": "Before she crouches over her black bag, show the customer in sunglasses standing at the snack table with the backpack on her shoulder.",
+      "prompt": "a photo of Before she crouches over her black bag, show the customer in sunglasses standing at the snack table with the backpack on her shoulder",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 0.0,
+          "score": 0.2649,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 15.5,
+          "score": 0.2596,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 2.5,
+          "score": 0.259,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 5.0,
+          "score": 0.259,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 13.0,
+          "score": 0.2588,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the customer in sunglasses standing at the snack table with the backpack on her shoulder",
+        "condition": "she crouches over her black bag",
+        "parts": [
+          "she crouches over her black bag"
+        ],
+        "relation": "before",
+        "kind": "action",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 49.5,
+                "end_s": 54.0,
+                "peak_s": 53.0
+              }
+            ],
+            "event_time_s": 49.5,
+            "allowed_frames": 99,
+            "condition_peak_z": 1.2554,
+            "main_best_z": 0.3686,
+            "total": 1.624
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.5,
+                "end_s": 59.5,
+                "peak_s": 52.0
+              }
+            ],
+            "event_time_s": 47.5,
+            "allowed_frames": 95,
+            "condition_peak_z": 0.4151,
+            "main_best_z": 0.3572,
+            "total": 0.7724
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.5,
+                "end_s": 51.0,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 49.5,
+            "allowed_frames": 99,
+            "condition_peak_z": -0.1606,
+            "main_best_z": -0.7013,
+            "total": -0.8619
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 26.5,
+                "end_s": 34.5,
+                "peak_s": 29.0
+              }
+            ],
+            "event_time_s": 26.5,
+            "allowed_frames": 53,
+            "condition_peak_z": 2.4295,
+            "main_best_z": 1.923,
+            "total": 4.3525
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.26490554213523865,
+        "peak_z": 3.201286066428831,
+        "min_support": -0.00626,
+        "mean_support": -0.00177,
+        "object_z": 0.2382,
+        "weakest_word": "customer",
+        "word_support": {
+          "customer": -0.00626,
+          "sunglasses": -0.00622,
+          "standing": 0.00718
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    }
+  ]
+}

@@ -20,6 +20,7 @@ from retrieval.contact_sheet import read_frames_at
 from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, to_square
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
+from retrieval.order import event_time, find_run, parse_order
 from retrieval.rejection import RejectionRule, choose_gated, choose_threshold, content_words, evidence_features, neighbour_rows
 from retrieval.search import TEMPLATES, Searcher, check_same_frames, fuse_scores, load_queries, prompt_variants, split_place, standardise, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
@@ -502,3 +503,69 @@ def test_calibration_can_take_whole_labelled_sets(tmp_path):
     assert [(i["id"], i["present"]) for i in items] == [("A1", True), ("A2", False)]
     with pytest.raises(ValueError):
         set_items(sets, ["B"])
+
+
+def test_order_queries_are_split_into_the_event_to_show_and_its_condition():
+    before = parse_order("Show the bus crossing in front of the orange lift, before the cyclist appears.")
+    assert (before.main, before.relation, before.kind) == ("the bus crossing in front of the orange lift", "before", "arrival")
+    leading = parse_order("After bending down over a black bag, show the customer upright again at the snack table.")
+    assert leading.main == "the customer upright again at the snack table"
+    assert (leading.relation, leading.kind, leading.parts) == ("after", "action", ["a person bending down over a black bag"])
+    there = parse_order("Show a person walking toward the drinks table after someone in light blue has arrived there.")
+    assert there.parts == ["someone in light blue has arrived at the drinks table"] and there.kind == "arrival"
+    gone = parse_order("Show a pedestrian walking left after the bus and bicycle are gone.")
+    assert (gone.kind, gone.parts) == ("leaving", ["the bus", "bicycle"])
+    assert parse_order("Once the cyclist has ridden off, find a person beside the red SUV.").relation == "after"
+    assert parse_order("Find a person in a red top standing to the left of the chairs.") is None
+
+
+def test_condition_run_spans_the_event_and_gives_the_right_moment():
+    times = np.arange(0.0, 10.0, 0.5)
+    scores = np.zeros(len(times))
+    scores[(times >= 3.0) & (times <= 5.0)] = 1.0
+    scores[times == 4.0] = 0.2
+    run = find_run(times, scores)
+    assert 2.5 <= run["start_s"] <= 3.0 and 5.0 <= run["end_s"] <= 5.5
+    action = parse_order("Show a dog after a ball bounces.")
+    assert event_time(action, [run]) == run["end_s"]
+    arrival = parse_order("Show a dog after a cat arrives.")
+    assert event_time(arrival, [run]) == run["start_s"]
+    leaving = parse_order("Show a dog before the cat and the bird are gone.")
+    later = {"start_s": 1.0, "end_s": 8.0, "peak_s": 2.0}
+    assert event_time(leaving, [run, later]) == 8.0
+
+
+def test_main_event_is_searched_on_the_asked_for_side_of_the_condition():
+    """Two clips, ten frames each. In A a bus passes at 1-3 s and a cyclist rides at 6-8 s; in B the cyclist comes first."""
+
+    class KeywordEncoder(FakeEncoder):
+        def encode_texts(self, texts):
+            out = []
+            for text in texts:
+                vector = np.array([0.0, 0.0, 0.3])
+                vector[0] += "bus" in text
+                vector[1] += "cyclist" in text
+                out.append(vector / np.linalg.norm(vector))
+            return np.array(out, np.float32)
+
+    bus, cyclist, empty = np.array([1.0, 0.0, 0.2]), np.array([0.0, 1.0, 0.2]), np.array([0.0, 0.0, 1.0])
+    layout = {"A": {1: bus, 2: bus, 3: bus, 6: cyclist, 7: cyclist, 8: cyclist},
+              "B": {1: cyclist, 2: cyclist, 3: cyclist, 6: bus, 7: 0.9 * bus + 0.1 * empty, 8: bus}}
+    frames, vectors = [], []
+    for video, events in layout.items():
+        for second in range(10):
+            frames.append({"video_id": video, "frame_index": second, "time_s": float(second)})
+            vector = events.get(second, empty)
+            vectors.append([vector / np.linalg.norm(vector)])
+    index = FrameIndex(np.array(vectors, np.float32), frames, {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    searcher = Searcher(index, KeywordEncoder(), "raw", "full")
+    answers, details = searcher.search([
+        {"id": "before", "text": "Show the bus passing, before the cyclist appears."},
+        {"id": "after", "text": "After the cyclist has ridden off, show the bus passing."},
+    ])
+    assert answers[0]["video_id"] == "A" and answers[0]["time_s"] < 6
+    assert answers[1]["video_id"] == "B" and answers[1]["time_s"] > 3
+    assert details[0]["order"]["applied"] and details[0]["order"]["chosen_video"] == "A"
+    unordered, _ = Searcher(index, KeywordEncoder(), "raw", "full", order=False).search(
+        [{"id": "q", "text": "Show the bus passing, before the cyclist appears."}])
+    assert unordered[0]["status"] == "FOUND"

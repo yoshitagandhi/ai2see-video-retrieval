@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 
 
 def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", prompt_mode=None, pooling=None,
-             evidence_index=None, evidence_pooling="focus") -> dict:
-    """Answer and score every set; return {set name: counts}."""
+             evidence_index=None, evidence_pooling="focus", order=True, only=None) -> dict:
+    """Answer and score every set (or only the named ones); return {set name: counts}."""
     from retrieval.encoder import ClipEncoder
 
     rule = RejectionRule.load(rule_path)
@@ -35,7 +35,7 @@ def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", pro
     pooling = pooling or rule.pooling
     index = load_index(index_dir)
     encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
-    searcher = Searcher(index, encoder, prompt_mode, pooling)
+    searcher = Searcher(index, encoder, prompt_mode, pooling, order=order)
     evidence_dir = evidence_index or default_evidence(index_dir)
     checker = None
     if evidence_dir:
@@ -48,6 +48,8 @@ def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", pro
     out.mkdir(parents=True, exist_ok=True)
     results = {}
     for entry in json.loads(Path(sets_path).read_text(encoding="utf-8"))["sets"]:
+        if only and entry["name"] not in only:
+            continue
         queries = load_queries(entry["queries"])
         start = time.perf_counter()
         answers, _ = searcher.search(queries, rule=rule, evidence=checker)
@@ -56,7 +58,7 @@ def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", pro
         scored = score_file(answers, load_labels(entry["truth"]))
         results[entry["name"]] = {**scored["counts"], "per_query": scored["per_query"], "search_s": round(seconds, 2)}
     summary = {"index": str(index_dir), "rule": str(rule_path), "prompt_mode": prompt_mode, "pooling": pooling,
-               "evidence_index": str(evidence_dir) if evidence_dir else None, "sets": results}
+               "evidence_index": str(evidence_dir) if evidence_dir else None, "event_order": order, "sets": results}
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
@@ -71,15 +73,18 @@ def main() -> int:
     parser.add_argument("--prompt-mode", choices=PROMPT_MODES, default=None, help="Default: the rule's prompt mode")
     parser.add_argument("--pooling", choices=POOLING_MODES, default=None, help="Default: the rule's pooling")
     parser.add_argument("--evidence-index", default=None)
+    parser.add_argument("--no-order", action="store_true", help="Search 'X after Y' queries as one description")
+    parser.add_argument("--only", nargs="+", default=None, help="Names of the sets to run (default: all)")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
-        summary = run_sets(args.index, args.rule, args.out_dir, args.sets, args.prompt_mode, args.pooling, args.evidence_index)
+        summary = run_sets(args.index, args.rule, args.out_dir, args.sets, args.prompt_mode, args.pooling, args.evidence_index,
+                           order=not args.no_order, only=args.only)
     except (FileNotFoundError, ValueError, KeyError) as error:
         logger.error("%s", error)
         return 1
-    print(f"\nprompts={summary['prompt_mode']} rule={summary['rule']}")
+    print(f"\nprompts={summary['prompt_mode']} rule={summary['rule']} event_order={summary['event_order']}")
     print("set       queries right  correct wrong_loc missed false_match correct_reject search_s")
     total_right = total = 0
     for name, c in summary["sets"].items():

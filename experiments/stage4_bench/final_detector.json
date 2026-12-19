@@ -1,0 +1,216 @@
+{
+  "setup": "main.py default search",
+  "text_pass": "trimmed",
+  "queries_file": "queries.json",
+  "queries_sha256": "5f442d95209adb95b624e128b6a3802ca4690fe532cdf4d17c497b641a87d4f1",
+  "index": "index",
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "cpu_count": 12,
+    "torch": "2.16.0+cpu",
+    "torch_threads": 6,
+    "open_clip": "4.3.0",
+    "device": "cpu"
+  },
+  "frames": {
+    "search_index": 480,
+    "evidence_index": 480,
+    "views_per_frame": {
+      "search_index": 1,
+      "evidence_index": 7
+    }
+  },
+  "build_recorded": {
+    "indexes": [
+      {
+        "model": "ViT-B-16-quickgelu",
+        "frames": null,
+        "total_s": 94.25,
+        "timing_s": {
+          "indexing_total": 91.176,
+          "clip_encoding": 81.111,
+          "decoding_and_preprocessing": 10.066,
+          "model_load": 3.07
+        }
+      },
+      {
+        "model": "ViT-B-32-quickgelu",
+        "frames": null,
+        "total_s": 150.86,
+        "timing_s": {
+          "indexing_total": 148.792,
+          "clip_encoding": 139.382,
+          "decoding_and_preprocessing": 9.41,
+          "model_load": 2.064
+        }
+      }
+    ],
+    "total_s": 245.11
+  },
+  "disk_bytes": 222607393,
+  "warm": {
+    "passes": 3,
+    "queries_per_pass": 24,
+    "timings": 72,
+    "p50_ms": 12200.73,
+    "p95_ms": 12961.84,
+    "mean_ms": 10394.33,
+    "max_ms": 17022.21,
+    "pass_seconds": [
+      251.55,
+      254.53,
+      242.31
+    ],
+    "per_query_ms": {
+      "Q01": [
+        229.3,
+        157.6,
+        173.3
+      ],
+      "Q02": [
+        13234.9,
+        12253.2,
+        12011.5
+      ],
+      "Q03": [
+        12593.7,
+        12062.5,
+        11836.8
+      ],
+      "Q04": [
+        12822.1,
+        12488.3,
+        12032.7
+      ],
+      "Q05": [
+        12509.7,
+        12331.2,
+        12094.6
+      ],
+      "Q06": [
+        12790.7,
+        12229.7,
+        11927.3
+      ],
+      "Q07": [
+        12728.4,
+        12558.7,
+        12561.0
+      ],
+      "Q08": [
+        12814.9,
+        12695.7,
+        12134.0
+      ],
+      "Q09": [
+        12072.8,
+        12047.7,
+        11865.4
+      ],
+      "Q10": [
+        12177.1,
+        12384.7,
+        12010.9
+      ],
+      "Q11": [
+        12290.7,
+        12691.0,
+        12048.9
+      ],
+      "Q12": [
+        12109.3,
+        13106.3,
+        11974.8
+      ],
+      "Q13": [
+        12753.4,
+        17022.2,
+        11870.9
+      ],
+      "Q14": [
+        12449.7,
+        14490.0,
+        12397.2
+      ],
+      "Q15": [
+        149.4,
+        142.6,
+        142.1
+      ],
+      "Q16": [
+        161.7,
+        170.7,
+        158.0
+      ],
+      "Q17": [
+        12496.1,
+        11918.3,
+        12128.9
+      ],
+      "Q18": [
+        12192.7,
+        12309.2,
+        12164.2
+      ],
+      "Q19": [
+        12330.0,
+        12574.5,
+        12040.7
+      ],
+      "Q20": [
+        112.9,
+        121.3,
+        103.9
+      ],
+      "Q21": [
+        12312.7,
+        12516.1,
+        12220.5
+      ],
+      "Q22": [
+        12699.8,
+        12208.8,
+        11899.6
+      ],
+      "Q23": [
+        12843.7,
+        11911.6,
+        12301.2
+      ],
+      "Q24": [
+        12679.0,
+        12134.1,
+        12212.7
+      ]
+    }
+  },
+  "detector": {
+    "model_id": "google/owlv2-base-patch16-ensemble",
+    "revision": null,
+    "device": "cpu",
+    "prompt": "a photo of {}",
+    "crops": "halves",
+    "min_detector": 0.1547
+  },
+  "text_trim_check": {
+    "search_model": {
+      "used": true,
+      "max_difference": 0.0
+    },
+    "evidence_model": {
+      "used": true,
+      "max_difference": 0.0
+    }
+  },
+  "cold_start": {
+    "runs_s": [
+      19.36,
+      18.31
+    ],
+    "median_s": 18.84,
+    "query": "Q01"
+  },
+  "caching": "Frame embeddings are loaded once and reused by every query. No text embeddings, scores or answers are kept between queries or passes. OS file cache warm after the first cold run."
+}

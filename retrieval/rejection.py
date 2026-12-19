@@ -97,6 +97,8 @@ class RejectionRule:
     min_object_z: float | None = None
     fuse: float = 0.0
     min_detector: float | None = None
+    detector_model: str | None = None
+    detector_crops: str | None = None
 
     def accepts(self, features: dict) -> bool:
         """Reject when the object is clearly stronger outside the named place, or when the signal is too low."""
@@ -125,11 +127,13 @@ class RejectionRule:
                    int(data.get("neighbours", 0)),
                    None if data.get("min_object_z") is None else float(data["min_object_z"]),
                    float(data.get("fuse", 0.0)),
-                   None if data.get("min_detector") is None else float(data["min_detector"]))
+                   None if data.get("min_detector") is None else float(data["min_detector"]),
+                   data.get("detector_model"), data.get("detector_crops"))
 
     def save(self, path: str | Path, extra: dict | None = None) -> None:
         payload = {"feature": self.feature, "threshold": self.threshold, "words": self.words, "neighbours": self.neighbours,
                    "min_object_z": self.min_object_z, "fuse": self.fuse, "min_detector": self.min_detector,
+                   "detector_model": self.detector_model, "detector_crops": self.detector_crops,
                    "max_conflict_gap": self.max_conflict_gap,
                    "prompt_mode": self.prompt_mode, "pooling": self.pooling, "routing": self.routing, **(extra or {})}
         Path(path).parent.mkdir(parents=True, exist_ok=True)

@@ -3,14 +3,20 @@
   "pooling": "full",
   "views_per_frame": 1,
   "weights_check": "match",
-  "model_load_s": 4.519,
+  "model_load_s": 6.84,
   "routing": false,
   "event_order": true,
   "order_condition": "contrast",
   "detector": {
-    "status": "not used by the rule",
-    "model": null,
-    "min_detector": null
+    "status": "on",
+    "model": {
+      "model_id": "google/owlv2-base-patch16-ensemble",
+      "revision": null,
+      "device": "cpu",
+      "prompt": "a photo of {}",
+      "crops": "halves"
+    },
+    "min_detector": 0.1547
   },
   "text_trim": {
     "requested": true,
@@ -37,16 +43,16 @@
     "fuse": 0.0,
     "max_conflict_gap": null
   },
-  "search_all_queries_s": 3.546,
-  "not_found": 3,
+  "search_all_queries_s": 236.204,
+  "not_found": 7,
   "warm_query_latency": {
     "queries_timed": 120,
     "rounds": 5,
-    "p50_ms": 25.44,
-    "p95_ms": 61.0,
-    "mean_ms": 30.7,
-    "max_ms": 66.64,
-    "batch_ms_per_query": 16.89,
+    "p50_ms": 25.6,
+    "p95_ms": 59.24,
+    "mean_ms": 30.57,
+    "max_ms": 65.87,
+    "batch_ms_per_query": 16.77,
     "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
   },
   "frames_searched": 480,
@@ -108,7 +114,9 @@
           "benches": -0.00074
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": null,
+        "detector_phrases": {}
       }
     },
     {
@@ -167,7 +175,11 @@
           "lot": 0.01674
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.6197,
+        "detector_phrases": {
+          "large white bus": 0.6197
+        }
       }
     },
     {
@@ -221,7 +233,12 @@
           "bicycle": 0.01164
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2275,
+        "detector_phrases": {
+          "person": 0.2275,
+          "bicycle": 0.5577
+        }
       }
     },
     {
@@ -275,7 +292,11 @@
           "seated": 0.0001
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2846,
+        "detector_phrases": {
+          "person": 0.2846
+        }
       }
     },
     {
@@ -425,7 +446,11 @@
           "foreground": -0.00417
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.3218,
+        "detector_phrases": {
+          "pedestrian": 0.3218
+        }
       }
     },
     {
@@ -480,7 +505,11 @@
           "resting": 0.00043
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.6554,
+        "detector_phrases": {
+          "camouflage-pattern backpack": 0.6554
+        }
       }
     },
     {
@@ -536,7 +565,11 @@
           "hydrant": 0.00228
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.4945,
+        "detector_phrases": {
+          "small red fire hydrant": 0.4945
+        }
       }
     },
     {
@@ -591,7 +624,11 @@
           "dispensers": -0.01057
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": false,
+        "detector": 0.0914,
+        "detector_phrases": {
+          "silver drink dispensers": 0.0914
+        }
       }
     },
     {
@@ -646,7 +683,11 @@
           "packets": 0.01074
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2287,
+        "detector_phrases": {
+          "orange snack packets": 0.2287
+        }
       }
     },
     {
@@ -702,7 +743,11 @@
           "standing": 0.00245
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.3124,
+        "detector_phrases": {
+          "person": 0.3124
+        }
       }
     },
     {
@@ -763,7 +808,11 @@
           "bag": 0.00349
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2448,
+        "detector_phrases": {
+          "person": 0.2448
+        }
       }
     },
     {
@@ -819,7 +868,11 @@
           "drinks": -0.00168
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2253,
+        "detector_phrases": {
+          "person": 0.2253
+        }
       }
     },
     {
@@ -876,7 +929,11 @@
           "chair": 0.00165
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2334,
+        "detector_phrases": {
+          "person": 0.2334
+        }
       }
     },
     {
@@ -933,7 +990,11 @@
           "gym": 0.04698
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": false,
+        "detector": 0.0266,
+        "detector_phrases": {
+          "cyclist": 0.0266
+        }
       }
     },
     {
@@ -1101,7 +1162,11 @@
           "handbag": -0.01023
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.3513,
+        "detector_phrases": {
+          "light-colored handbag": 0.3513
+        }
       }
     },
     {
@@ -1161,7 +1226,12 @@
           "helmet": -0.00783
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": false,
+        "detector": 0.0127,
+        "detector_phrases": {
+          "person": 0.2285,
+          "bright yellow motorcycle helmet": 0.0127
+        }
       }
     },
     {
@@ -1221,7 +1291,11 @@
           "seller": -0.00947
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": false,
+        "detector": 0.1277,
+        "detector_phrases": {
+          "exchange": 0.1277
+        }
       }
     },
     {
@@ -1333,7 +1407,12 @@
           "visible": 0.00255
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.227,
+        "detector_phrases": {
+          "pedestrian": 0.2859,
+          "dark clothes": 0.227
+        }
       }
     },
     {
@@ -1460,7 +1539,11 @@
           "crossing": 0.00483
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.6014,
+        "detector_phrases": {
+          "bus": 0.6014
+        }
       }
     },
     {
@@ -1586,7 +1669,11 @@
           "bag": -0.01044
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2498,
+        "detector_phrases": {
+          "person": 0.2498
+        }
       }
     },
     {
@@ -1720,7 +1807,11 @@
           "table": -0.00312
         },
         "conflict_gap": null,
-        "accepted": true
+        "accepted": true,
+        "detector": 0.2855,
+        "detector_phrases": {
+          "dark-clothed person": 0.2855
+        }
       }
     }
   ]

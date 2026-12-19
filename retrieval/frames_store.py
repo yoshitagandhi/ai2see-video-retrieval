@@ -2,8 +2,9 @@
 
     python -m retrieval.frames_store --videos ../ai2see-videos/videos --index index_v2
 
-main.py index --store-frames writes these into INDEX/frames/, one file per index row
-(00000.jpg, 00001.jpg, ...), FRAME_WIDTH pixels wide. The object detector in
+main.py index writes these into INDEX/frames/ (unless --no-frames), one file per index row
+(00000.jpg, 00001.jpg, ...), FRAME_WIDTH pixels wide (full HD keeps small objects
+large enough for the detector; about 215 MB for the four one-minute clips). The object detector in
 retrieval/detect.py reads them, so the search command never needs the original
 videos. The frames are re-read from each video at the indexed timestamps with
 the same decoder clock as the sampler (retrieval.contact_sheet.read_frames_at).
@@ -26,7 +27,7 @@ from retrieval.video import list_videos
 logger = logging.getLogger(__name__)
 
 FRAMES_SUBFOLDER = "frames"
-FRAME_WIDTH = 960
+FRAME_WIDTH = 1920
 JPEG_QUALITY = 90
 
 
@@ -80,10 +81,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Add stored frames to an existing index.")
     parser.add_argument("--videos", required=True)
     parser.add_argument("--index", required=True)
+    parser.add_argument("--width", type=int, default=FRAME_WIDTH, help="Stored width in pixels (1920 keeps full HD)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     frames = load_index(args.index).frames
-    result = save_frames(args.videos, frames, args.index)
+    result = save_frames(args.videos, frames, args.index, args.width)
     print(f"{result['frames_written']} frames written, {result['bytes'] / 1e6:.1f} MB, missing {len(result['missing_rows'])}")
     return 0 if not result["missing_rows"] else 1
 

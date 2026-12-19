@@ -4,10 +4,9 @@ CLIP's word test (retrieval/rejection.py) cannot tell an absent object from a
 present one when the rest of the scene matches: a gym with people walking
 supports "a cyclist riding across the gym floor" almost as well as a real
 cyclist would. A detector looks for the object itself and must place a box on
-it. OWL-ViT (Minderer et al., "Simple Open-Vocabulary Object Detection with
-Vision Transformers", 2022), loaded with Hugging Face transformers, scores every
-image patch as a box against free-text queries; its sigmoid score is between 0
-and 1.
+it. OWL-ViT and OWLv2 (Minderer et al. 2022 and 2023), loaded with Hugging Face
+transformers, score every image patch as a box against free-text queries; the
+sigmoid score is between 0 and 1.
 
 What is looked for comes from the query's target phrase (the words before
 "on", "near", "beside" and similar; time clauses dropped):
@@ -25,9 +24,9 @@ score is the lowest of its phrases' scores: every named object must be found.
 The rule's min_detector (fitted by retrieval/calibrate_detector.py) turns a
 score below it into NOT_FOUND.
 
-Tried in Stage 4 and not adopted: on the calibration items no limit beat "no
-limit", because small real objects (a fire hydrant 0.010, drink dispensers
-0.012) score lower than large absent ones (a police car 0.468); see NOTES.md.
+With OWL-ViT B/32 on 960 px frames no limit helped (a real fire hydrant scored
+0.010, an absent police car 0.468). The default is OWLv2 on full-HD frames, cut
+off at 0.155 on 97 calibration items; see NOTES.md, Stage 4 step 5.
 """
 
 from __future__ import annotations
@@ -41,7 +40,12 @@ from retrieval.search import LEADING_INSTRUCTION, TIME_CLAUSE, target_phrase
 
 logger = logging.getLogger(__name__)
 
-DETECTOR_ID = "google/owlvit-base-patch32"
+DETECTOR_ID = "google/owlv2-base-patch16-ensemble"
+DETECTORS = {
+    "owlvit-b32": "google/owlvit-base-patch32",
+    "owlvit-b16": "google/owlvit-base-patch16",
+    "owlv2-b16": "google/owlv2-base-patch16-ensemble",
+}
 PROMPT = "a photo of {}"
 CUT_WORDS = {
     "in", "on", "at", "with", "near", "beside", "behind", "across", "along", "through", "over", "under", "from",
@@ -117,6 +121,9 @@ def object_phrases(text: str) -> list[str]:
     return phrases
 
 
+CROPS = ("halves", "tiles")
+
+
 def squares(image_rgb: np.ndarray) -> list[np.ndarray]:
     """The left and right squares of a wide frame (the whole frame when it is not wide)."""
     height, width = image_rgb.shape[:2]
@@ -125,17 +132,49 @@ def squares(image_rgb: np.ndarray) -> list[np.ndarray]:
     return [image_rgb[:, :height], image_rgb[:, width - height:]]
 
 
-class ObjectDetector:
-    """OWL-ViT on CPU or GPU; scores phrases on images."""
+def crops_of(image_rgb: np.ndarray, mode: str = "halves") -> list[np.ndarray]:
+    """The squares the detector sees: two halves, or the six overlapping 2x3 tiles used for CLIP's evidence index."""
+    if mode == "halves":
+        return squares(image_rgb)
+    if mode == "tiles":
+        from retrieval.encoder import tile_boxes
 
-    def __init__(self, model_id: str = DETECTOR_ID, device: str | None = None):
+        height, width = image_rgb.shape[:2]
+        return [image_rgb[y:y + side, x:x + side] for x, y, side in tile_boxes(width, height, 2, 3)] or [image_rgb]
+    raise ValueError(f"Unknown crops '{mode}', expected one of {CROPS}")
+
+
+def resolve_detector(name: str | None) -> str:
+    """A short name from DETECTORS, or a Hugging Face model ID, as a model ID."""
+    return DETECTORS.get(name or "", name or DETECTOR_ID)
+
+
+class ObjectDetector:
+    """OWL-ViT or OWLv2 on CPU or GPU; scores phrases on images.
+
+    OWLv2 (Minderer et al., "Scaling Open-Vocabulary Object Detection", 2023)
+    sees 960 px inputs in 16 px patches, against OWL-ViT B/32's 768 px in 32 px
+    patches, so a 30 px object covers several patches instead of part of one.
+    """
+
+    def __init__(self, model_id: str = DETECTOR_ID, device: str | None = None, crops: str = "halves"):
         import torch
-        from transformers import OwlViTForObjectDetection, OwlViTProcessor
+
+        if crops not in CROPS:
+            raise ValueError(f"Unknown crops '{crops}', expected one of {CROPS}")
+        self.crops = crops
+        model_id = resolve_detector(model_id)
+        if "owlv2" in model_id:
+            from transformers import Owlv2ForObjectDetection as DetectorModel
+            from transformers import Owlv2Processor as DetectorProcessor
+        else:
+            from transformers import OwlViTForObjectDetection as DetectorModel
+            from transformers import OwlViTProcessor as DetectorProcessor
 
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         logger.info("Loading detector %s on %s", model_id, self.device)
-        self.processor = OwlViTProcessor.from_pretrained(model_id)
-        self.model = OwlViTForObjectDetection.from_pretrained(model_id).to(self.device).eval()
+        self.processor = DetectorProcessor.from_pretrained(model_id)
+        self.model = DetectorModel.from_pretrained(model_id).to(self.device).eval()
         self.model_id = model_id
         self.revision = getattr(self.model.config, "_commit_hash", None)
 
@@ -146,7 +185,7 @@ class ObjectDetector:
 
         if not phrases:
             return {}
-        crops = [Image.fromarray(np.ascontiguousarray(crop)) for crop in squares(image_rgb)]
+        crops = [Image.fromarray(np.ascontiguousarray(crop)) for crop in crops_of(image_rgb, self.crops)]
         prompts = [PROMPT.format(phrase) for phrase in phrases]
         inputs = self.processor(text=[prompts] * len(crops), images=crops, return_tensors="pt").to(self.device)
         with torch.inference_mode():
@@ -155,7 +194,8 @@ class ObjectDetector:
         return {phrase: round(float(value), 4) for phrase, value in zip(phrases, best)}
 
     def describe(self) -> dict:
-        return {"model_id": self.model_id, "revision": self.revision, "device": self.device, "prompt": PROMPT}
+        return {"model_id": self.model_id, "revision": self.revision, "device": self.device, "prompt": PROMPT,
+                "crops": self.crops}
 
 
 def detector_evidence(detector: ObjectDetector, image_rgb: np.ndarray | None, text: str) -> dict:

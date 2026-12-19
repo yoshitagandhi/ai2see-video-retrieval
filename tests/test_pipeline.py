@@ -646,3 +646,17 @@ def test_detector_check_turns_a_missing_object_into_not_found(tmp_path):
     rows = [{"word_accepts": True, "detector": 0.6, "wanted": True}, {"word_accepts": True, "detector": 0.02, "wanted": False},
             {"word_accepts": False, "detector": 0.5, "wanted": False}]
     assert 0.02 < choose_limit(rows)["min_detector"] < 0.6
+
+
+def test_detector_crops_cover_the_frame():
+    from retrieval.detect import crops_of, resolve_detector
+
+    frame = np.zeros((1080, 1920, 3), np.uint8)
+    halves = crops_of(frame, "halves")
+    tiles = crops_of(frame, "tiles")
+    assert [crop.shape[:2] for crop in halves] == [(1080, 1080), (1080, 1080)]
+    assert len(tiles) == 6 and all(crop.shape[0] == crop.shape[1] == 720 for crop in tiles)
+    assert resolve_detector("owlv2-b16") == "google/owlv2-base-patch16-ensemble"
+    assert resolve_detector("my/model") == "my/model"
+    rule = RejectionRule("min_support", -0.01, min_detector=0.1, detector_model="m", detector_crops="tiles")
+    assert not rule.accepts({"min_support": 0.0, "detector": 0.05}) and rule.accepts({"min_support": 0.0, "detector": 0.2})

@@ -372,9 +372,9 @@ def attach_detector(searcher: "Searcher", index_dir, rule) -> str:
         logger.warning("The rule has a detector check but %s has no stored frames; the check is skipped "
                        "(rebuild with main.py index, or run python -m retrieval.frames_store)", index_dir)
         return "skipped: no stored frames"
-    from retrieval.detect import ObjectDetector
+    from retrieval.detect import DETECTOR_ID, ObjectDetector
 
-    searcher.detector = ObjectDetector()
+    searcher.detector = ObjectDetector(rule.detector_model or DETECTOR_ID, crops=rule.detector_crops or "halves")
     searcher.frames_dir = Path(index_dir)
     return "on"
 
@@ -426,7 +426,7 @@ def run_search(
     index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
     latency_rounds: int = 5, pooling: str = "full", rule_path=None, routing: bool = False,
     evidence_index=None, evidence_pooling: str = "focus", order: bool = True, order_condition: str = "contrast",
-    trim_text: bool = True,
+    trim_text: bool = True, detector: bool = True,
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -459,6 +459,8 @@ def run_search(
         second_encoder = ClipEncoder(second.manifest["encoder"]["model_name"], second.manifest["encoder"]["pretrained"],
                                      trim_text=trim_text)
         evidence = Searcher(second, second_encoder, prompt_mode, evidence_pooling)
+    if rule is not None and not detector:
+        rule.min_detector = None
     detector_status = attach_detector(searcher, index_dir, rule)
     load_seconds = time.perf_counter() - start
     start = time.perf_counter()

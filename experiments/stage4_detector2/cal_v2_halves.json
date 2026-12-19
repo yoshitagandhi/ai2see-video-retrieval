@@ -1,0 +1,1298 @@
+{
+  "rule": "experiments/stage4_detector2/rule_v2_halves.json",
+  "best": {
+    "min_detector": 0.1547,
+    "balanced_accuracy": 0.783,
+    "wanted_kept": 36,
+    "unwanted_rejected": 40,
+    "gap": 0.0129
+  },
+  "rows": [
+    {
+      "id": "C01",
+      "text": "Find the black wall panel with a white scales-of-justice symbol in the waiting room.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V1",
+      "top_time_s": 49.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "C02",
+      "text": "Show the tall white kiosk machines against the back wall of the waiting room.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 39.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "C03",
+      "text": "Find an orange boom lift parked among the cars in the parking lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 13.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "C04",
+      "text": "Show a dark red SUV parked at the edge of the grass.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 52.0,
+      "detector": 0.4916,
+      "detector_phrases": {
+        "dark red suv": 0.4916
+      },
+      "detector_s": 12.116
+    },
+    {
+      "id": "C05",
+      "text": "Find a dark blue SUV parked in the foreground of the parking lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 54.0,
+      "detector": 0.4296,
+      "detector_phrases": {
+        "dark blue suv": 0.4296
+      },
+      "detector_s": 12.038
+    },
+    {
+      "id": "C06",
+      "text": "Show the basketball hoop hanging above the stage at the far end of the gym.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": 0.1904,
+      "detector_phrases": {
+        "basketball hoop": 0.1904
+      },
+      "detector_s": 12.061
+    },
+    {
+      "id": "C07",
+      "text": "Find the red bleacher benches in the foreground of the gym.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": 0.3809,
+      "detector_phrases": {
+        "red bleacher benches": 0.3809
+      },
+      "detector_s": 12.044
+    },
+    {
+      "id": "C08",
+      "text": "Show the long row of pale lockers along the hallway wall.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 59.5,
+      "detector": 0.3734,
+      "detector_phrases": {
+        "pale lockers": 0.3734
+      },
+      "detector_s": 12.332
+    },
+    {
+      "id": "C09",
+      "text": "Find a man in a grey sweatshirt standing with his hands behind his back in the hallway.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 57.0,
+      "detector": 0.1754,
+      "detector_phrases": {
+        "man": 0.1754
+      },
+      "detector_s": 12.019
+    },
+    {
+      "id": "C10",
+      "text": "Show a grey trash can beside the snack table in the hallway.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 27.0,
+      "detector": 0.5941,
+      "detector_phrases": {
+        "grey trash can": 0.5941
+      },
+      "detector_s": 12.15
+    },
+    {
+      "id": "N01",
+      "text": "Find a dog lying under the black bench in the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V1",
+      "top_time_s": 58.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N02",
+      "text": "Show a person carrying a surfboard through the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 29.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N03",
+      "text": "Find a green garbage truck driving through the parking lot.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 13.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N04",
+      "text": "Show a police car with flashing lights in the parking lot.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 54.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N05",
+      "text": "Find a person on a skateboard rolling across the gym floor.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V3",
+      "top_time_s": 50.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N06",
+      "text": "Show a basketball player dunking at the hoop in the gym.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": 0.1296,
+      "detector_phrases": {
+        "basketball player": 0.1296
+      },
+      "detector_s": 12.21
+    },
+    {
+      "id": "N07",
+      "text": "Find a child riding a scooter down the locker-lined hallway.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 30.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N08",
+      "text": "Show a person in a bright orange safety vest at the snack table.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 23.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N09",
+      "text": "Find a blue umbrella open beside the pink bench in the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 0.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "N10",
+      "text": "Show a white horse standing in the parking lot.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 52.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "Q01",
+      "text": "Find the indoor waiting area with several rows of benches.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 46.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "Q02",
+      "text": "Show a large white bus passing through the foreground of a parking lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 16.0,
+      "detector": 0.6197,
+      "detector_phrases": {
+        "large white bus": 0.6197
+      },
+      "detector_s": 12.709
+    },
+    {
+      "id": "Q03",
+      "text": "Find someone riding a bicycle between parked cars.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 30.5,
+      "detector": 0.2275,
+      "detector_phrases": {
+        "person": 0.2275,
+        "bicycle": 0.5577
+      },
+      "detector_s": 12.365
+    },
+    {
+      "id": "Q04",
+      "text": "Find a person seated on a pink or red bench near a window.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 43.5,
+      "detector": 0.2846,
+      "detector_phrases": {
+        "person": 0.2846
+      },
+      "detector_s": 12.351
+    },
+    {
+      "id": "Q05",
+      "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 52.0,
+      "detector": 0.3218,
+      "detector_phrases": {
+        "pedestrian": 0.3218
+      },
+      "detector_s": 12.009
+    },
+    {
+      "id": "Q06",
+      "text": "Find a camouflage-pattern backpack resting on a black bench.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 52.0,
+      "detector": 0.6554,
+      "detector_phrases": {
+        "camouflage-pattern backpack": 0.6554
+      },
+      "detector_s": 12.458
+    },
+    {
+      "id": "Q07",
+      "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 52.5,
+      "detector": 0.4945,
+      "detector_phrases": {
+        "small red fire hydrant": 0.4945
+      },
+      "detector_s": 12.1
+    },
+    {
+      "id": "Q08",
+      "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": 0.0914,
+      "detector_phrases": {
+        "silver drink dispensers": 0.0914
+      },
+      "detector_s": 12.435
+    },
+    {
+      "id": "Q09",
+      "text": "Find the orange snack packets on a folding table near lockers.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 23.0,
+      "detector": 0.2287,
+      "detector_phrases": {
+        "orange snack packets": 0.2287
+      },
+      "detector_s": 11.99
+    },
+    {
+      "id": "Q10",
+      "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 0.0,
+      "detector": 0.3124,
+      "detector_phrases": {
+        "person": 0.3124
+      },
+      "detector_s": 11.923
+    },
+    {
+      "id": "Q11",
+      "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 34.0,
+      "detector": 0.2448,
+      "detector_phrases": {
+        "person": 0.2448
+      },
+      "detector_s": 11.803
+    },
+    {
+      "id": "Q12",
+      "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": 0.2253,
+      "detector_phrases": {
+        "person": 0.2253
+      },
+      "detector_s": 11.779
+    },
+    {
+      "id": "Q13",
+      "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 23.0,
+      "detector": 0.2334,
+      "detector_phrases": {
+        "person": 0.2334
+      },
+      "detector_s": 11.9
+    },
+    {
+      "id": "P01",
+      "text": "Show a white coach bus driving across the front of the parking lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 15.0,
+      "detector": 0.5667,
+      "detector_phrases": {
+        "white coach bus": 0.5667
+      },
+      "detector_s": 12.416
+    },
+    {
+      "id": "P02",
+      "text": "Find a backpack with a camouflage print lying on a bench.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 43.0,
+      "detector": 0.5965,
+      "detector_phrases": {
+        "backpack": 0.5965
+      },
+      "detector_s": 11.951
+    },
+    {
+      "id": "P03",
+      "text": "Find the bags of orange chips on a table by the lockers.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 16.0,
+      "detector": 0.305,
+      "detector_phrases": {
+        "bags": 0.305
+      },
+      "detector_s": 11.978
+    },
+    {
+      "id": "P04",
+      "text": "Show a small red hydrant standing on the grass by the parked cars.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 30.0,
+      "detector": 0.1676,
+      "detector_phrases": {
+        "small red hydrant": 0.1676
+      },
+      "detector_s": 12.231
+    },
+    {
+      "id": "P05",
+      "text": "Find a person with a high bun leaning down over a bag on the floor.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 34.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "P06",
+      "text": "Find a yellow school bus passing the parked cars.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 15.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "P07",
+      "text": "Show someone riding a bike on the gym floor.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 52.5,
+      "detector": 0.0494,
+      "detector_phrases": {
+        "person": 0.2258,
+        "bike": 0.0494
+      },
+      "detector_s": 12.124
+    },
+    {
+      "id": "P08",
+      "text": "Find a red bike next to the pink bench.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 31.5,
+      "detector": 0.2844,
+      "detector_phrases": {
+        "red bike": 0.2844
+      },
+      "detector_s": 13.041
+    },
+    {
+      "id": "P09",
+      "text": "Find a man in a yellow helmet walking past the lockers.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 16.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "P10",
+      "text": "Show a dog running across the gym floor.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": 0.0231,
+      "detector_phrases": {
+        "dog": 0.0231
+      },
+      "detector_s": 11.965
+    },
+    {
+      "id": "R01",
+      "text": "Show a person on a bicycle riding among the parked vehicles.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 30.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "R02",
+      "text": "Find someone sitting on the pink bench by the windows.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 44.0,
+      "detector": 0.2951,
+      "detector_phrases": {
+        "person": 0.2951
+      },
+      "detector_s": 12.26
+    },
+    {
+      "id": "R03",
+      "text": "Show the metal drink dispensers on the table beside the bleachers.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "R04",
+      "text": "Find the waiting room filled with rows of black benches.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 46.5,
+      "detector": 0.2274,
+      "detector_phrases": {
+        "waiting room filled": 0.2274
+      },
+      "detector_s": 12.068
+    },
+    {
+      "id": "R05",
+      "text": "Show someone wearing red standing on the gym floor left of the chairs.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 0.0,
+      "detector": 0.0757,
+      "detector_phrases": {
+        "person": 0.3124,
+        "red": 0.0757
+      },
+      "detector_s": 12.056
+    },
+    {
+      "id": "R06",
+      "text": "Find a purple car parked on the grass.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 54.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "R07",
+      "text": "Show a person pushing a stroller through the gym.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 29.0,
+      "detector": 0.1318,
+      "detector_phrases": {
+        "person": 0.2422,
+        "stroller": 0.1318
+      },
+      "detector_s": 11.874
+    },
+    {
+      "id": "R08",
+      "text": "Find a cat sitting on the snack table.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 23.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "R09",
+      "text": "Show a man holding an open umbrella in the parking lot.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 53.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "R10",
+      "text": "Find a green bicycle leaning against the lockers.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 59.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "S01",
+      "text": "Find the white bus crossing in front of the parked cars.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 15.0,
+      "detector": 0.5617,
+      "detector_phrases": {
+        "white bus": 0.5617
+      },
+      "detector_s": 12.067
+    },
+    {
+      "id": "S02",
+      "text": "Show a man riding his bike through the parking lot.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 49.5,
+      "detector": 0.1085,
+      "detector_phrases": {
+        "man": 0.2555,
+        "bike": 0.1085
+      },
+      "detector_s": 12.081
+    },
+    {
+      "id": "S03",
+      "text": "Find a person resting on the pink bench beside the window.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 44.0,
+      "detector": 0.2951,
+      "detector_phrases": {
+        "person": 0.2951
+      },
+      "detector_s": 11.885
+    },
+    {
+      "id": "S04",
+      "text": "Find a camo backpack sitting on one of the black benches.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": 0.1419,
+      "detector_phrases": {
+        "camo backpack": 0.1419
+      },
+      "detector_s": 11.985
+    },
+    {
+      "id": "S05",
+      "text": "Show the red fire hydrant near the edge of the lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 57.0,
+      "detector": 0.4191,
+      "detector_phrases": {
+        "red fire hydrant": 0.4191
+      },
+      "detector_s": 11.897
+    },
+    {
+      "id": "S06",
+      "text": "Find packets of orange snacks laid out on the folding table.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 23.5,
+      "detector": 0.207,
+      "detector_phrases": {
+        "packets": 0.207
+      },
+      "detector_s": 12.287
+    },
+    {
+      "id": "S07",
+      "text": "Find a blue truck parked on the grass.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 13.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "S08",
+      "text": "Show a woman pulling a large red suitcase through the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 29.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "S09",
+      "text": "Find a person on crutches walking across the gym.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "S10",
+      "text": "Show a child holding balloons in the hallway.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 59.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "T01",
+      "text": "Find a long white passenger bus in the parking lot.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 16.0,
+      "detector": 0.3247,
+      "detector_phrases": {
+        "long white person bus": 0.3247
+      },
+      "detector_s": 11.837
+    },
+    {
+      "id": "T02",
+      "text": "Show someone in light blue reaching for drinks next to the bleachers.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "T03",
+      "text": "Find a person bent over a bag on the hallway floor.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 28.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "T04",
+      "text": "Show the indoor waiting area with black benches and a pink bench.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V1",
+      "top_time_s": 43.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "T05",
+      "text": "Find a small sign on a thin black stand next to the wall.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 56.0,
+      "detector": 0.3783,
+      "detector_phrases": {
+        "small sign": 0.3783
+      },
+      "detector_s": 12.014
+    },
+    {
+      "id": "T06",
+      "text": "Show the silver beverage dispensers on a table in the gym.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": 0.0847,
+      "detector_phrases": {
+        "silver beverage dispensers": 0.0847
+      },
+      "detector_s": 11.937
+    },
+    {
+      "id": "T07",
+      "text": "Find a motorcycle parked between the cars.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 34.0,
+      "detector": 0.0562,
+      "detector_phrases": {
+        "motorcycle": 0.0562
+      },
+      "detector_s": 11.754
+    },
+    {
+      "id": "T08",
+      "text": "Show a person sleeping on the gym floor.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": 0.2277,
+      "detector_phrases": {
+        "person": 0.2277
+      },
+      "detector_s": 12.018
+    },
+    {
+      "id": "T09",
+      "text": "Find a man wearing a cowboy hat at the snack table.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 11.0,
+      "detector": 0.0139,
+      "detector_phrases": {
+        "man": 0.2415,
+        "cowboy hat": 0.0139
+      },
+      "detector_s": 12.043
+    },
+    {
+      "id": "T10",
+      "text": "Show a dog on a leash in the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V1",
+      "top_time_s": 59.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "U01",
+      "text": "Find a coach bus driving through the parking area.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 16.0,
+      "detector": 0.6285,
+      "detector_phrases": {
+        "coach bus": 0.6285
+      },
+      "detector_s": 12.02
+    },
+    {
+      "id": "U02",
+      "text": "Show a cyclist pedalling between the parked cars.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 30.5,
+      "detector": 0.2821,
+      "detector_phrases": {
+        "cyclist": 0.2821
+      },
+      "detector_s": 14.268
+    },
+    {
+      "id": "U03",
+      "text": "Find a person sitting on the pink bench in the waiting room.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 49.5,
+      "detector": 0.2923,
+      "detector_phrases": {
+        "person": 0.2923
+      },
+      "detector_s": 14.343
+    },
+    {
+      "id": "U04",
+      "text": "Find a beige purse on a black bench next to a woman in a light sweater.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V1",
+      "top_time_s": 42.5,
+      "detector": 0.2399,
+      "detector_phrases": {
+        "beige purse": 0.2399
+      },
+      "detector_s": 14.31
+    },
+    {
+      "id": "U05",
+      "text": "Show the gym with rows of black folding chairs.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 44.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "U06",
+      "text": "Find a pedestrian crossing the parking lot near the red SUV.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 49.0,
+      "detector": 0.2946,
+      "detector_phrases": {
+        "pedestrian": 0.2946
+      },
+      "detector_s": 14.339
+    },
+    {
+      "id": "U07",
+      "text": "Find a red sports car parked on the grass.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 54.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "U08",
+      "text": "Show a person skateboarding past the bleachers.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 52.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "U09",
+      "text": "Find a woman carrying an umbrella at the snack table.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 56.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "U10",
+      "text": "Show a firefighter in uniform in the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 34.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "U11",
+      "text": "Find a delivery van parked in front of the lockers.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 38.5,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "U12",
+      "text": "Show a person in a wheelchair on the gym floor.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": 0.2253,
+      "detector_phrases": {
+        "person": 0.2253
+      },
+      "detector_s": 14.386
+    },
+    {
+      "id": "V01",
+      "text": "Find the large bus pulling through the lot in front of the camera.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 16.0,
+      "detector": 0.6106,
+      "detector_phrases": {
+        "large bus": 0.6106
+      },
+      "detector_s": 14.483
+    },
+    {
+      "id": "V02",
+      "text": "Show a person with a light blue top reaching toward the drinks table by the bleachers.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "V03",
+      "text": "Find the seller in blue rising from her chair behind the snacks.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 0.0,
+      "detector": 0.2556,
+      "detector_phrases": {
+        "person": 0.2556
+      },
+      "detector_s": 14.602
+    },
+    {
+      "id": "V04",
+      "text": "Show a customer handing something across the snack table to the seller.",
+      "present": true,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 23.0,
+      "detector": 0.1365,
+      "detector_phrases": {
+        "person handing": 0.1365
+      },
+      "detector_s": 14.668
+    },
+    {
+      "id": "V05",
+      "text": "Find a woman in a black jacket crouching over her bag in the hallway.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": false,
+      "top_video": "V4",
+      "top_time_s": 34.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    },
+    {
+      "id": "V06",
+      "text": "Show a person in red standing at the left side of the gym near the chairs.",
+      "present": true,
+      "wanted": true,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 0.0,
+      "detector": 0.3124,
+      "detector_phrases": {
+        "person": 0.3124
+      },
+      "detector_s": 14.499
+    },
+    {
+      "id": "V07",
+      "text": "Find a yellow taxi parked in the lot.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V2",
+      "top_time_s": 13.5,
+      "detector": 0.2124,
+      "detector_phrases": {
+        "yellow taxi": 0.2124
+      },
+      "detector_s": 14.366
+    },
+    {
+      "id": "V08",
+      "text": "Show a person jogging on a treadmill in the gym.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V3",
+      "top_time_s": 53.0,
+      "detector": 0.2253,
+      "detector_phrases": {
+        "person": 0.2253
+      },
+      "detector_s": 14.222
+    },
+    {
+      "id": "V09",
+      "text": "Find a child sitting on the snack table.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 23.5,
+      "detector": 0.1066,
+      "detector_phrases": {
+        "child": 0.1066
+      },
+      "detector_s": 14.599
+    },
+    {
+      "id": "V10",
+      "text": "Show a man mopping the floor of the waiting room.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 34.0,
+      "detector": 0.2333,
+      "detector_phrases": {
+        "man": 0.2333
+      },
+      "detector_s": 14.574
+    },
+    {
+      "id": "V11",
+      "text": "Find a police officer standing by the lockers.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": true,
+      "top_video": "V4",
+      "top_time_s": 34.0,
+      "detector": 0.0638,
+      "detector_phrases": {
+        "police officer": 0.0638
+      },
+      "detector_s": 14.35
+    },
+    {
+      "id": "V12",
+      "text": "Show a green pickup truck driving past the bus.",
+      "present": false,
+      "wanted": false,
+      "word_accepts": false,
+      "top_video": "V2",
+      "top_time_s": 21.0,
+      "detector": null,
+      "detector_phrases": {},
+      "detector_s": null
+    }
+  ]
+}

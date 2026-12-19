@@ -1110,3 +1110,50 @@ Detector probe on official queries outside its calibration (`experiments/stage4_
 at Q18's (V4 57.0 s), both low as they should be, but the real fire hydrant of Q07 scores 0.010
 and the real pedestrian of Q05 0.070, so the probe's own best limit (0.056) would also reject
 real answers on the calibration set, where it was not chosen.
+
+### Step 5: a stronger detector on full-HD frames (OWLv2, adopted)
+
+Step 4 failed because OWL-ViT B/32 on 960 px frames could not see small objects. Second
+attempt, everything fixed before the runs: frames stored at full HD (1920 px, 214.7 MB for
+480 frames); four candidates, OWL-ViT B/32, OWL-ViT B/16 and OWLv2 B/16
+(`google/owlv2-base-patch16-ensemble`, Minderer et al. 2023, 960 px input in 16 px patches) on
+the two halves of the frame, and OWLv2 on the six 2x3 tiles; each limit fitted on 97 items
+(own 20, Q01-Q13 and the reworded sets P-V, which hold many fake answers to learn from); the
+candidate with the best calibration balanced accuracy wins (ties: the faster); it is adopted only
+if it makes more right decisions on the 44 labelled queries it was not fitted on (Q14-Q24, W, X,
+Y; current system 15/44) and keeps the official score at 18 or more.
+
+| Candidate (full-HD frames) | Calibration balanced accuracy | Fake answers vetoed (of 21 the word test lets through) | Real answers lost (of 39) | Seconds per answer |
+|---|---|---|---|---|
+| OWL-ViT B/32, halves | 0.714 | 1 | 1 (Q07) | 1.3 |
+| OWL-ViT B/16, halves | 0.724 | 3 | 1 (Q09) | 6.8 |
+| **OWLv2, halves** | **0.783** | **11** | 3 (Q08, R05, T06) | 12.7 |
+| OWLv2, tiles | not run to the end | | | about 38 (estimated) |
+
+Deviation from the plan: the tiles run was stopped part way, because at about three times the
+cost of the halves (about 38 s per answer on this CPU) it could not be used for search whatever it
+scored. OWLv2 is the first detector that sees the small objects: the fire hydrant scores 0.49
+(0.010 with B/32 at 960 px) and the camouflage backpack 0.66. Limit chosen: 0.1547.
+
+Test on the 44 queries it was not fitted on (`experiments/stage4_detector2/test_v2_halves/`):
+**15 to 20 right decisions**, nothing lost. Vetoed correctly: Q14 (cyclist in the gym), Q18
+(yellow motorcycle helmet), W12 (motorbike in the parking lot), W14 (orange traffic cone in the
+hallway), Y08 (a person beside the red SUV before the coach arrives). Q19's wrong answer became
+`NOT_FOUND` ("exchange" is not an object a detector finds). Official 24: **18 to 19**; the one
+loss is Q08 (silver drink dispensers, 0.091 at V3 44.5 s, a calibration item; the reworded T06 asks
+for the same object and also fails at 0.085). Adopted, and made the default after weighing its
+cost with the author: search is about 80 times slower on this CPU (24 queries in 292 s against
+3.5 s), the index stores 215 MB of frames, and transformers plus a 620 MB model are needed.
+`main.py search --no-detector` keeps the fast 18/24 mode.
+
+Known weak points: the phrase extraction turns "someone wearing red" into the phrase "red" (R05
+lost) and "a person handing ..." into "person handing"; the dispensers are too small and too
+unusual for the detector; a GPU would bring the 12 s per answer down to well under a second.
+
+Final run with the detector (`experiments/stage4_final_detector/`, `experiments/stage4_bench/final_detector.json`):
+rebuilt with the two submission commands: 245.1 s for the two CLIP indexes plus 14.7 s to
+store the 480 full-HD frames, 222.6 MB on disk (214.7 MB of frames); **19/24 right decisions**
+(gained over the frozen baseline: Q05, Q14, Q18, Q23, Q24; lost: Q08); cold start 18.84 s
+(median of 19.36 and 18.31 s); warm p50 12.20 s, p95 12.96 s, mean 10.39 s over 72 timings
+(passes of 251.6, 254.5 and 242.3 s). Answers rejected by the word test skip the detector, which
+is why the mean is below the median.

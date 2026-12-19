@@ -16,10 +16,16 @@ Queries that name two moments ("X after Y", "Before Y, show X") are answered by 
 event-order step (`retrieval/order.py`): the main event is searched only on the asked-for side
 of the condition event, in the video where the condition clearly happens.
 
+A third check uses the OWLv2 open-vocabulary detector: if it cannot find the query's object
+(the subject and anything worn, held or ridden) in the full-HD answer frame, the answer is
+`NOT_FOUND`. It catches absent objects in matching scenes (a cyclist in the gym, a yellow helmet
+in the hallway) that CLIP's word test lets through.
+
 Results on the supplied clips (four videos, 24 public queries, four of them about things that
-are not there, scored against hand-labelled windows in `eval/ground_truth.json`): **18 of 24
-right decisions** (16 correct frames, 2 correct NOT_FOUND), against 15 of 24 for the frozen
-Stage 3 system. The Stage 4 report is `REPORT.md`; measurements, before/after evidence,
+are not there, scored against hand-labelled windows in `eval/ground_truth.json`): **19 of 24
+right decisions** (15 correct frames, 4 correct NOT_FOUND), against 15 of 24 for the frozen
+Stage 3 system; on the 44 labelled queries not used to fit the detector, 20 against 15 without
+it. The Stage 4 report is `REPORT.md`; measurements, before/after evidence,
 rejected attempts and the remaining failures are in `NOTES.md`. On six sets of reworded
 queries, each untouched when first run, it makes 36 of 68 right decisions
 (`eval/paraphrase2_*` to `eval/paraphrase7_*`): 20 of 35 real queries are answered at a
@@ -41,6 +47,10 @@ conda create -n ai2see python=3.11 -y
 conda activate ai2see
 pip install -r requirements.txt
 ```
+
+The detector (`google/owlv2-base-patch16-ensemble`, about 620 MB; the revision used is recorded
+in `experiments/stage4_final_detector/owlv2_revision.txt`) is downloaded the same way on the
+first search.
 
 The first run downloads two sets of CLIP weights from Hugging Face into the local cache:
 ViT-B/16 (599 MB, `timm/vit_base_patch16_clip_224.openai`, revision
@@ -85,7 +95,9 @@ Optional flags:
 | search | `--no-order` | off | treat "X after Y" as one description, as in Stages 1 to 3 |
 | search | `--order-condition` | `contrast` | how the condition event rates a video: its rise within the video, or `peak` (its best score) |
 | search | `--full-text-pass` | off | encode text over all 77 token positions (the slower Stage 3 pass; same results) |
-| index | `--store-frames` | off | also store a 960 px JPEG per frame for the optional detector check (`pip install -r requirements-detector.txt`, `python -m retrieval.calibrate_detector`; tried, not adopted) |
+| index | `--no-frames` | off | do not store the full-HD JPEG frames the detector reads (search then skips the detector) |
+| index | `--frame-width` | 1920 | width of the stored frames |
+| search | `--no-detector` | off | skip the OWLv2 check: about 80 times faster on CPU, 18/24 instead of 19/24 here |
 
 The search command always uses the model recorded in the index manifest, so
 queries and frames are encoded by the same model.
@@ -112,11 +124,12 @@ is checkpoint 3.
 
 Cost on a laptop CPU for four one-minute clips (`python -m retrieval.benchmark --index index
 --queries queries.json --out bench.json`, fresh build of the submitted system): 480 frames,
-indexing 267 s (ViT-B/16 99 s, ViT-B/32 with tiles 167 s, model loads included), 7.9 MB on disk,
-cold start to the first answer 15.4 s, warm 154 ms (p50) and 267 ms (p95) per query including the
-word check and event order. Text is encoded over only the token positions it uses, which cut warm
-latency from 417 to 147 ms (p50) in a back-to-back comparison with identical answers; see
-`REPORT.md`.
+indexing 260 s (ViT-B/16 94 s, ViT-B/32 with tiles 151 s, full-HD frames 15 s), 223 MB on disk
+(215 MB of it frames), cold start to the first answer 18.8 s, warm 12.2 s (p50) and 13.0 s (p95)
+per query. Almost all of that is the OWLv2 check on CPU, about 12 s for each answer the word
+test accepts (a GPU would cut it to well under a second). Without the detector (`--no-detector`): cold start 15.4 s, warm 154 ms (p50) and
+267 ms (p95). Text is encoded over only the token positions it uses, which cut warm latency from
+417 to 147 ms (p50) in a back-to-back comparison with identical answers; see `REPORT.md`.
 
 ## Output format
 
@@ -158,9 +171,12 @@ latency from 417 to 147 ms (p50) in a back-to-back comparison with identical ans
    in an "after/before" clause are skipped), averaged over the frame and its neighbours
    0.5 s either side; if removing a word raises the score by more than the calibrated 0.013,
    the frame contradicts the query and the answer is `NOT_FOUND`.
-6. **Contact sheet** (`retrieval/contact_sheet.py`): re-reads each answer's frame from
+6. **Object check** (`retrieval/detect.py`): when the word test accepts an answer, OWLv2 looks for
+   the query's object phrases in the two full-HD halves of the stored frame (`INDEX/frames/`); if
+   the weakest phrase's best box scores below 0.155, the answer is `NOT_FOUND`.
+7. **Contact sheet** (`retrieval/contact_sheet.py`): re-reads each answer's frame from
    the video on the same clock, which also checks the timestamp.
-7. **Evaluation** (`retrieval/evaluate.py`, `retrieval/check_answers.py`,
+8. **Evaluation** (`retrieval/evaluate.py`, `retrieval/check_answers.py`,
    `eval/ground_truth.json`): hit@1, hit@5, MRR and margins for ranking; correct, wrong
    place, missed, false match and correct NOT_FOUND for answers files. Never used by `main.py`.
 
@@ -187,7 +203,7 @@ experiments/stage3_routing  place routing experiment (not adopted)
 experiments/model_b16       ViT-B/16 ranking evaluation and the two-model trials
 experiments/stage3_two_models  the default two-model run: calibration, answers, comparison
 experiments/stage4_baseline frozen Stage 3 system on all 24 public queries, before any Stage 4 change
-experiments/stage4_*        event order, video choice, speed measurements, detector trial, final run
+experiments/stage4_*        event order, video choice, speed measurements, detector trials, final runs
 docs/what_clip_sees.png     frames after letterboxing, as CLIP receives them
 NOTES.md  AGENT_LOG.md  CHANGELOG.md
 ```
@@ -201,8 +217,8 @@ The original videos and the generated index folders are not committed.
 - Model: CLIP, Radford et al., "Learning Transferable Visual Models From Natural
   Language Supervision", 2021, OpenAI weights loaded through
   [open_clip](https://github.com/mlfoundations/open_clip).
-- Optional detector (not used by default): OWL-ViT, Minderer et al., "Simple Open-Vocabulary
-  Object Detection with Vision Transformers", 2022, `google/owlvit-base-patch32` through
+- Detector: OWLv2, Minderer et al., "Scaling Open-Vocabulary Object Detection", 2023
+  (`google/owlv2-base-patch16-ensemble`), and OWL-ViT, Minderer et al. 2022 (tried), through
   Hugging Face transformers.
 - No third-party code was copied. The code was written with an AI coding assistant
   and checked as described in `AGENT_LOG.md`.

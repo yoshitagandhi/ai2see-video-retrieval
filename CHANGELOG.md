@@ -4,6 +4,11 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## Stage 4 (2026-12-19)
 
+- Default: OWLv2 object check (`google/owlv2-base-patch16-ensemble`) on full-HD frames stored by
+  `main.py index` (`--no-frames` to skip), limit 0.1547 fitted on 97 items. Official 18 to 19
+  (Q14, Q18 now NOT_FOUND; Q08 lost); 44 queries it was not fitted on 15 to 20. About 12 s per
+  answer on CPU; `search --no-detector` keeps the fast mode. transformers is now a requirement.
+  `calibrate_detector --detector-model --crops --extra-sets`, `frames_store --width`.
 - Option, not default: an OWL-ViT object detector as a second check (`retrieval/detect.py`,
   `retrieval/calibrate_detector.py`, `index --store-frames`, `retrieval/frames_store.py`). Calibration
   chose no limit (small real objects score below large absent ones), so no answer changes; not adopted.

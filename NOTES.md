@@ -981,3 +981,40 @@ What still goes wrong, from the saved runs and choices per video (`*details.json
 - **Wrong-order query accepted (X04).** The bus query is answered at 52.0 s, after the cyclist,
   where there is no bus; its weakest word support (-0.01229) passed the threshold (-0.01258)
   by 0.0003. X09 was rejected correctly.
+
+### Step 2: choosing the video by how much the condition rises (`--order-condition`)
+
+Step 1 credited a video for the condition's highest z-score, which rewards scene likeness
+(the V4 seller behind a table of drinks for "someone in light blue at the drinks table").
+The change credits the condition's rise within the video instead: its smoothed peak minus the
+video's median, in standard deviations of the condition's scores over all frames. A new
+order set Y (`eval/order2_*`, 9 queries, two of them wrong-order absent) was committed before
+the change was written (bf40640); X motivated the change, so Y decides. Keep rule, fixed
+beforehand: no fewer right decisions than "peak" on Y and on the official 24, and more on
+the two together.
+
+| Video credit for the condition | official 24 | X (used) | **Y (untouched)** |
+|---|---|---|---|
+| Peak z-score (step 1) | 17 | 3/10 | 1/9 |
+| **Rise within the video ("contrast")** | **18** | 3/10 | **1/9** |
+
+Kept and made the default (`experiments/stage4_video_peak/`, `experiments/stage4_video_contrast/`):
+Q24 is now right (V3 54.0 s), but only just (V3 1.52 against V4 1.44), and Y is unchanged.
+
+**Y shows that event order is weak on new wording (1/9).** Only Y01 (the coach before the
+bike) is right. Reading every Y query's chosen video, condition run and event time
+(`Y_details.json`):
+- *Wrong video from the main event itself* (Y04, Y07): "a person in black standing at the
+  drinks table" and "a man in a dark jacket walking across the waiting room" score higher in
+  the hallway (V4) than in the gym or the waiting room.
+- *Condition not found* (Y05): "the woman in the scarf has walked up to the snack table"
+  peaks at 0-0.5 s, and "walked up to" is not in the arrival list, so it was treated as an
+  action.
+- *Right side of the event, wrong frame* (Y03 25.0 s for 26-42 s, Y06 5.0 s with the seller
+  still seated), and right answers rejected by the word test (Y02, Y04, Y06, Y07).
+- *Wrong-order absents answered* (Y08, Y09): the word test checks the main event's words,
+  which a frame before the coach or in the wrong clip can still match.
+
+The order step is right only when CLIP already ranks the main event well. It does not make
+CLIP better at people, clothes or actions. Over X and Y together the untouched order queries
+score 4/19.

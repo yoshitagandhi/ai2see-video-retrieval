@@ -17,11 +17,18 @@ on the condition's verb:
            after the run ends and "before" means before it starts
 
 Only frames on the asked-for side of that moment may answer. Each video is
-rated by its best allowed main-event score plus its best condition score, both
-as z-scores over all frames, so the chosen video is one where both events are
-seen; its best allowed main frame is the answer. When no video has an allowed
-frame, the query is searched as usual. RUN_LEVEL and MAX_GAP_S were set before
-any order query was run and have not been tuned.
+rated by its best allowed main-event score (a z-score over all frames) plus a
+condition score, and its best allowed main frame is the answer. The condition
+score is, by default, how far the condition rises within that video: its
+smoothed peak minus the video's median, in standard deviations of the
+condition's scores over all frames ("contrast"). An event is a change, so a
+video whose every frame looks a little like the condition (a seller in a blue
+shirt behind a table of drinks, for "someone in light blue at the drinks
+table") does not gain from it. The first version used the condition's highest
+z-score instead ("peak"), which rewards that kind of scene likeness; it is kept
+as an option. When no video has an allowed frame, the query is searched as
+usual. RUN_LEVEL and MAX_GAP_S were set before any order query was run and have
+not been tuned.
 """
 
 from __future__ import annotations
@@ -35,6 +42,7 @@ from retrieval.search import LEADING_INSTRUCTION, standardise
 
 RUN_LEVEL = 0.5
 MAX_GAP_S = 1.0
+CONDITION_SCORES = ("contrast", "peak")
 RELATIONS = {"after": "after", "once": "after", "before": "before", "until": "before"}
 LEADING_ORDER = re.compile(r"^(after|before|once|until)\s+(.+?),\s*(.+)$", re.IGNORECASE)
 TRAILING_ORDER = re.compile(r"^(.+?),?\s+(after|before|once|until)\s+(.+)$", re.IGNORECASE)
@@ -159,19 +167,28 @@ def event_time(order: OrderQuery, runs: list[dict]) -> float:
     return runs[0]["end_s"] if order.relation == "after" else runs[0]["start_s"]
 
 
-def apply_order(searcher, order: OrderQuery) -> tuple[np.ndarray | None, dict]:
+def condition_contrast(scores: np.ndarray, spread: float) -> float:
+    """How far a condition rises within one video: smoothed peak minus median, in units of `spread`."""
+    curve = smooth(scores)
+    return float((curve.max() - np.median(curve)) / spread) if spread > 0 else 0.0
+
+
+def apply_order(searcher, order: OrderQuery, condition_score: str = "contrast") -> tuple[np.ndarray | None, dict]:
     """Main-event scores restricted to the allowed frames of the best video (-inf elsewhere), and a report.
 
     Returns None for the scores when no video has a frame on the asked-for side.
     """
+    if condition_score not in CONDITION_SCORES:
+        raise ValueError(f"Unknown condition score '{condition_score}', expected one of {CONDITION_SCORES}")
     raw = searcher.score([order.main] + order.parts)
     main_scores, condition_scores = raw[0], raw[1:]
     main_z, condition_z = standardise(raw[:1])[0], standardise(condition_scores)
     frames = searcher.index.frames
     videos = np.array([frame["video_id"] for frame in frames])
     times = np.array([float(frame["time_s"]) for frame in frames])
+    spreads = condition_scores.std(axis=1)
     report = {"main": order.main, "condition": order.condition, "parts": order.parts, "relation": order.relation,
-              "kind": order.kind, "videos": {}, "chosen_video": None, "applied": False}
+              "kind": order.kind, "condition_score": condition_score, "videos": {}, "chosen_video": None, "applied": False}
     best = None
     for video in sorted(set(videos.tolist())):
         rows = np.where(videos == video)[0]
@@ -180,12 +197,13 @@ def apply_order(searcher, order: OrderQuery) -> tuple[np.ndarray | None, dict]:
         moment = event_time(order, runs)
         allowed = rows[times[rows] > moment] if order.relation == "after" else rows[times[rows] < moment]
         condition_peak = float(np.mean([part_z[rows].max() for part_z in condition_z]))
+        contrast = float(np.mean([condition_contrast(part[rows], spread) for part, spread in zip(condition_scores, spreads)]))
         entry = {"runs": runs, "event_time_s": moment, "allowed_frames": int(len(allowed)),
-                 "condition_peak_z": round(condition_peak, 4)}
+                 "condition_peak_z": round(condition_peak, 4), "condition_contrast": round(contrast, 4)}
         if len(allowed):
             main_best = float(main_z[allowed].max())
             entry["main_best_z"] = round(main_best, 4)
-            entry["total"] = round(main_best + condition_peak, 4)
+            entry["total"] = round(main_best + (contrast if condition_score == "contrast" else condition_peak), 4)
             if best is None or entry["total"] > best[0]:
                 best = (entry["total"], video, allowed)
         report["videos"][video] = entry

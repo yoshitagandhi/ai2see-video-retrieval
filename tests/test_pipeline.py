@@ -20,7 +20,7 @@ from retrieval.contact_sheet import read_frames_at
 from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, to_square
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
-from retrieval.order import event_time, find_run, parse_order
+from retrieval.order import condition_contrast, event_time, find_run, parse_order
 from retrieval.rejection import RejectionRule, choose_gated, choose_threshold, content_words, evidence_features, neighbour_rows
 from retrieval.search import TEMPLATES, Searcher, check_same_frames, fuse_scores, load_queries, prompt_variants, split_place, standardise, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
@@ -569,3 +569,13 @@ def test_main_event_is_searched_on_the_asked_for_side_of_the_condition():
     unordered, _ = Searcher(index, KeywordEncoder(), "raw", "full", order=False).search(
         [{"id": "q", "text": "Show the bus passing, before the cyclist appears."}])
     assert unordered[0]["status"] == "FOUND"
+
+
+def test_condition_contrast_ignores_a_scene_that_always_looks_like_the_condition():
+    """A clip that matches the condition a little in every frame rises less than one where the event happens."""
+    always = np.full(20, 0.30)
+    happens = np.full(20, 0.20)
+    happens[10:14] = 0.32
+    spread = 0.05
+    assert condition_contrast(always, spread) == 0.0
+    assert condition_contrast(happens, spread) > 1.5

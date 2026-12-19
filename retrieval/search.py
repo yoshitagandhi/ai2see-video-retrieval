@@ -146,7 +146,7 @@ class Searcher:
     """Scores queries against every frame of a loaded index."""
 
     def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw", pooling: str = "full", routing: bool = False,
-                 order: bool = True):
+                 order: bool = True, order_condition: str = "contrast"):
         expected = (index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
         actual = (encoder.model_name, encoder.pretrained)
         if expected != actual:
@@ -161,6 +161,7 @@ class Searcher:
         self.pooling = pooling
         self.routing = routing
         self.order = order
+        self.order_condition = order_condition
 
     def view_scores(self, texts: list[str]) -> np.ndarray:
         """Cosine similarity of every query with every view of every frame: (Q, N, V).
@@ -289,7 +290,7 @@ class Searcher:
             if order is not None:
                 from retrieval.order import apply_order
 
-                restricted, order_report = apply_order(self, order)
+                restricted, order_report = apply_order(self, order, self.order_condition)
                 if restricted is not None:
                     row_scores, row_views, check_text = restricted, np.zeros(len(restricted), dtype=int), order.main
             ranked = np.argsort(-row_scores, kind="stable")[:min(top_k, int(np.isfinite(row_scores).sum()))]
@@ -399,7 +400,7 @@ def check_weights(manifest_encoder: dict, encoder) -> str:
 def run_search(
     index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
     latency_rounds: int = 5, pooling: str = "full", rule_path=None, routing: bool = False,
-    evidence_index=None, evidence_pooling: str = "focus", order: bool = True,
+    evidence_index=None, evidence_pooling: str = "focus", order: bool = True, order_condition: str = "contrast",
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -424,7 +425,7 @@ def run_search(
         if (rule.prompt_mode, rule.pooling, rule.routing) != (prompt_mode, pooling, routing):
             logger.warning("Rejection rule was calibrated with %s/%s/routing=%s but search uses %s/%s/routing=%s",
                            rule.prompt_mode, rule.pooling, rule.routing, prompt_mode, pooling, routing)
-    searcher = Searcher(index, encoder, prompt_mode, pooling, routing, order)
+    searcher = Searcher(index, encoder, prompt_mode, pooling, routing, order, order_condition)
     evidence = None
     if evidence_index and rule is not None:
         second = load_index(evidence_index)
@@ -448,6 +449,7 @@ def run_search(
             "model_load_s": round(load_seconds, 3),
             "routing": routing,
             "event_order": order,
+            "order_condition": order_condition,
             "evidence_index": None if evidence is None else {"path": str(evidence_index), "pooling": evidence_pooling,
                                                              "model": evidence.encoder.model_name},
             "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,

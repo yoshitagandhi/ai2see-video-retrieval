@@ -1,0 +1,1196 @@
+{
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "views_per_frame": 1,
+  "weights_check": "match",
+  "model_load_s": 3.965,
+  "routing": false,
+  "event_order": true,
+  "order_condition": "contrast",
+  "evidence_index": {
+    "path": "index_v2\\evidence",
+    "pooling": "focus",
+    "model": "ViT-B-32-quickgelu"
+  },
+  "rejection_rule": {
+    "path": "C:\\Users\\Yoshita\\Downloads\\Documents\\ai2see-video-retrieval\\retrieval\\rejection_rule.json",
+    "feature": "min_support",
+    "threshold": -0.01258,
+    "words": "target",
+    "neighbours": 1,
+    "fuse": 0.0,
+    "max_conflict_gap": null
+  },
+  "search_all_queries_s": 4.452,
+  "not_found": 4,
+  "warm_query_latency": {
+    "queries_timed": 9,
+    "rounds": 1,
+    "p50_ms": 113.95,
+    "p95_ms": 128.08,
+    "mean_ms": 116.12,
+    "max_ms": 135.55,
+    "batch_ms_per_query": 103.87,
+    "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
+  },
+  "frames_searched": 480,
+  "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
+  "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+  "queries": [
+    {
+      "id": "Y01",
+      "text": "Show the large white coach passing the parked cars before anyone rides a bike through the lot.",
+      "prompt": "a photo of the large white coach passing the parked cars before anyone rides a bike through the lot",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 16.0,
+          "score": 0.314,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.0,
+          "score": 0.3122,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 14.5,
+          "score": 0.311,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.5,
+          "score": 0.3098,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.5,
+          "score": 0.3086,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the large white coach passing the parked cars",
+        "condition": "anyone rides a bike through the lot",
+        "parts": [
+          "anyone rides a bike through the lot"
+        ],
+        "relation": "before",
+        "kind": "action",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.5,
+                "end_s": 51.5,
+                "peak_s": 46.5
+              }
+            ],
+            "event_time_s": 42.5,
+            "allowed_frames": 85,
+            "condition_peak_z": 0.2305,
+            "condition_contrast": 0.3993,
+            "main_best_z": -0.6126,
+            "total": -0.2133
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 30.0,
+                "end_s": 35.5,
+                "peak_s": 33.5
+              }
+            ],
+            "event_time_s": 30.0,
+            "allowed_frames": 60,
+            "condition_peak_z": 2.8019,
+            "condition_contrast": 1.1972,
+            "main_best_z": 3.5113,
+            "total": 4.7085
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.5,
+                "end_s": 54.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 49.5,
+            "allowed_frames": 99,
+            "condition_peak_z": -0.5822,
+            "condition_contrast": 0.3837,
+            "main_best_z": -0.012,
+            "total": 0.3717
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 30.0,
+                "peak_s": 28.5
+              }
+            ],
+            "event_time_s": 27.0,
+            "allowed_frames": 54,
+            "condition_peak_z": 0.0967,
+            "condition_contrast": 0.3169,
+            "main_best_z": -0.1422,
+            "total": 0.1747
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.3140181303024292,
+        "peak_z": 1.89028761702329,
+        "min_support": 0.00017,
+        "mean_support": 0.00685,
+        "object_z": 2.8021,
+        "weakest_word": "large",
+        "word_support": {
+          "large": 0.00017,
+          "white": 0.00317,
+          "coach": 0.01645,
+          "passing": 0.00613,
+          "parked": 0.01465,
+          "cars": 0.00053
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Y02",
+      "text": "Find a person on foot crossing the driveway to the left once the cyclist is gone.",
+      "prompt": "a photo of a person on foot crossing the driveway to the left once the cyclist is gone",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 57.0,
+          "score": 0.2857,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2839,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2817,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 57.5,
+          "score": 0.2801,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 56.5,
+          "score": 0.2793,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "a person on foot crossing the driveway to the left",
+        "condition": "the cyclist is gone",
+        "parts": [
+          "the cyclist"
+        ],
+        "relation": "after",
+        "kind": "leaving",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.0,
+                "end_s": 43.5,
+                "peak_s": 42.5
+              }
+            ],
+            "event_time_s": 43.5,
+            "allowed_frames": 32,
+            "condition_peak_z": 0.2681,
+            "condition_contrast": 0.3193,
+            "main_best_z": 0.1147,
+            "total": 0.434
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 30.0,
+                "end_s": 35.5,
+                "peak_s": 31.0
+              }
+            ],
+            "event_time_s": 35.5,
+            "allowed_frames": 48,
+            "condition_peak_z": 3.9935,
+            "condition_contrast": 2.9138,
+            "main_best_z": 2.9197,
+            "total": 5.8335
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 53.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 53.5,
+            "allowed_frames": 12,
+            "condition_peak_z": -0.1727,
+            "condition_contrast": 0.8443,
+            "main_best_z": -0.4536,
+            "total": 0.3907
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 26.5,
+                "end_s": 33.5,
+                "peak_s": 29.5
+              }
+            ],
+            "event_time_s": 33.5,
+            "allowed_frames": 52,
+            "condition_peak_z": 0.9503,
+            "condition_contrast": 0.4761,
+            "main_best_z": 1.0472,
+            "total": 1.5233
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2856956124305725,
+        "peak_z": 1.6122526622872755,
+        "min_support": -0.01492,
+        "mean_support": -0.01492,
+        "object_z": 1.5839,
+        "weakest_word": "person",
+        "word_support": {
+          "person": -0.01492
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Y03",
+      "text": "Find someone in light blue walking past the rows of chairs before anyone reaches the table by the bleachers.",
+      "prompt": "a photo of someone in light blue walking past the rows of chairs before anyone reaches the table by the bleachers",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 25.0,
+          "score": 0.2695,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 48.0,
+          "score": 0.2675,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 48.5,
+          "score": 0.2664,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 40.0,
+          "score": 0.2663,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 29.5,
+          "score": 0.2651,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "someone in light blue walking past the rows of chairs",
+        "condition": "anyone reaches the table by the bleachers",
+        "parts": [
+          "anyone reaches the table by the bleachers"
+        ],
+        "relation": "before",
+        "kind": "arrival",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.5,
+                "end_s": 48.0,
+                "peak_s": 43.5
+              }
+            ],
+            "event_time_s": 42.5,
+            "allowed_frames": 85,
+            "condition_peak_z": -0.1538,
+            "condition_contrast": 0.2435,
+            "main_best_z": -0.7174,
+            "total": -0.4739
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.5,
+                "end_s": 59.5,
+                "peak_s": 57.0
+              }
+            ],
+            "event_time_s": 47.5,
+            "allowed_frames": 95,
+            "condition_peak_z": -0.2213,
+            "condition_contrast": 1.0613,
+            "main_best_z": -0.2017,
+            "total": 0.8596
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.5,
+                "end_s": 54.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 49.5,
+            "allowed_frames": 99,
+            "condition_peak_z": 1.492,
+            "condition_contrast": 0.2534,
+            "main_best_z": 1.1214,
+            "total": 1.3748
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 0.0,
+                "end_s": 3.0,
+                "peak_s": 0.0
+              }
+            ],
+            "event_time_s": 0.0,
+            "allowed_frames": 0,
+            "condition_peak_z": 1.238,
+            "condition_contrast": 0.3505
+          }
+        },
+        "chosen_video": "V3",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2695156931877136,
+        "peak_z": 3.2720824544218146,
+        "min_support": -0.0051,
+        "mean_support": 0.00921,
+        "object_z": 1.1312,
+        "weakest_word": "light",
+        "word_support": {
+          "light": -0.0051,
+          "blue": -0.00396,
+          "walking": 0.0022,
+          "rows": 0.01274,
+          "chairs": 0.04017
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Y04",
+      "text": "Show a person in black standing at the drinks table after walking across the open gym floor.",
+      "prompt": "a photo of a person in black standing at the drinks table after walking across the open gym floor",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 40.5,
+          "score": 0.257,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 41.5,
+          "score": 0.2554,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 53.0,
+          "score": 0.2538,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 41.0,
+          "score": 0.2529,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 35.5,
+          "score": 0.2523,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "a person in black standing at the drinks table",
+        "condition": "a person walking across the open gym floor",
+        "parts": [
+          "a person walking across the open gym floor"
+        ],
+        "relation": "after",
+        "kind": "action",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 58.0,
+                "end_s": 59.5,
+                "peak_s": 58.5
+              }
+            ],
+            "event_time_s": 59.5,
+            "allowed_frames": 0,
+            "condition_peak_z": -0.2766,
+            "condition_contrast": 0.3251
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.5,
+                "end_s": 59.5,
+                "peak_s": 57.0
+              }
+            ],
+            "event_time_s": 59.5,
+            "allowed_frames": 0,
+            "condition_peak_z": 0.5498,
+            "condition_contrast": 1.4059
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 54.5,
+                "peak_s": 52.5
+              }
+            ],
+            "event_time_s": 54.5,
+            "allowed_frames": 10,
+            "condition_peak_z": 2.0005,
+            "condition_contrast": 0.4594,
+            "main_best_z": -0.1816,
+            "total": 0.2778
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.0,
+                "end_s": 30.5,
+                "peak_s": 28.5
+              }
+            ],
+            "event_time_s": 30.5,
+            "allowed_frames": 58,
+            "condition_peak_z": 0.4685,
+            "condition_contrast": 0.2654,
+            "main_best_z": 1.4351,
+            "total": 1.7005
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.256978303194046,
+        "peak_z": 2.1173840543549933,
+        "min_support": -0.02116,
+        "mean_support": -0.00759,
+        "object_z": 0.3678,
+        "weakest_word": "black",
+        "word_support": {
+          "person": -0.00109,
+          "black": -0.02116,
+          "standing": -0.00053
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Y05",
+      "text": "After the woman in the scarf has walked up to the snack table, show the man in grey walking away along the lockers.",
+      "prompt": "a photo of After the woman in the scarf has walked up to the snack table, show the man in grey walking away along the lockers",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 16.0,
+          "score": 0.298,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 15.0,
+          "score": 0.2936,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 15.5,
+          "score": 0.2934,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 28.5,
+          "score": 0.293,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 38.5,
+          "score": 0.293,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the man in grey walking away along the lockers",
+        "condition": "the woman in the scarf has walked up to the snack table",
+        "parts": [
+          "the woman in the scarf has walked up to the snack table"
+        ],
+        "relation": "after",
+        "kind": "action",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 50.5,
+                "end_s": 54.0,
+                "peak_s": 53.0
+              }
+            ],
+            "event_time_s": 54.0,
+            "allowed_frames": 11,
+            "condition_peak_z": 0.7166,
+            "condition_contrast": 0.5634,
+            "main_best_z": -0.6206,
+            "total": -0.0572
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 59.5,
+                "peak_s": 49.0
+              }
+            ],
+            "event_time_s": 59.5,
+            "allowed_frames": 0,
+            "condition_peak_z": 0.2758,
+            "condition_contrast": 1.0782
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 53.5,
+                "end_s": 56.5,
+                "peak_s": 55.0
+              }
+            ],
+            "event_time_s": 56.5,
+            "allowed_frames": 6,
+            "condition_peak_z": -0.4314,
+            "condition_contrast": 0.3649,
+            "main_best_z": -0.0339,
+            "total": 0.3309
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 0.0,
+                "end_s": 0.5,
+                "peak_s": 0.0
+              }
+            ],
+            "event_time_s": 0.5,
+            "allowed_frames": 118,
+            "condition_peak_z": 1.9733,
+            "condition_contrast": 0.277,
+            "main_best_z": 2.1267,
+            "total": 2.4036
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2980130612850189,
+        "peak_z": 2.2946919629523563,
+        "min_support": -0.01085,
+        "mean_support": 0.01893,
+        "object_z": 1.4956,
+        "weakest_word": "away",
+        "word_support": {
+          "man": 0.01692,
+          "grey": 0.00557,
+          "walking": 0.02319,
+          "away": -0.01085,
+          "along": 0.01445,
+          "lockers": 0.06432
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Y06",
+      "text": "Before the customer kneels down by her bag, show the seller in a blue shirt standing behind the snack table.",
+      "prompt": "a photo of Before the customer kneels down by her bag, show the seller in a blue shirt standing behind the snack table",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 5.0,
+          "score": 0.2657,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 23.0,
+          "score": 0.2623,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 2.5,
+          "score": 0.2614,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 23.5,
+          "score": 0.2609,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 4.0,
+          "score": 0.2608,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "the seller in a blue shirt standing behind the snack table",
+        "condition": "the customer kneels down by her bag",
+        "parts": [
+          "the customer kneels down by her bag"
+        ],
+        "relation": "before",
+        "kind": "action",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 58.0,
+                "end_s": 58.5,
+                "peak_s": 58.5
+              }
+            ],
+            "event_time_s": 58.0,
+            "allowed_frames": 116,
+            "condition_peak_z": 1.1438,
+            "condition_contrast": 0.3955,
+            "main_best_z": 0.0422,
+            "total": 0.4377
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 59.5,
+                "peak_s": 52.0
+              }
+            ],
+            "event_time_s": 47.0,
+            "allowed_frames": 94,
+            "condition_peak_z": 0.5094,
+            "condition_contrast": 1.0896,
+            "main_best_z": -0.2245,
+            "total": 0.8651
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 52.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 49.0,
+            "allowed_frames": 98,
+            "condition_peak_z": -0.6303,
+            "condition_contrast": 0.359,
+            "main_best_z": -0.4778,
+            "total": -0.1188
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 26.5,
+                "end_s": 34.5,
+                "peak_s": 29.0
+              }
+            ],
+            "event_time_s": 26.5,
+            "allowed_frames": 53,
+            "condition_peak_z": 1.9682,
+            "condition_contrast": 0.8195,
+            "main_best_z": 2.1931,
+            "total": 3.0126
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.26569971442222595,
+        "peak_z": 2.243543849697436,
+        "min_support": -0.01792,
+        "mean_support": -0.00415,
+        "object_z": 1.0344,
+        "weakest_word": "seller",
+        "word_support": {
+          "seller": -0.01792,
+          "blue": -0.00215,
+          "shirt": 0.00546,
+          "standing": -0.00199
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Y07",
+      "text": "Show a man in a dark jacket walking across the waiting room before a girl in pink leggings walks in.",
+      "prompt": "a photo of a man in a dark jacket walking across the waiting room before a girl in pink leggings walks in",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 29.0,
+          "score": 0.2931,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 28.0,
+          "score": 0.2923,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 28.5,
+          "score": 0.2911,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 29.5,
+          "score": 0.2903,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 33.0,
+          "score": 0.2893,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "a man in a dark jacket walking across the waiting room",
+        "condition": "a girl in pink leggings walks in",
+        "parts": [
+          "a girl in pink leggings walks in"
+        ],
+        "relation": "before",
+        "kind": "arrival",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 47.0,
+                "end_s": 52.5,
+                "peak_s": 51.0
+              }
+            ],
+            "event_time_s": 47.0,
+            "allowed_frames": 94,
+            "condition_peak_z": -0.2648,
+            "condition_contrast": 0.5367,
+            "main_best_z": 1.0666,
+            "total": 1.6033
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 48.5,
+                "end_s": 52.5,
+                "peak_s": 49.0
+              }
+            ],
+            "event_time_s": 48.5,
+            "allowed_frames": 97,
+            "condition_peak_z": 0.9796,
+            "condition_contrast": 0.8627,
+            "main_best_z": -0.6745,
+            "total": 0.1882
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 38.5,
+                "end_s": 40.0,
+                "peak_s": 39.5
+              }
+            ],
+            "event_time_s": 38.5,
+            "allowed_frames": 77,
+            "condition_peak_z": 2.0914,
+            "condition_contrast": 0.3625,
+            "main_best_z": -0.4681,
+            "total": -0.1056
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 56.5,
+                "end_s": 59.5,
+                "peak_s": 59.5
+              }
+            ],
+            "event_time_s": 56.5,
+            "allowed_frames": 113,
+            "condition_peak_z": 0.6582,
+            "condition_contrast": 0.7815,
+            "main_best_z": 1.5829,
+            "total": 2.3644
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2931162416934967,
+        "peak_z": 2.1048781929468716,
+        "min_support": -0.01797,
+        "mean_support": 0.01003,
+        "object_z": 0.9253,
+        "weakest_word": "jacket",
+        "word_support": {
+          "man": -0.00164,
+          "dark": 0.00253,
+          "jacket": -0.01797,
+          "walking": 0.02223,
+          "waiting": 0.01308,
+          "room": 0.04192
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "Y08",
+      "text": "Before the white coach drives through, show a person walking beside the red SUV.",
+      "prompt": "a photo of Before the white coach drives through, show a person walking beside the red SUV",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 0.5,
+          "score": 0.2466,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 2.0,
+          "score": 0.2458,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 2.5,
+          "score": 0.2449,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 0.0,
+          "score": 0.2449,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 4.0,
+          "score": 0.2448,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "a person walking beside the red SUV",
+        "condition": "the white coach drives through",
+        "parts": [
+          "the white coach drives through"
+        ],
+        "relation": "before",
+        "kind": "action",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 42.5,
+                "end_s": 53.0,
+                "peak_s": 46.5
+              }
+            ],
+            "event_time_s": 42.5,
+            "allowed_frames": 85,
+            "condition_peak_z": -0.4257,
+            "condition_contrast": 0.4717,
+            "main_best_z": -0.2547,
+            "total": 0.2171
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 14.0,
+                "end_s": 22.5,
+                "peak_s": 16.5
+              }
+            ],
+            "event_time_s": 14.0,
+            "allowed_frames": 28,
+            "condition_peak_z": 3.5667,
+            "condition_contrast": 2.3982,
+            "main_best_z": 1.2476,
+            "total": 3.6458
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 44.5,
+                "end_s": 45.5,
+                "peak_s": 45.0
+              }
+            ],
+            "event_time_s": 44.5,
+            "allowed_frames": 89,
+            "condition_peak_z": 0.4129,
+            "condition_contrast": 0.2382,
+            "main_best_z": -0.7326,
+            "total": -0.4944
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 27.5,
+                "end_s": 34.5,
+                "peak_s": 29.5
+              }
+            ],
+            "event_time_s": 27.5,
+            "allowed_frames": 55,
+            "condition_peak_z": 0.2479,
+            "condition_contrast": 0.7814,
+            "main_best_z": 0.5906,
+            "total": 1.372
+          }
+        },
+        "chosen_video": "V2",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2465580850839615,
+        "peak_z": 1.3025881848368615,
+        "min_support": 0.00398,
+        "mean_support": 0.00678,
+        "object_z": 0.2489,
+        "weakest_word": "person",
+        "word_support": {
+          "person": 0.00398,
+          "walking": 0.00959
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "Y09",
+      "text": "After the dark-clothed person reaches the drinks table, show someone in light blue walking across the floor toward it.",
+      "prompt": "a photo of After the dark-clothed person reaches the drinks table, show someone in light blue walking across the floor toward it",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 58.0,
+          "score": 0.2945,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 47.5,
+          "score": 0.2937,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 50.0,
+          "score": 0.2935,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 39.0,
+          "score": 0.2933,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 57.0,
+          "score": 0.293,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "order": {
+        "main": "someone in light blue walking across the floor toward it",
+        "condition": "the dark-clothed person reaches the drinks table",
+        "parts": [
+          "the dark-clothed person reaches the drinks table"
+        ],
+        "relation": "after",
+        "kind": "arrival",
+        "condition_score": "contrast",
+        "videos": {
+          "V1": {
+            "runs": [
+              {
+                "start_s": 49.0,
+                "end_s": 52.5,
+                "peak_s": 51.0
+              }
+            ],
+            "event_time_s": 49.0,
+            "allowed_frames": 21,
+            "condition_peak_z": 0.7102,
+            "condition_contrast": 0.1086,
+            "main_best_z": 0.0192,
+            "total": 0.1278
+          },
+          "V2": {
+            "runs": [
+              {
+                "start_s": 47.5,
+                "end_s": 59.5,
+                "peak_s": 57.0
+              }
+            ],
+            "event_time_s": 47.5,
+            "allowed_frames": 24,
+            "condition_peak_z": -0.7665,
+            "condition_contrast": 0.682,
+            "main_best_z": -0.4201,
+            "total": 0.2619
+          },
+          "V3": {
+            "runs": [
+              {
+                "start_s": 49.5,
+                "end_s": 50.5,
+                "peak_s": 50.0
+              }
+            ],
+            "event_time_s": 49.5,
+            "allowed_frames": 20,
+            "condition_peak_z": -0.0026,
+            "condition_contrast": 0.1303,
+            "main_best_z": 0.9837,
+            "total": 1.114
+          },
+          "V4": {
+            "runs": [
+              {
+                "start_s": 18.5,
+                "end_s": 26.5,
+                "peak_s": 22.5
+              }
+            ],
+            "event_time_s": 18.5,
+            "allowed_frames": 82,
+            "condition_peak_z": 1.5735,
+            "condition_contrast": 0.3691,
+            "main_best_z": 1.3862,
+            "total": 1.7553
+          }
+        },
+        "chosen_video": "V4",
+        "applied": true
+      },
+      "evidence": {
+        "top_score": 0.2945388853549957,
+        "peak_z": 2.0966072861062828,
+        "min_support": 0.00019,
+        "mean_support": 0.00679,
+        "object_z": 0.7933,
+        "weakest_word": "blue",
+        "word_support": {
+          "light": 0.00411,
+          "blue": 0.00019,
+          "walking": 0.00271,
+          "floor": 0.01713,
+          "it": 0.00979
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    }
+  ]
+}

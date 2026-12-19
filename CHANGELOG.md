@@ -4,6 +4,10 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## Stage 4 (2026-12-19)
 
+- Event order chooses the video by how much the condition rises within it (smoothed peak minus
+  median), not by its highest score, so a scene that always looks like the condition does not
+  win (`--order-condition contrast`, default; `peak` is step 1). Official 24: 17 to 18 (Q24);
+  untouched set Y: 1/9 both. Second order set `eval/order2_*` (Y) added.
 - Event order (`retrieval/order.py`, on by default, `--no-order` to switch off): "X after Y",
   "X, before Y", "After Y, X", once/until. The main event is searched only on the asked-for
   side of the condition event, found as a run of frames per video; the word test checks the

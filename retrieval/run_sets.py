@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", prompt_mode=None, pooling=None,
-             evidence_index=None, evidence_pooling="focus", order=True, only=None) -> dict:
+             evidence_index=None, evidence_pooling="focus", order=True, only=None, order_condition="contrast") -> dict:
     """Answer and score every set (or only the named ones); return {set name: counts}."""
     from retrieval.encoder import ClipEncoder
 
@@ -35,7 +35,7 @@ def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", pro
     pooling = pooling or rule.pooling
     index = load_index(index_dir)
     encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
-    searcher = Searcher(index, encoder, prompt_mode, pooling, order=order)
+    searcher = Searcher(index, encoder, prompt_mode, pooling, order=order, order_condition=order_condition)
     evidence_dir = evidence_index or default_evidence(index_dir)
     checker = None
     if evidence_dir:
@@ -58,7 +58,8 @@ def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", pro
         scored = score_file(answers, load_labels(entry["truth"]))
         results[entry["name"]] = {**scored["counts"], "per_query": scored["per_query"], "search_s": round(seconds, 2)}
     summary = {"index": str(index_dir), "rule": str(rule_path), "prompt_mode": prompt_mode, "pooling": pooling,
-               "evidence_index": str(evidence_dir) if evidence_dir else None, "event_order": order, "sets": results}
+               "evidence_index": str(evidence_dir) if evidence_dir else None, "event_order": order,
+               "order_condition": order_condition, "sets": results}
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
@@ -75,16 +76,18 @@ def main() -> int:
     parser.add_argument("--evidence-index", default=None)
     parser.add_argument("--no-order", action="store_true", help="Search 'X after Y' queries as one description")
     parser.add_argument("--only", nargs="+", default=None, help="Names of the sets to run (default: all)")
+    parser.add_argument("--order-condition", choices=("contrast", "peak"), default="contrast")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
         summary = run_sets(args.index, args.rule, args.out_dir, args.sets, args.prompt_mode, args.pooling, args.evidence_index,
-                           order=not args.no_order, only=args.only)
+                           order=not args.no_order, only=args.only, order_condition=args.order_condition)
     except (FileNotFoundError, ValueError, KeyError) as error:
         logger.error("%s", error)
         return 1
-    print(f"\nprompts={summary['prompt_mode']} rule={summary['rule']} event_order={summary['event_order']}")
+    print(f"\nprompts={summary['prompt_mode']} rule={summary['rule']} event_order={summary['event_order']} "
+          f"order_condition={summary['order_condition']}")
     print("set       queries right  correct wrong_loc missed false_match correct_reject search_s")
     total_right = total = 0
     for name, c in summary["sets"].items():

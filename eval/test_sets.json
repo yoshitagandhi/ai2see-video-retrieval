@@ -40,6 +40,11 @@
       "name": "W",
       "queries": "eval/paraphrase7_queries.json",
       "truth": "eval/paraphrase7_truth.json"
+    },
+    {
+      "name": "X",
+      "queries": "eval/order_queries.json",
+      "truth": "eval/order_truth.json"
     }
   ]
 }

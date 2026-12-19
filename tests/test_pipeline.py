@@ -21,7 +21,7 @@ from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, 
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
 from retrieval.rejection import RejectionRule, choose_threshold, content_words
-from retrieval.search import Searcher, load_queries, target_phrase, to_prompt
+from retrieval.search import Searcher, load_queries, split_place, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
 
 FPS = 10
@@ -356,3 +356,46 @@ def test_answer_groups_and_changes():
     assert after["counts"]["correct_reject"] == 1 and after["counts"]["missed"] == 1
     changes = compare(before, after)
     assert changes["false_matches_rejected"] == ["A"] and changes["genuine_matches_lost"] == ["P"]
+
+
+def test_place_split_and_time_clause():
+    assert split_place("Find a red bicycle parked beside the pink bench in the waiting room.") == (
+        "a red bicycle parked", "the pink bench in the waiting room")
+    assert split_place("Show a cyclist riding across the wooden floor of the gym.") == (
+        "a cyclist riding", "the wooden floor of the gym")
+    assert split_place("Find a person in the locker-lined hallway wearing a hat.") == (
+        "a person", "the locker-lined hallway wearing a hat")
+    assert split_place("Find the indoor waiting area with several rows of benches.") is None
+    assert "bicycle" not in content_words("Show a pedestrian walking left after the bus and bicycle are gone.")
+    assert split_place("Show a pedestrian walking left across the foreground after the bus is gone.") == (
+        "a pedestrian walking left", "the foreground")
+
+
+def test_routing_searches_the_named_place_and_flags_an_object_seen_elsewhere():
+    """Directions: 0 = gym, 1 = parking lot, 2 = bicycle. A bicycle is only in the parking lot."""
+
+    class SceneEncoder(FakeEncoder):
+        def encode_texts(self, texts):
+            out = []
+            for text in texts:
+                vector = np.array([0.0, 0.0, 0.0, 0.05])
+                vector[0] += "gym" in text
+                vector[1] += "parking" in text
+                vector[2] += "bicycle" in text or "cyclist" in text
+                out.append(vector / np.linalg.norm(vector))
+            return np.array(out, np.float32)
+
+    gym = np.array([0.6, 0.0, 0.0, 0.8])
+    lot_with_bike = np.array([0.0, 0.7, 0.7, 0.0])
+    embeddings = np.array([[gym, gym], [lot_with_bike, lot_with_bike]], np.float32)
+    frames = [{"video_id": "GYM", "frame_index": 0, "time_s": 0.0}, {"video_id": "LOT", "frame_index": 0, "time_s": 0.0}]
+    index = FrameIndex(embeddings, frames, {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    query = [{"id": "q", "text": "Show a cyclist riding across the floor of the gym."}]
+    plain, _ = Searcher(index, SceneEncoder(), "raw", "full").search(query)
+    routed, details = Searcher(index, SceneEncoder(), "raw", "full", routing=True).search(query)
+    assert plain[0]["video_id"] == "LOT"
+    assert routed[0]["video_id"] == "GYM" and details[0]["place"]["place_video"] == "GYM"
+    assert details[0]["place"]["conflict_gap"] > 0.5
+    rule = RejectionRule("top_score", -1.0, "raw", "full", True, 0.1)
+    rejected, _ = Searcher(index, SceneEncoder(), "raw", "full", routing=True).search(query, rule=rule)
+    assert rejected[0] == {"id": "q", "status": "NOT_FOUND"}

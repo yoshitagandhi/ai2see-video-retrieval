@@ -67,6 +67,7 @@ Optional flags:
 
 | search | `--reject-rule` | `retrieval/rejection_rule.json` | calibrated NOT_FOUND rule |
 | search | `--no-reject` | off | always answer FOUND, as in checkpoints 1 and 2 |
+| search | `--route` | off | experimental place routing; needs a rule calibrated with `python -m retrieval.calibrate --route` (see NOTES.md) |
 
 The search command always uses the model recorded in the index manifest, so
 queries and frames are encoded by the same model.

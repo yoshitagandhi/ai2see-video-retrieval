@@ -92,10 +92,38 @@ def target_phrase(text: str) -> str:
     return target if len(target.split()) >= 2 else description
 
 
+TIME_CLAUSE = re.compile(r"\b(?:after|before|until|once)\b.*$", re.IGNORECASE)
+PLACE_MARKERS = CONTEXT_MARKERS + (" in the ", " across ", " through ", " past ", " along ", " inside ")
+ROUTE_MARGIN = 0.01
+
+
+def split_place(text: str) -> tuple[str, str] | None:
+    """Split a query into (target, place) at the first place marker, or None when there is no place.
+
+    "Find a red bicycle parked beside the pink bench in the waiting room." gives
+    ("a red bicycle parked", "the pink bench in the waiting room"). Markers that
+    end in "the" keep it with the place, and a time clause ("after ...") is
+    dropped from both parts. Used only for place routing.
+    """
+    description = LEADING_INSTRUCTION.sub("", text).strip().rstrip(".")
+    padded = f" {description.lower()} "
+    hits = [(padded.find(marker), marker) for marker in PLACE_MARKERS if padded.find(marker) > 0]
+    if not hits:
+        return None
+    position, marker = min(hits)
+    start = position - 1
+    place_start = start + len(marker) - (4 if marker.endswith(" the ") else 0)
+    target = TIME_CLAUSE.sub("", description[:start]).strip()
+    place = TIME_CLAUSE.sub("", description[place_start:]).strip()
+    if not target or not place:
+        return None
+    return target, place
+
+
 class Searcher:
     """Scores queries against every frame of a loaded index."""
 
-    def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw", pooling: str = "full"):
+    def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw", pooling: str = "full", routing: bool = False):
         expected = (index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
         actual = (encoder.model_name, encoder.pretrained)
         if expected != actual:
@@ -108,6 +136,7 @@ class Searcher:
         self.encoder = encoder
         self.prompt_mode = prompt_mode
         self.pooling = pooling
+        self.routing = routing
 
     def view_scores(self, texts: list[str]) -> np.ndarray:
         """Cosine similarity of every query with every view of every frame: (Q, N, V).
@@ -139,6 +168,46 @@ class Searcher:
         """Return a (num_queries, num_frames) matrix of pooled frame scores."""
         return self.pool(self.view_scores(texts))[0]
 
+    def route(self, texts: list[str], scores: np.ndarray) -> tuple[np.ndarray, list[dict | None]]:
+        """Restrict each query that names a place to the video that looks most like that place.
+
+        The place phrase is scored against every full frame; the video with the
+        highest frame wins if it beats the next video by ROUTE_MARGIN, and the
+        query's frame scores outside that video are set to -inf. conflict_gap is
+        the best target-phrase score (best view) anywhere minus the best inside the
+        place video: a large gap means the object is clearly elsewhere, not in
+        the named place. Queries without a place, or with an unclear one, are
+        left unchanged. The idea of checking the named place and rejecting when
+        the object is stronger elsewhere follows another candidate's Stage 3
+        (github.com/usaidm291/-semantic-video-retrieval); this code is our own.
+        """
+        infos: list[dict | None] = [None] * len(texts)
+        splits = [split_place(text) for text in texts]
+        asked = [i for i, split in enumerate(splits) if split]
+        routed = scores.copy()
+        if not asked:
+            return routed, infos
+        videos = np.array([frame["video_id"] for frame in self.index.frames])
+        names = sorted(set(videos.tolist()))
+        prompts = [to_prompt(splits[i][1], self.prompt_mode) for i in asked]
+        prompts += [to_prompt(splits[i][0], self.prompt_mode) for i in asked]
+        vectors = self.encoder.encode_texts(prompts)
+        place_scores = vectors[:len(asked)] @ self.index.embeddings[:, 0, :].T
+        target_scores = np.einsum("qd,nvd->qnv", vectors[len(asked):], self.index.embeddings).max(axis=-1)
+        for k, i in enumerate(asked):
+            per_video = {name: float(place_scores[k][videos == name].max()) for name in names}
+            ranked = sorted(per_video, key=per_video.get, reverse=True)
+            margin = per_video[ranked[0]] - per_video[ranked[1]] if len(ranked) > 1 else float("inf")
+            info = {"target": splits[i][0], "place": splits[i][1], "place_video": ranked[0],
+                    "place_margin": round(margin, 5), "routed": False, "conflict_gap": None}
+            if margin >= ROUTE_MARGIN:
+                inside = videos == ranked[0]
+                routed[i] = np.where(inside, scores[i], -np.inf)
+                info["routed"] = True
+                info["conflict_gap"] = round(float(target_scores[k].max() - target_scores[k][inside].max()), 5)
+            infos[i] = info
+        return routed, infos
+
     def frame_record(self, row: int, score: float, view: int | None = None) -> dict:
         """Describe one index row as an answer-style record."""
         frame = self.index.frames[row]
@@ -156,10 +225,14 @@ class Searcher:
         """
         if not queries:
             return [], []
-        scores, views = self.pool(self.view_scores([query["text"] for query in queries]))
+        texts = [query["text"] for query in queries]
+        scores, views = self.pool(self.view_scores(texts))
+        places: list[dict | None] = [None] * len(queries)
+        if self.routing:
+            scores, places = self.route(texts, scores)
         answers, details = [], []
-        for query, row_scores, row_views in zip(queries, scores, views):
-            ranked = np.argsort(-row_scores, kind="stable")[:top_k]
+        for query, row_scores, row_views, place in zip(queries, scores, views, places):
+            ranked = np.argsort(-row_scores, kind="stable")[:min(top_k, int(np.isfinite(row_scores).sum()))]
             best = self.frame_record(int(ranked[0]), row_scores[ranked[0]])
             evidence = None
             if rule is None:
@@ -168,6 +241,7 @@ class Searcher:
                 from retrieval.rejection import evidence_features
 
                 evidence = evidence_features(self, query["text"], row_scores)
+                evidence["conflict_gap"] = place["conflict_gap"] if place else None
                 evidence["accepted"] = rule.accepts(evidence)
                 if evidence["accepted"]:
                     answers.append({"id": query["id"], "status": "FOUND", **best})
@@ -179,6 +253,7 @@ class Searcher:
                 "prompt": to_prompt(query["text"], self.prompt_mode),
                 "tile_prompt": to_prompt(target_phrase(query["text"]), self.prompt_mode) if self.pooling == "focus" else None,
                 "top": [self.frame_record(int(row), row_scores[row], row_views[row]) for row in ranked],
+                "place": place,
                 "evidence": evidence,
             })
         return answers, details
@@ -230,7 +305,7 @@ def check_weights(manifest_encoder: dict, encoder) -> str:
 
 def run_search(
     index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
-    latency_rounds: int = 5, pooling: str = "full", rule_path=None,
+    latency_rounds: int = 5, pooling: str = "full", rule_path=None, routing: bool = False,
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -248,10 +323,10 @@ def run_search(
         from retrieval.rejection import RejectionRule
 
         rule = RejectionRule.load(rule_path)
-        if (rule.prompt_mode, rule.pooling) != (prompt_mode, pooling):
-            logger.warning("Rejection rule was calibrated with %s/%s but search uses %s/%s",
-                           rule.prompt_mode, rule.pooling, prompt_mode, pooling)
-    searcher = Searcher(index, encoder, prompt_mode, pooling)
+        if (rule.prompt_mode, rule.pooling, rule.routing) != (prompt_mode, pooling, routing):
+            logger.warning("Rejection rule was calibrated with %s/%s/routing=%s but search uses %s/%s/routing=%s",
+                           rule.prompt_mode, rule.pooling, rule.routing, prompt_mode, pooling, routing)
+    searcher = Searcher(index, encoder, prompt_mode, pooling, routing)
     start = time.perf_counter()
     answers, details = searcher.search(queries, rule=rule)
     search_seconds = time.perf_counter() - start
@@ -266,8 +341,10 @@ def run_search(
             "views_per_frame": int(index.embeddings.shape[1]),
             "weights_check": weights_check,
             "model_load_s": round(load_seconds, 3),
+            "routing": routing,
             "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,
-                                                         "threshold": rule.threshold},
+                                                         "threshold": rule.threshold,
+                                                         "max_conflict_gap": rule.max_conflict_gap},
             "search_all_queries_s": round(search_seconds, 3),
             "not_found": sum(answer["status"] == "NOT_FOUND" for answer in answers),
             "warm_query_latency": searcher.measure_latency(queries, latency_rounds),

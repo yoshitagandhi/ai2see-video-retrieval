@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 
 from retrieval.index_store import FrameIndex
-from retrieval.search import LEADING_INSTRUCTION, Searcher
+from retrieval.search import LEADING_INSTRUCTION, TIME_CLAUSE, Searcher
 
 logger = logging.getLogger(__name__)
 
@@ -45,8 +45,12 @@ STOPWORDS = {
 
 
 def content_words(text: str) -> list[str]:
-    """Words of the query that name things or properties, in order, without repeats."""
-    description = LEADING_INSTRUCTION.sub("", text).strip().rstrip(".")
+    """Words of the query that name things or properties, in order, without repeats.
+
+    Words in a time clause ("after the bus and bicycle are gone") are left out:
+    they describe another moment, so the answer frame need not show them.
+    """
+    description = TIME_CLAUSE.sub("", LEADING_INSTRUCTION.sub("", text)).strip().rstrip(".")
     words = []
     for token in re.findall(r"[A-Za-z][A-Za-z'-]*", description):
         lowered = token.lower()
@@ -76,8 +80,14 @@ class RejectionRule:
     threshold: float
     prompt_mode: str = "caption"
     pooling: str = "focus"
+    routing: bool = False
+    max_conflict_gap: float | None = None
 
     def accepts(self, features: dict) -> bool:
+        """Reject when the object is clearly stronger outside the named place, or when the signal is too low."""
+        gap = features.get("conflict_gap")
+        if self.max_conflict_gap is not None and gap is not None and gap > self.max_conflict_gap:
+            return False
         return features[self.feature] >= self.threshold
 
     @classmethod
@@ -88,21 +98,24 @@ class RejectionRule:
         data = json.loads(path.read_text(encoding="utf-8"))
         if data["feature"] not in FEATURES:
             raise ValueError(f"Unknown rejection feature '{data['feature']}'")
-        return cls(data["feature"], float(data["threshold"]), data.get("prompt_mode", "caption"), data.get("pooling", "focus"))
+        gap = data.get("max_conflict_gap")
+        return cls(data["feature"], float(data["threshold"]), data.get("prompt_mode", "caption"), data.get("pooling", "focus"),
+                   bool(data.get("routing", False)), None if gap is None else float(gap))
 
     def save(self, path: str | Path, extra: dict | None = None) -> None:
-        payload = {"feature": self.feature, "threshold": self.threshold,
-                   "prompt_mode": self.prompt_mode, "pooling": self.pooling, **(extra or {})}
+        payload = {"feature": self.feature, "threshold": self.threshold, "max_conflict_gap": self.max_conflict_gap,
+                   "prompt_mode": self.prompt_mode, "pooling": self.pooling, "routing": self.routing, **(extra or {})}
         Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
 def evidence_features(searcher: Searcher, text: str, scores: np.ndarray) -> dict:
     """Signals for one query, given its pooled scores over every frame."""
     best_row = int(np.argmax(scores))
-    spread = float(scores.std())
+    finite = scores[np.isfinite(scores)]
+    spread = float(finite.std())
     features = {
         "top_score": float(scores[best_row]),
-        "peak_z": float((scores[best_row] - scores.mean()) / spread) if spread > 0 else 0.0,
+        "peak_z": float((scores[best_row] - finite.mean()) / spread) if spread > 0 else 0.0,
         "min_support": 0.0,
         "mean_support": 0.0,
         "weakest_word": None,
@@ -151,4 +164,39 @@ def choose_threshold(values: list[float], wanted: list[bool]) -> dict:
                      "gap_in_std": round(gap, 4)}
         if best is None or (candidate["balanced_accuracy"], candidate["gap_in_std"]) > (best["balanced_accuracy"], best["gap_in_std"]):
             best = candidate
+    return best
+
+
+def choose_rule(rows: list[dict], wanted: list[bool]) -> dict:
+    """Choose a signal threshold together with a place-conflict limit.
+
+    For each signal and each candidate conflict limit (none, or a midpoint
+    between the conflict gaps of routed calibration items), the best signal
+    threshold is found with choose_threshold on the items the conflict limit
+    did not already reject; the combination with the best balanced accuracy
+    over all items wins (ties: widest gap).
+    """
+    wanted_array = np.asarray(wanted, dtype=bool)
+    gaps = sorted({row["conflict_gap"] for row in rows if row.get("conflict_gap") is not None})
+    limits = [None] + [(a + b) / 2 for a, b in zip(gaps[:-1], gaps[1:])]
+    best = None
+    for limit in limits:
+        conflict = np.array([limit is not None and row.get("conflict_gap") is not None and row["conflict_gap"] > limit
+                             for row in rows])
+        for name in FEATURES:
+            values = np.array([row[name] for row in rows], dtype=float)
+            free = ~conflict
+            if wanted_array[free].all() or not wanted_array[free].any():
+                continue
+            fitted = choose_threshold(values[free].tolist(), wanted_array[free].tolist())
+            accept = free & (values >= fitted["threshold"])
+            kept = float(accept[wanted_array].mean())
+            rejected = float((~accept[~wanted_array]).mean())
+            candidate = {"feature": name, "threshold": fitted["threshold"],
+                         "max_conflict_gap": None if limit is None else round(float(limit), 5),
+                         "balanced_accuracy": round((kept + rejected) / 2, 4),
+                         "wanted_kept": int(accept[wanted_array].sum()), "unwanted_rejected": int((~accept[~wanted_array]).sum()),
+                         "gap_in_std": fitted["gap_in_std"]}
+            if best is None or (candidate["balanced_accuracy"], candidate["gap_in_std"]) > (best["balanced_accuracy"], best["gap_in_std"]):
+                best = candidate
     return best

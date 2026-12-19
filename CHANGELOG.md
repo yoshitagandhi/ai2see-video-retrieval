@@ -2,6 +2,16 @@
 
 Changes after each checkpoint are recorded here, newest first.
 
+## After checkpoint 3 (2026-12-19)
+
+- Experimental `--route` for search and calibrate: a query that names a place is searched
+  inside the clip that best matches the place phrase, and rejected when its target is
+  clearly stronger elsewhere. 11/20 like checkpoint 3 (fixes Q05, Q14; loses Q16, Q18), so it
+  is off by default. Idea credited to another candidate's Stage 3; code our own.
+- Words in "after/before/until/once" clauses are no longer required by the evidence test.
+  Default answers unchanged.
+- Two tests for place splitting, time clauses and routing (22 tests).
+
 ## Checkpoint 3 (2026-12-19)
 
 - NOT_FOUND answers: `retrieval/rejection.py` measures leave-one-word-out evidence at the

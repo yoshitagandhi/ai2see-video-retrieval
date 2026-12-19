@@ -567,3 +567,40 @@ query; encoding all of them in one batch is the first optimisation for Checkpoin
   plausible but whose combination is false (Q14: a walking person on a wooden gym floor).
 - Wrong-place answers whose words are all weakly supported (Q15, Q17) are kept; they are
   retrieval errors more than rejection errors.
+
+### After the checkpoint 3 commit: place routing (tried, kept optional)
+
+After checkpoint 3 was committed we compared it with another candidate's public Stage 3
+(github.com/usaidm291/-semantic-video-retrieval, commit e067f33, read only after our commit).
+On our labels it makes the right decision on all 20 queries, mainly through checks triggered
+by particular wording ("bright/vivid/neon" + a colour, a named room, "exchange across ... as
+... reaches"). We tried the one idea that does not depend on wording, with our own code:
+
+- **Place routing** (`--route`): the words after the first place marker ("on", "near",
+  "in the", "across", ...) are scored against every full frame; if one clip beats the next
+  by 0.01, the search stays inside that clip.
+- **Place conflict**: if the target phrase scores clearly higher anywhere else than inside
+  the routed clip, the answer is NOT_FOUND.
+- **Time clauses**: words after "after/before/until/once" are dropped from the evidence
+  test and the place phrase. This change is kept in the default too; Q05's weakest word is
+  then "foreground" (-0.0162), so the default answer is unchanged.
+
+The conflict limit and the evidence threshold were fitted together on the same 33
+calibration items. These choices were made after seeing all 20 results, so no query is
+held out here. Results (`experiments/stage3_routing/`):
+
+| Setting | Correct | Wrong place | Missed | False match | Correct NOT_FOUND | Right decisions |
+|---|---|---|---|---|---|---|
+| Checkpoint 3 (default) | 8 | 5 | 3 | 1 | 3 | 11/20 |
+| Routing + conflict | 9 | 2 | 5 | 2 | 2 | 11/20 |
+
+Routing fixed Q05 and rejected Q14 (the cyclist is only in the parking lot: conflict gap
+0.046). It lost Q16 and Q18 again, because fitting two values at once switched the evidence
+signal from `min_support` to `peak_z` (calibration 0.752 against 0.704, on 33 items). The
+place step itself was unreliable: "the waiting room" was matched to the locker hallway (C01,
+N02, Q15 routed to V4) and "a black bench beside a seated person" to the gym (Q17), and the
+conflict test rejected correct places for Q08 and Q13 because unrelated objects in other
+clips scored higher than the target. With ViT-B/32 the place words do not separate the four
+scenes well enough, so routing stays off by default; checkpoint 3's rule remains the default
+(`retrieval/rejection_rule.json`), and the routed rule is kept in
+`experiments/stage3_routing/rejection_rule.json`.

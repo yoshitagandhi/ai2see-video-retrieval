@@ -6,9 +6,13 @@ Each video is indexed once: frames are sampled, encoded with OpenAI's CLIP
 single most similar frame across all videos is returned with its video ID and
 timestamp.
 
-Checkpoint 1 result on the supplied clips: 5 of 5 queries land on a frame where
-the requested evidence is visible (checked by eye, see `contact_sheet.jpg`).
-Details, measurements and the analysis of a weak result are in `NOTES.md`.
+Each frame is also encoded as six overlapping magnified tiles, so small details get
+more of CLIP's 224 px input; a frame's score mixes its full-frame and best-tile scores.
+
+Results on the supplied clips (four videos, 13 queries, scored against hand-labelled time
+windows in `eval/ground_truth.json`): 7 of 13 top answers correct, MRR 0.616, against
+7 of 13 and MRR 0.581 for the Checkpoint 1 baseline. Measurements, the before/after
+evidence, a failed prediction and its analysis are in `NOTES.md`.
 
 ![Contact sheet](contact_sheet.jpg)
 
@@ -47,9 +51,11 @@ Optional flags:
 | index | `--model` / `--pretrained` | `ViT-B-32-quickgelu` / `openai` | open_clip model and weights |
 | index | `--device` | auto | `cpu` or `cuda` |
 | index | `--resize-mode` | `letterbox` | how frames are made square: `letterbox`, `squash` or `crop` |
+| index | `--tiles` | `2x3` | extra overlapping square tiles per frame (rows x columns), or `none` |
 | search | `--prompt-mode` | `caption` | `raw` sends the query as written; `caption` drops a leading "Find/Show" and prefixes "a photo of" |
 | search | `--details` | none | JSON with the top-5 frames per query, weights check and warm query latency |
 | search | `--latency-rounds` | 5 | times each query is re-run for the p50/p95 latency |
+| search | `--pooling` | `mix` | how a frame's view scores become one score: `full` (full frame only), `max` (best view) or `mix` (mean of full frame and best tile) |
 
 The search command always uses the model recorded in the index manifest, so
 queries and frames are encoded by the same model.
@@ -62,8 +68,12 @@ python -m retrieval.evaluate --index index --queries queries.json --prompt-mode 
 python -m pytest -q tests
 ```
 
-`retrieval/evaluate.py` accepts several index folders (for example built with different
-`--resize-mode` values) and prompt modes in one run.
+`retrieval/evaluate.py` accepts several index folders, prompt modes and pooling rules in
+one run; `--sheet-query Q06 --videos videos` also draws that query's top five frames for
+every setting, to compare the same evidence before and after a change.
+
+`--tiles none --pooling full` reproduces the Checkpoint 1 baseline. Tiles make indexing
+about 4.7x slower (176 s instead of 38 s for four one-minute clips on a laptop CPU).
 
 ## Output format
 
@@ -85,13 +95,15 @@ python -m pytest -q tests
    frame of each 0.5 s slot is kept (2 fps). Timestamps come from the decoder clock,
    so variable frame rate files are handled; `frame_index / fps` is kept as a cross-check.
 2. **Preprocessing and encoding** (`retrieval/encoder.py`): each frame is letterboxed
-   into a square (padded with CLIP's mean colour) so the whole 16:9 frame is seen,
-   then encoded with CLIP. Embeddings are L2-normalised.
-3. **Index** (`retrieval/index_store.py`): `embeddings.npy` (N x 512 float32),
+   into a square (padded with CLIP's mean colour) so the whole 16:9 frame is seen, and
+   cut into six overlapping 720 px tiles (2 x 3); all seven views are encoded with CLIP.
+   Embeddings are L2-normalised.
+3. **Index** (`retrieval/index_store.py`): `embeddings.npy` (N frames x 7 views x 512 float32),
    `frames.json` (video ID, frame index and time for each row) and `manifest.json`
    (model identifiers, sampling settings, timings, index size).
 4. **Search** (`retrieval/search.py`): queries are encoded in one batch, scored against
-   every frame with a matrix product, and the highest-scoring frame wins.
+   every view of every frame, the view scores are pooled into one score per frame, and the
+   highest-scoring frame wins.
 5. **Contact sheet** (`retrieval/contact_sheet.py`): re-reads each answer's frame from
    the video on the same clock, which also checks the timestamp.
 6. **Evaluation** (`retrieval/evaluate.py`, `eval/ground_truth.json`): hit@1, hit@5, MRR
@@ -104,10 +116,12 @@ main.py                     CLI: index and search
 retrieval/                  sampling, encoder, index storage, search, contact sheet
 eval/ground_truth.json      hand-labelled windows used only for evaluation
 tests/test_pipeline.py      fast tests with synthetic videos and a fake encoder
-answers.json                checkpoint answers for queries.json
+answers.json                answers for queries.json (Q01 to Q13) with the current defaults
 search_details.json         top-5 frames per query and warm query latency
 contact_sheet.jpg           best frame per query
 experiments/                outputs of the experiments described in NOTES.md
+experiments/stage2_baseline frozen Checkpoint 1 code on four videos, before any Stage 2 change
+experiments/stage2_tiles    tiled index: evaluation, Q06 evidence sheet and probes
 docs/what_clip_sees.png     frames after letterboxing, as CLIP receives them
 NOTES.md  AGENT_LOG.md  CHANGELOG.md
 ```

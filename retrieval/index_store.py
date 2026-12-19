@@ -1,7 +1,8 @@
 """Build, save and load the frame index.
 
 An index folder holds three files:
-  embeddings.npy  float32 array of shape (N, D), one unit vector per sampled frame
+  embeddings.npy  float32 array of shape (N, V, D): V unit vectors per sampled frame,
+                  view 0 the full frame and the rest tiles (V is 1 without tiles)
   frames.json     list of N records {video_id, frame_index, time_s}, same row order
   manifest.json   model identifiers, sampling settings, per-video facts and timings
 
@@ -33,7 +34,7 @@ FORMAT_VERSION = 1
 
 @dataclass
 class FrameIndex:
-    """Embeddings and their frame records, kept in the same row order."""
+    """Embeddings (N, V, D) and their frame records, kept in the same row order."""
 
     embeddings: np.ndarray
     frames: list[dict]
@@ -68,7 +69,7 @@ def build_index(videos_dir: str | Path, encoder, sample_fps: float = 2.0, batch_
             if not batch_images:
                 return
             start_encode = time.perf_counter()
-            chunks.append(encoder.encode_images(batch_images))
+            chunks.append(encoder.encode_frame_views(batch_images))
             encode_seconds += time.perf_counter() - start_encode
             batch_images.clear()
 
@@ -154,7 +155,9 @@ def load_index(index_dir: str | Path) -> FrameIndex:
     embeddings = np.load(folder / EMBEDDINGS_FILE)
     frames = json.loads((folder / FRAMES_FILE).read_text(encoding="utf-8"))
     manifest = json.loads((folder / MANIFEST_FILE).read_text(encoding="utf-8"))
-    if embeddings.ndim != 2 or embeddings.shape[0] != len(frames):
+    if embeddings.ndim == 2:
+        embeddings = embeddings[:, None, :]
+    if embeddings.ndim != 3 or embeddings.shape[0] != len(frames):
         raise ValueError(f"Index is inconsistent: embeddings {embeddings.shape}, {len(frames)} frame records")
     if manifest.get("format_version") != FORMAT_VERSION:
         raise ValueError(f"Unsupported index format version: {manifest.get('format_version')}")
@@ -171,10 +174,11 @@ def main() -> None:
     parser.add_argument("--fps", type=float, default=2.0)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--resize-mode", default="letterbox")
+    parser.add_argument("--tiles", default="none")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    encoder = ClipEncoder(resize_mode=args.resize_mode)
+    encoder = ClipEncoder(resize_mode=args.resize_mode, tiles=args.tiles)
     index = build_index(args.videos, encoder, args.fps, args.batch_size)
     save_index(index, args.out)
 

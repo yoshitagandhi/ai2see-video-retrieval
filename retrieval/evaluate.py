@@ -7,8 +7,10 @@ following are reported:
   correct_rank  rank of the best frame inside a window (1 is best)
   margin        best correct score minus best wrong score; positive means the
                 answer is right, and a larger value means it is less fragile
-Several indexes (for example built with different resize modes) and prompt
-modes can be compared in one run. The labels are never used by main.py.
+Several indexes (for example built with different resize modes), prompt modes
+and view-pooling rules can be compared in one run, and a contact sheet of one
+query's top-ranked frames per setting can be drawn to compare the same evidence
+before and after a change. The labels are never used by main.py.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from pathlib import Path
 import numpy as np
 
 from retrieval.index_store import load_index
-from retrieval.search import PROMPT_MODES, Searcher, load_queries
+from retrieval.search import POOLING_MODES, PROMPT_MODES, Searcher, load_queries
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +49,7 @@ def correct_mask(frames: list[dict], windows: list[dict]) -> np.ndarray:
     ])
 
 
-def score_query(scores: np.ndarray, frames: list[dict], windows: list[dict]) -> dict:
+def score_query(scores: np.ndarray, frames: list[dict], windows: list[dict], views: np.ndarray | None = None) -> dict:
     """Rank one query's scores and compare them with its labelled windows."""
     correct = correct_mask(frames, windows)
     if not correct.any():
@@ -56,8 +58,15 @@ def score_query(scores: np.ndarray, frames: list[dict], windows: list[dict]) -> 
     correct_in_order = correct[order]
     rank = int(np.argmax(correct_in_order)) + 1
     best_correct = float(scores[correct].max())
+    top5 = []
+    for row in order[:5]:
+        record = {**frames[row], "score": round(float(scores[row]), 4), "correct": bool(correct[row])}
+        if views is not None:
+            record["view"] = int(views[row])
+        top5.append(record)
     result = {
         "top_frame": {**frames[order[0]], "score": round(float(scores[order[0]]), 4)},
+        "top5": top5,
         "hit_at_1": bool(correct_in_order[0]),
         "hit_at_5": bool(correct_in_order[:5].any()),
         "correct_rank": rank,
@@ -86,10 +95,13 @@ def summarise(per_query: dict[str, dict]) -> dict:
     }
 
 
-def evaluate(index_dirs: list[str], queries_path, truth_path, prompt_modes: list[str]) -> list[dict]:
-    """Evaluate every (index, prompt mode) pair, loading each CLIP model once."""
+def evaluate(
+    index_dirs: list[str], queries_path, truth_path, prompt_modes: list[str], poolings: list[str] | None = None
+) -> list[dict]:
+    """Evaluate every (index, prompt mode, pooling) combination, loading each CLIP model once."""
     from retrieval.encoder import ClipEncoder
 
+    poolings = poolings or ["full"]
     queries = load_queries(queries_path)
     truth = load_truth(truth_path)
     labelled = [q for q in queries if q["id"] in truth]
@@ -103,18 +115,53 @@ def evaluate(index_dirs: list[str], queries_path, truth_path, prompt_modes: list
         key = (index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
         if key not in encoders:
             encoders[key] = ClipEncoder(*key)
+        view_count = int(index.embeddings.shape[1])
         for mode in prompt_modes:
             searcher = Searcher(index, encoders[key], mode)
-            scores = searcher.score([q["text"] for q in labelled])
-            per_query = {q["id"]: score_query(row, index.frames, truth[q["id"]]) for q, row in zip(labelled, scores)}
-            runs.append({
-                "index": str(index_dir),
-                "resize_mode": index.manifest["encoder"].get("resize_mode", "letterbox"),
-                "prompt_mode": mode,
-                "summary": summarise(per_query),
-                "per_query": per_query,
-            })
+            view_scores = searcher.view_scores([q["text"] for q in labelled])
+            for pooling in poolings:
+                if view_count == 1 and pooling != "full":
+                    continue
+                searcher.pooling = pooling
+                scores, views = searcher.pool(view_scores)
+                per_query = {
+                    q["id"]: score_query(row, index.frames, truth[q["id"]], view_row)
+                    for q, row, view_row in zip(labelled, scores, views)
+                }
+                runs.append({
+                    "index": str(index_dir),
+                    "resize_mode": index.manifest["encoder"].get("resize_mode", "letterbox"),
+                    "views_per_frame": view_count,
+                    "prompt_mode": mode,
+                    "pooling": pooling,
+                    "summary": summarise(per_query),
+                    "per_query": per_query,
+                })
     return runs
+
+
+def evidence_sheet(runs: list[dict], query_id: str, videos_dir, out_path) -> None:
+    """Draw the top-5 frames of one query for every run, one row per run."""
+    from retrieval.contact_sheet import build_contact_sheet
+    import cv2
+
+    tiles, captions = [], {}
+    for run in runs:
+        result = run["per_query"].get(query_id, {})
+        label = f"{Path(run['index']).name}/{run['pooling']}"
+        for rank, frame in enumerate(result.get("top5", []), start=1):
+            tile_id = f"{label} #{rank}"
+            tiles.append({"id": tile_id, "status": "FOUND", "video_id": frame["video_id"],
+                          "time_s": frame["time_s"], "score": frame["score"]})
+            view = frame.get("view", 0)
+            captions[tile_id] = (f"{'CORRECT' if frame['correct'] else 'wrong'} - "
+                                 f"{'full frame' if view == 0 else f'tile {view}'}")
+    if not tiles:
+        raise ValueError(f"No ranked frames recorded for {query_id}")
+    sheet = build_contact_sheet(videos_dir, tiles, captions, columns=5)
+    if not cv2.imwrite(str(out_path), sheet, [cv2.IMWRITE_JPEG_QUALITY, 90]):
+        raise IOError(f"Could not write {out_path}")
+    logger.info("Saved evidence sheet for %s to %s", query_id, out_path)
 
 
 def main() -> int:
@@ -124,21 +171,29 @@ def main() -> int:
     parser.add_argument("--queries", required=True)
     parser.add_argument("--truth", default="eval/ground_truth.json")
     parser.add_argument("--prompt-mode", nargs="+", choices=PROMPT_MODES, default=["caption"])
+    parser.add_argument("--pooling", nargs="+", choices=POOLING_MODES, default=["full"])
     parser.add_argument("--out", default=None, help="Optional JSON file for the full results")
+    parser.add_argument("--sheet-query", default=None, help="Query ID whose top-5 frames to draw per run")
+    parser.add_argument("--videos", default=None, help="Video folder, needed with --sheet-query")
+    parser.add_argument("--sheet-out", default="evidence_sheet.jpg")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
-        runs = evaluate(args.index, args.queries, args.truth, args.prompt_mode)
+        runs = evaluate(args.index, args.queries, args.truth, args.prompt_mode, args.pooling)
+        if args.sheet_query:
+            if not args.videos:
+                raise ValueError("--sheet-query needs --videos")
+            evidence_sheet(runs, args.sheet_query, args.videos, args.sheet_out)
     except (FileNotFoundError, ValueError, KeyError) as error:
         logger.error("%s", error)
         return 1
 
-    print("\nindex            resize     prompt   hit@1  hit@5  MRR     mean margin  min margin")
+    print("\nindex            views prompt   pooling hit@1  hit@5  MRR     mean margin  min margin")
     for run in runs:
         s = run["summary"]
-        print(f"{run['index'][:16]:16} {run['resize_mode']:10} {run['prompt_mode']:8} "
-              f"{s['hit_at_1']}/{s['queries']}    {s['hit_at_5']}/{s['queries']}    {s['mrr']:<7} "
+        print(f"{run['index'][:16]:16} {run['views_per_frame']:<5} {run['prompt_mode']:8} {run['pooling']:7} "
+              f"{s['hit_at_1']}/{s['queries']}   {s['hit_at_5']}/{s['queries']}   {s['mrr']:<7} "
               f"{s['mean_margin']!s:12} {s['min_margin']!s}")
     print("\nper query: rank of best correct frame (margin)")
     for run in runs:
@@ -147,7 +202,7 @@ def main() -> int:
             else f"{qid}:{r.get('correct_rank', '-')}"
             for qid, r in run["per_query"].items()
         )
-        print(f"  {run['resize_mode']:9} {run['prompt_mode']:8} {cells}")
+        print(f"  {Path(run['index']).name[:12]:12} {run['pooling']:5} {cells}")
 
     if args.out:
         Path(args.out).write_text(json.dumps(runs, indent=2), encoding="utf-8")

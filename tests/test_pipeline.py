@@ -16,9 +16,9 @@ import numpy as np
 import pytest
 
 from retrieval.contact_sheet import read_frames_at
-from retrieval.encoder import letterbox, to_square
+from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, to_square
 from retrieval.evaluate import score_query, summarise
-from retrieval.index_store import build_index, load_index, save_index
+from retrieval.index_store import FrameIndex, build_index, load_index, save_index
 from retrieval.search import Searcher, load_queries, to_prompt
 from retrieval.video import list_videos, sample_frames
 
@@ -46,6 +46,9 @@ class FakeEncoder:
         level = np.array([image.mean() / 255.0 for image in images])
         vectors = np.stack([level, 1.0 - level, np.full_like(level, 0.1)], axis=1)
         return (vectors / np.linalg.norm(vectors, axis=1, keepdims=True)).astype(np.float32)
+
+    def encode_frame_views(self, images):
+        return self.encode_images(images)[:, None, :]
 
     def encode_texts(self, texts):
         vectors = np.array([[1.0, 0.0, 0.1] if "bright" in text else [0.0, 1.0, 0.1] for text in texts])
@@ -158,7 +161,7 @@ def test_load_queries_checks_structure(tmp_path):
 def test_index_round_trip_and_answer_format(video_dir, tmp_path):
     encoder = FakeEncoder()
     index = build_index(video_dir, encoder, sample_fps=2.0, batch_size=4)
-    assert index.embeddings.shape == (12, 3)
+    assert index.embeddings.shape == (12, 1, 3)
     save_index(index, tmp_path / "index")
     loaded = load_index(tmp_path / "index")
     assert np.array_equal(loaded.embeddings, index.embeddings)
@@ -189,3 +192,85 @@ def test_contact_sheet_reads_the_reported_frame(video_dir):
     frames = read_frames_at(video_dir / "B.avi", {0.7, 2.0})
     assert abs(frames[0.7].mean() - 7 * BRIGHTNESS_STEP) < 4
     assert abs(frames[2.0].mean() - 20 * BRIGHTNESS_STEP) < 4
+
+
+def test_tiles_cover_the_frame_and_contain_small_objects():
+    for width, height in ((1920, 1080), (1920, 1072)):
+        boxes = tile_boxes(width, height, *parse_tiles("2x3"))
+        assert len(boxes) == 6 and all(x + side <= width and y + side <= height for x, y, side in boxes)
+        covered = np.zeros((height, width), bool)
+        for x, y, side in boxes:
+            covered[y:y + side, x:x + side] = True
+        assert covered.all()
+        overlap_x, overlap_y = tile_overlap(width, height, 2, 3)
+        size = min(overlap_x, overlap_y)
+        for left in range(0, width - size, 37):
+            for top in range(0, height - size, 41):
+                assert any(x <= left and left + size <= x + side and y <= top and top + size <= y + side
+                           for x, y, side in boxes)
+    assert tile_boxes(1920, 1080, 1, 1) == []
+    with pytest.raises(ValueError):
+        tile_boxes(1920, 1080, 2, 2)
+    with pytest.raises(ValueError):
+        parse_tiles("two-by-three")
+
+
+class RedDetectorEncoder(FakeEncoder):
+    """Embeds a view by whether red pixels cover more than 0.4% of it, like a detail CLIP needs enough pixels for."""
+
+    def __init__(self, tiles: str):
+        self.grid = parse_tiles(tiles)
+
+    @staticmethod
+    def embed(square):
+        red = (square[..., 0] > 150) & (square[..., 1] < 100) & (square[..., 2] < 100)
+        vector = np.array([1.0, 0.0, 0.1]) if red.mean() > 0.004 else np.array([0.0, 1.0, 0.1])
+        return vector / np.linalg.norm(vector)
+
+    def encode_frame_views(self, images):
+        out = []
+        for image in images:
+            height, width = image.shape[:2]
+            squares = [letterbox(image, 32, (0, 0, 0))]
+            squares += [to_square(image[y:y + side, x:x + side], 32, "letterbox", (0, 0, 0))
+                        for x, y, side in tile_boxes(width, height, *self.grid)]
+            out.append([self.embed(square) for square in squares])
+        return np.array(out, dtype=np.float32)
+
+    def encode_texts(self, texts):
+        return np.array([[1.0, 0.0, 0.1]] * len(texts), dtype=np.float32) / np.linalg.norm([1.0, 0.0, 0.1])
+
+
+def test_small_object_is_found_through_a_tile_but_not_the_full_frame():
+    """Miniature of the Q06 miss: the object is too small for the full view, a tile shows it."""
+    empty = np.full((180, 320, 3), 128, np.uint8)
+    with_object = empty.copy()
+    with_object[100:110, 250:260] = (220, 30, 30)
+    frames = [{"video_id": "A", "frame_index": 0, "time_s": 0.0}, {"video_id": "B", "frame_index": 0, "time_s": 0.0}]
+    encoder = RedDetectorEncoder("2x3")
+    embeddings = encoder.encode_frame_views([empty, with_object])
+    assert embeddings.shape == (2, 7, 3)
+    index = FrameIndex(embeddings, frames, {"encoder": {"model_name": encoder.model_name, "pretrained": encoder.pretrained}})
+    query = [{"id": "q", "text": "a small red object"}]
+    full_answer, _ = Searcher(index, encoder, "raw", pooling="full").search(query)
+    max_answer, details = Searcher(index, encoder, "raw", pooling="max").search(query)
+    assert full_answer[0]["video_id"] == "A"
+    assert max_answer[0]["video_id"] == "B" and details[0]["top"][0]["view"] > 0
+
+
+def test_pooling_rules_and_old_two_dimensional_indexes(tmp_path):
+    view_scores = np.array([[[0.20, 0.10, 0.30], [0.25, 0.22, 0.21]]])
+    index = FrameIndex(np.zeros((2, 3, 3), np.float32), [{}, {}], {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    full, _ = Searcher(index, FakeEncoder(), pooling="full").pool(view_scores)
+    best, views = Searcher(index, FakeEncoder(), pooling="max").pool(view_scores)
+    mixed, _ = Searcher(index, FakeEncoder(), pooling="mix").pool(view_scores)
+    assert full.tolist() == [[0.20, 0.25]]
+    assert best.tolist() == [[0.30, 0.25]] and views.tolist() == [[2, 0]]
+    assert mixed == pytest.approx(np.array([[0.25, 0.235]]))
+
+    folder = tmp_path / "old_index"
+    folder.mkdir()
+    np.save(folder / "embeddings.npy", np.ones((2, 3), np.float32))
+    (folder / "frames.json").write_text(json.dumps([{"video_id": "A", "time_s": 0.0}] * 2))
+    (folder / "manifest.json").write_text(json.dumps({"format_version": 1, "encoder": {}}))
+    assert load_index(folder).embeddings.shape == (2, 1, 3)

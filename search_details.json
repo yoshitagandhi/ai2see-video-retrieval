@@ -1,18 +1,21 @@
 {
   "prompt_mode": "caption",
+  "pooling": "mix",
+  "views_per_frame": 7,
   "weights_check": "match",
-  "model_load_s": 2.088,
+  "model_load_s": 2.254,
   "warm_query_latency": {
-    "queries_timed": 25,
+    "queries_timed": 65,
     "rounds": 5,
-    "p50_ms": 49.88,
-    "p95_ms": 52.3,
-    "mean_ms": 49.07,
-    "max_ms": 54.88,
-    "batch_ms_per_query": 32.76,
+    "p50_ms": 50.88,
+    "p95_ms": 65.5,
+    "mean_ms": 53.06,
+    "max_ms": 132.87,
+    "batch_ms_per_query": 36.57,
     "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
   },
-  "frames_searched": 240,
+  "frames_searched": 480,
+  "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
   "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
   "queries": [
     {
@@ -21,29 +24,34 @@
       "prompt": "a photo of the indoor waiting area with several rows of benches",
       "top": [
         {
-          "video_id": "V1",
-          "time_s": 14.5,
-          "score": 0.2615
-        },
-        {
-          "video_id": "V1",
-          "time_s": 26.0,
-          "score": 0.2604
-        },
-        {
-          "video_id": "V1",
-          "time_s": 15.0,
-          "score": 0.2599
-        },
-        {
-          "video_id": "V1",
-          "time_s": 13.5,
-          "score": 0.2592
-        },
-        {
-          "video_id": "V1",
+          "video_id": "V3",
           "time_s": 26.5,
-          "score": 0.2587
+          "score": 0.2826,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 37.0,
+          "score": 0.2812,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 34.5,
+          "score": 0.2812,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 35.0,
+          "score": 0.2804,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 25.5,
+          "score": 0.28,
+          "view": 4
         }
       ]
     },
@@ -55,27 +63,32 @@
         {
           "video_id": "V2",
           "time_s": 19.0,
-          "score": 0.3663
+          "score": 0.3455,
+          "view": 5
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.0,
+          "score": 0.3425,
+          "view": 5
         },
         {
           "video_id": "V2",
           "time_s": 16.5,
-          "score": 0.3663
-        },
-        {
-          "video_id": "V2",
-          "time_s": 17.0,
-          "score": 0.3661
-        },
-        {
-          "video_id": "V2",
-          "time_s": 17.5,
-          "score": 0.366
+          "score": 0.3404,
+          "view": 5
         },
         {
           "video_id": "V2",
           "time_s": 18.5,
-          "score": 0.3614
+          "score": 0.3375,
+          "view": 3
+        },
+        {
+          "video_id": "V2",
+          "time_s": 17.0,
+          "score": 0.3365,
+          "view": 5
         }
       ]
     },
@@ -87,27 +100,32 @@
         {
           "video_id": "V2",
           "time_s": 30.5,
-          "score": 0.3059
-        },
-        {
-          "video_id": "V2",
-          "time_s": 49.0,
-          "score": 0.2967
-        },
-        {
-          "video_id": "V2",
-          "time_s": 50.5,
-          "score": 0.2965
-        },
-        {
-          "video_id": "V2",
-          "time_s": 52.0,
-          "score": 0.2911
+          "score": 0.3153,
+          "view": 4
         },
         {
           "video_id": "V2",
           "time_s": 31.0,
-          "score": 0.2908
+          "score": 0.3125,
+          "view": 4
+        },
+        {
+          "video_id": "V2",
+          "time_s": 32.0,
+          "score": 0.3109,
+          "view": 4
+        },
+        {
+          "video_id": "V2",
+          "time_s": 33.0,
+          "score": 0.303,
+          "view": 5
+        },
+        {
+          "video_id": "V2",
+          "time_s": 35.5,
+          "score": 0.3027,
+          "view": 5
         }
       ]
     },
@@ -117,29 +135,34 @@
       "prompt": "a photo of a person seated on a pink or red bench near a window",
       "top": [
         {
-          "video_id": "V1",
-          "time_s": 23.5,
-          "score": 0.1747
-        },
-        {
-          "video_id": "V1",
-          "time_s": 24.0,
-          "score": 0.1734
+          "video_id": "V3",
+          "time_s": 56.5,
+          "score": 0.2029,
+          "view": 5
         },
         {
           "video_id": "V1",
           "time_s": 23.0,
-          "score": 0.1731
+          "score": 0.2017,
+          "view": 1
+        },
+        {
+          "video_id": "V3",
+          "time_s": 42.0,
+          "score": 0.2014,
+          "view": 5
         },
         {
           "video_id": "V1",
-          "time_s": 20.0,
-          "score": 0.1714
+          "time_s": 23.5,
+          "score": 0.2012,
+          "view": 1
         },
         {
-          "video_id": "V1",
-          "time_s": 19.5,
-          "score": 0.1714
+          "video_id": "V3",
+          "time_s": 17.0,
+          "score": 0.1994,
+          "view": 5
         }
       ]
     },
@@ -150,28 +173,329 @@
       "top": [
         {
           "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2655,
+          "view": 5
+        },
+        {
+          "video_id": "V2",
           "time_s": 49.0,
-          "score": 0.272
+          "score": 0.2654,
+          "view": 5
+        },
+        {
+          "video_id": "V2",
+          "time_s": 51.5,
+          "score": 0.265,
+          "view": 5
         },
         {
           "video_id": "V2",
           "time_s": 50.5,
-          "score": 0.2711
+          "score": 0.2626,
+          "view": 5
         },
         {
           "video_id": "V2",
-          "time_s": 52.0,
-          "score": 0.2671
+          "time_s": 57.5,
+          "score": 0.2622,
+          "view": 4
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "text": "Find a camouflage-pattern backpack resting on a black bench.",
+      "prompt": "a photo of a camouflage-pattern backpack resting on a black bench",
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 2.0,
+          "score": 0.2401,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 1.0,
+          "score": 0.2398,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 50.0,
+          "score": 0.2396,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 5.5,
+          "score": 0.239,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 56.0,
+          "score": 0.2376,
+          "view": 5
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+      "prompt": "a photo of a small red fire hydrant on grass at the edge of a parking lot",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 53.5,
+          "score": 0.284,
+          "view": 6
         },
         {
           "video_id": "V2",
-          "time_s": 15.5,
-          "score": 0.2665
+          "time_s": 52.5,
+          "score": 0.2818,
+          "view": 6
         },
         {
           "video_id": "V2",
-          "time_s": 58.0,
-          "score": 0.2665
+          "time_s": 53.0,
+          "score": 0.2805,
+          "view": 6
+        },
+        {
+          "video_id": "V2",
+          "time_s": 55.0,
+          "score": 0.2804,
+          "view": 6
+        },
+        {
+          "video_id": "V2",
+          "time_s": 54.0,
+          "score": 0.2801,
+          "view": 6
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+      "prompt": "a photo of the silver drink dispensers on a table near the gym bleachers",
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 26.5,
+          "score": 0.2738,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 12.5,
+          "score": 0.2735,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 18.0,
+          "score": 0.2714,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 13.0,
+          "score": 0.2707,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 17.5,
+          "score": 0.2707,
+          "view": 4
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "text": "Find the orange snack packets on a folding table near lockers.",
+      "prompt": "a photo of the orange snack packets on a folding table near lockers",
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 52.5,
+          "score": 0.2727,
+          "view": 5
+        },
+        {
+          "video_id": "V4",
+          "time_s": 37.5,
+          "score": 0.2725,
+          "view": 5
+        },
+        {
+          "video_id": "V4",
+          "time_s": 55.5,
+          "score": 0.27,
+          "view": 5
+        },
+        {
+          "video_id": "V4",
+          "time_s": 5.0,
+          "score": 0.2692,
+          "view": 5
+        },
+        {
+          "video_id": "V4",
+          "time_s": 5.5,
+          "score": 0.2689,
+          "view": 5
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+      "prompt": "a photo of a person in a red top standing on the wooden gym floor to the left of the entire block of chairs",
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 54.5,
+          "score": 0.3292,
+          "view": 5
+        },
+        {
+          "video_id": "V3",
+          "time_s": 56.0,
+          "score": 0.3287,
+          "view": 5
+        },
+        {
+          "video_id": "V3",
+          "time_s": 56.5,
+          "score": 0.3278,
+          "view": 5
+        },
+        {
+          "video_id": "V3",
+          "time_s": 55.5,
+          "score": 0.3267,
+          "view": 5
+        },
+        {
+          "video_id": "V3",
+          "time_s": 55.0,
+          "score": 0.326,
+          "view": 5
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+      "prompt": "a photo of a person in a black jacket, green shoes and a high bun bending over a bag on the floor",
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 5.0,
+          "score": 0.2528,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 4.5,
+          "score": 0.2525,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 1.5,
+          "score": 0.251,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 10.5,
+          "score": 0.2499,
+          "view": 5
+        },
+        {
+          "video_id": "V1",
+          "time_s": 8.5,
+          "score": 0.2419,
+          "view": 5
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+      "prompt": "a photo of someone in light blue reaching toward the drinks on the table next to the gym bleachers",
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 35.0,
+          "score": 0.3127,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 34.5,
+          "score": 0.3112,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 50.0,
+          "score": 0.3108,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 38.0,
+          "score": 0.3107,
+          "view": 4
+        },
+        {
+          "video_id": "V3",
+          "time_s": 48.5,
+          "score": 0.3106,
+          "view": 4
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+      "prompt": "a photo of a person in a blue shirt getting up from the chair behind the snack table",
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 51.5,
+          "score": 0.2891,
+          "view": 2
+        },
+        {
+          "video_id": "V4",
+          "time_s": 43.5,
+          "score": 0.2877,
+          "view": 2
+        },
+        {
+          "video_id": "V4",
+          "time_s": 10.0,
+          "score": 0.2867,
+          "view": 5
+        },
+        {
+          "video_id": "V4",
+          "time_s": 14.5,
+          "score": 0.285,
+          "view": 5
+        },
+        {
+          "video_id": "V4",
+          "time_s": 43.0,
+          "score": 0.2845,
+          "view": 2
         }
       ]
     }

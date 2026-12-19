@@ -223,3 +223,148 @@ a frame by its best view. The backpack then covers about 22 x 34 px.
 3. Cost: CLIP encoding grows about 7x (27 s to roughly 190 s on this laptop) and the index
    from about 1 MB to about 7 MB. Query latency stays about the same, because encoding the
    query text dominates and scoring 3,360 vectors instead of 480 is a small matrix product.
+
+### Change built: tiled views
+
+Every sampled frame is now encoded as seven views: the letterboxed full frame (view 0,
+exactly as before) and six overlapping 720 x 720 tiles in 2 rows x 3 columns (views 1 to
+6, row by row from the top left). Neighbouring tiles overlap by 120 px horizontally and
+360 px vertically, so any object up to 120 px across lies wholly inside at least one tile
+(tested). All views are stored (`embeddings.npy` is 480 x 7 x 512) and pooled at search
+time: `full` uses view 0 only, `max` the best view, `mix` the mean of the full-frame score
+and the best tile score. Because every view is kept, the same index ranks the same frames
+with and without tiles: `full` pooling on the tiled index reproduced the baseline exactly
+(identical rank and margin for all 13 queries), which checks that adding tiles did not
+change the full-frame vectors.
+
+### Q06 labels tightened during the analysis
+
+The first tiled run put Q06's top frame at V1 5.5 s. Looking at that frame showed the
+backpack hidden behind a passer-by, so the "whole of V1" label was too generous. The
+backpack area was checked every 0.5 s (`docs/stage2_q06_visibility.jpg`) and Q06 now
+only counts frames where it is visible (hidden at about 0.5-1.0, 5.0-6.5, 10.5-15.5, 48.5
+and 56.5-58.5 s). Every setting below was scored with the same tightened labels; the
+baseline's numbers do not change because its best V1 frame (2.0 s) is a visible one.
+
+### Results
+
+| Setting | hit@1 | hit@5 | MRR | Mean margin | Min margin |
+|---|---|---|---|---|---|
+| Baseline (no tiles) | 7/13 | 8/13 | 0.581 | 0.0128 | -0.0340 |
+| Tiles, `full` pooling | 7/13 | 8/13 | 0.581 | 0.0128 | -0.0340 |
+| Tiles, `max` pooling | 7/13 | 8/13 | 0.592 | 0.0131 | -0.0508 |
+| **Tiles, `mix` pooling (default)** | 7/13 | **9/13** | **0.616** | **0.0155** | -0.0345 |
+
+Rank of the best correct frame (margin) per query:
+
+| Query | Baseline | Tiles `max` | Tiles `mix` |
+|---|---|---|---|
+| Q01 waiting area | 235 (-0.0191) | 8 (-0.0051) | 80 (-0.0117) |
+| Q02 bus | 1 (+0.0533) | 1 (+0.0498) | 1 (+0.0450) |
+| Q03 cyclist | 1 (+0.0093) | 1 (+0.0354) | 1 (+0.0206) |
+| Q04 pink bench | 67 (-0.0084) | **1 (+0.0016)** | 2 (-0.0012) |
+| Q05 pedestrian after | 1 (+0.0055) | 1 (+0.0055) | 1 (+0.0103) |
+| Q06 camouflage backpack | 4 (-0.0071) | 2 (-0.0040) | **1 (+0.0003)** |
+| Q07 hydrant | 1 (+0.1010) | 1 (+0.1017) | 1 (+0.1079) |
+| Q08 dispensers | 1 (+0.0182) | 1 (+0.0273) | 1 (+0.0230) |
+| Q09 snack packets | 1 (+0.0565) | 1 (+0.0443) | 1 (+0.0547) |
+| Q10 red top left of chairs | 9 (-0.0083) | 48 (-0.0123) | 20 (-0.0068) |
+| Q11 bending over a bag | 140 (-0.0340) | 137 (-0.0508) | 138 (-0.0345) |
+| Q12 reaching for drinks | 1 (+0.0051) | **48 (-0.0105)** | **10 (-0.0036)** |
+| Q13 getting up | 6 (-0.0052) | 51 (-0.0124) | 3 (-0.0024) |
+
+### Same ranked evidence before and after: Q06
+
+Top five frames for Q06 on the same 480 frames (`experiments/stage2_tiles/q06_evidence.jpg`
+draws them; "hidden" means the backpack is behind a person at that moment):
+
+| Rank | Baseline (full frame) | Tiles, `mix` (default) | Tiles, `max` |
+|---|---|---|---|
+| 1 | V4 48.0, wrong clip | **V1 2.0, visible** (tile 5) | V1 5.5, hidden (tile 5) |
+| 2 | V4 47.5, wrong clip | V1 1.0, hidden (tile 5) | V1 50.0, visible (tile 5) |
+| 3 | V4 52.5, wrong clip | V1 50.0, visible (tile 5) | V1 50.5, visible (tile 5) |
+| 4 | V1 2.0, visible | V1 5.5, hidden (tile 5) | V1 53.0, visible (tile 5) |
+| 5 | V4 37.5, wrong clip | V1 56.0, visible (tile 5) | V1 1.0, hidden (tile 5) |
+
+Tiles move every top frame into the right clip, but all of them win through tile 5, the
+bottom-middle tile, which shows a large empty black bench and not the backpack (the
+backpack is in tile 3; `docs/stage2_q06_views.jpg`). Three Q06 probes on the same index
+(`experiments/stage2_tiles/q06_probe_*`) show what drove the match:
+
+| Probe | Full frame only | Tiles, `max` |
+|---|---|---|
+| full Q06 text | V4 48.0 | V1 5.5 via tile 5 (backpack hidden) |
+| "a camouflage-pattern backpack" | V2 52.0 (parking lot) | V2 58.5 via tile 4 (parking lot) |
+| "a black bench" | V3 55.5 (gym bleachers) | V1 6.5 via tile 5 |
+
+With tiles, "black bench" alone retrieves the same V1 frames through the same tile, while
+the backpack on its own is still not found anywhere. The tiles fixed the clip by making
+the bench large, not by making the backpack recognisable.
+
+### Prediction check
+
+1. *Q06 moves to a V1 frame at rank 1 with a positive margin.* Only in form. With `mix`
+   it is rank 1, but by +0.0003, and two of its top five frames have the backpack hidden;
+   with `max` it is rank 2. The mechanism predicted (the backpack becoming recognisable at
+   22 x 34 px) was not confirmed: the probes show the bench, not the backpack, decided it.
+2. *Q01 and Q04 stay wrong and may get worse.* Wrong. Both improved: Q04 became correct
+   with `max` (tile 1 shows the person on the pink bench large) and Q01 rose from rank 235
+   to 8. The prediction assumed tiles only help small objects; they also help any query
+   whose evidence is one region of the frame.
+3. *Cost about 7x for encoding, about 7 MB index, query latency about the same.* Right for
+   encoding (6.2x) and the index (6.8 MB); query latency rose more than expected, by 7 ms
+   at the median (16%) and 17 ms at p95, because scoring 3,360 views per query is not free
+   on this CPU.
+
+The general lesson: a tile makes whatever fills it dominant. When a query names a small
+target and a large context ("backpack on a black bench", "reaching toward the drinks on
+the table next to the bleachers"), the context fills a tile and outscores the target.
+That is also why Q12 regressed: tile 4 of V3 is mostly the drinks table and bleachers, so
+frames without anyone reaching (35.0, 34.5, 50.0 s) win.
+
+### Regressions and cost
+
+On the earlier queries (Q01 to Q05) nothing that was correct became wrong under the
+default `mix`: Q01 and Q04 improved in rank, Q03 and Q05 gained margin, Q02's margin fell
+from 0.053 to 0.045. Among the new queries, Q12 was lost (rank 1 to 10) and Q10 fell
+(rank 9 to 20).
+
+| | Baseline | Tiles (2x3) | Ratio |
+|---|---|---|---|
+| Views encoded | 480 | 3,360 | 7x |
+| CLIP encoding time | 26.7 s | 165.5 s | 6.2x |
+| Decoding and preprocessing | 11.1 s | 10.6 s | about the same |
+| Total indexing (4 one-minute clips) | 37.8 s | 176.1 s | 4.7x |
+| Index on disk | 986.5 KB | 6,746.5 KB | 6.8x |
+| Embeddings held in memory at search | about 1.0 MB | about 6.9 MB | 7x |
+| Images per CLIP forward pass at indexing | 16 | 112 (input tensor about 67 MB, calculated) | 7x |
+| Warm query latency, p50 / p95 | 43.9 / 48.8 ms | 50.9 / 65.5 ms | 1.16x / 1.34x |
+| Batched queries, per query | 32.8 ms (Checkpoint 1, 5 queries) | 36.6 ms (13 queries) | |
+
+### Decision
+
+Tiles with `mix` pooling are the default: top-1 accuracy is unchanged (7/13), but the
+correct evidence is ranked higher overall (MRR 0.581 to 0.616, hit@5 8 to 9), four of the
+six baseline misses move closer to the top (Q01, Q04, Q06, Q13), and no earlier query was
+lost. The price is 4.7x indexing time and one regression (Q12). `max` gives the largest
+gains on region-level queries but the worst regressions on action queries, so it was not
+chosen. `--tiles none` and `--pooling full` restore the baseline. With 13 queries this is
+weak evidence; it is a direction, not a proven improvement.
+
+### Test for the investigated failure
+
+`tests/test_pipeline.py::test_small_object_is_found_through_a_tile_but_not_the_full_frame`
+reproduces the Q06 failure in miniature with a stand-in encoder that only "sees" a red
+object when it covers more than 0.4% of a view: a 10 px object in a 320 x 180 frame is
+missed by the full view and ranked first through a tile. It checks the tiling and pooling
+logic, not CLIP itself; the probes above show that on the real model the backpack is still
+not recognised. `test_tiles_cover_the_frame_and_contain_small_objects` checks that the
+tiles cover every pixel and that any object up to the overlap size fits wholly in a tile.
+
+### What would address the remaining misses
+
+- A model that sees finer detail (ViT-B/16 or a higher-resolution CLIP) for small targets.
+- Splitting a query into its target and its context ("backpack" and "black bench") and
+  requiring both, so a large context cannot outscore a missing target.
+- Re-checking the top few frames with a stronger vision-language model for actions
+  (Q11 to Q13), where a single still frame is a weak signal.

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "Q06_full",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 5.5,
+    "score": 0.3082
+  },
+  {
+    "id": "Q06_backpack_only",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 58.5,
+    "score": 0.2736
+  },
+  {
+    "id": "Q06_bench_only",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 6.5,
+    "score": 0.3111
+  }
+]

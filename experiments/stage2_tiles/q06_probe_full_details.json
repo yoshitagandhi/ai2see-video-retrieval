@@ -1,0 +1,133 @@
+{
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "views_per_frame": 7,
+  "weights_check": "match",
+  "model_load_s": 2.013,
+  "warm_query_latency": {
+    "queries_timed": 3,
+    "rounds": 1,
+    "p50_ms": 47.64,
+    "p95_ms": 49.36,
+    "mean_ms": 48.22,
+    "max_ms": 49.55,
+    "batch_ms_per_query": 33.28,
+    "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
+  },
+  "frames_searched": 480,
+  "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
+  "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+  "queries": [
+    {
+      "id": "Q06_full",
+      "text": "Find a camouflage-pattern backpack resting on a black bench.",
+      "prompt": "a photo of a camouflage-pattern backpack resting on a black bench",
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 48.0,
+          "score": 0.1905,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 47.5,
+          "score": 0.1883,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 52.5,
+          "score": 0.1852,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 2.0,
+          "score": 0.1835,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 37.5,
+          "score": 0.1824,
+          "view": 0
+        }
+      ]
+    },
+    {
+      "id": "Q06_backpack_only",
+      "text": "Find a camouflage-pattern backpack.",
+      "prompt": "a photo of a camouflage-pattern backpack",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2212,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 48.0,
+          "score": 0.2192,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 47.5,
+          "score": 0.2169,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 51.5,
+          "score": 0.2161,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2153,
+          "view": 0
+        }
+      ]
+    },
+    {
+      "id": "Q06_bench_only",
+      "text": "Find a black bench.",
+      "prompt": "a photo of a black bench",
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 55.5,
+          "score": 0.2379,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 48.5,
+          "score": 0.2378,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 56.0,
+          "score": 0.2377,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 56.0,
+          "score": 0.2374,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 50.0,
+          "score": 0.2369,
+          "view": 0
+        }
+      ]
+    }
+  ]
+}

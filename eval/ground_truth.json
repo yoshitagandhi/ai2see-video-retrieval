@@ -67,10 +67,35 @@
         {
           "video_id": "V1",
           "start_s": 0.0,
+          "end_s": 0.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 1.5,
+          "end_s": 4.5
+        },
+        {
+          "video_id": "V1",
+          "start_s": 7.0,
+          "end_s": 10.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 16.0,
+          "end_s": 48.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 49.0,
+          "end_s": 56.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 59.0,
           "end_s": 60.0
         }
       ],
-      "note": "the camouflage backpack sits on the black bench for the whole of V1; people pass in front of it briefly between about 3 and 15 s",
+      "note": "the camouflage backpack sits on the black bench for the whole of V1 but is hidden by people at about 0.5-1.0 s, 5.0-6.5 s, 10.5-15.5 s, 48.5 s and 56.5-58.5 s; windows cover only the times it is visible (checked at 0.5 s steps)",
       "checked_by_author": false
     },
     {

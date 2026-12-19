@@ -2,6 +2,20 @@
 
 Changes after each checkpoint are recorded here, newest first.
 
+## Checkpoint 2 (2026-12-19)
+
+- V3 and V4 added; `queries.json` now holds Q01 to Q13; labelled windows for Q06 to Q13.
+- Frozen baseline (tag `stage2-frozen-baseline`) run on four videos before any change;
+  results in `experiments/stage2_baseline/`. Q06 inspected and a prediction committed
+  before the change.
+- Tiled views: `--tiles` (default `2x3`) stores the full frame plus six overlapping 720 px
+  tiles per frame; `--pooling full|max|mix` (default `mix`) at search time. Index embeddings
+  are now (frames, views, dim); older single-view indexes still load.
+- `retrieval/evaluate.py`: `--pooling`, top-5 frames per query with the deciding view, and
+  `--sheet-query` for before/after evidence sheets.
+- Q06 labels tightened to the times the backpack is visible.
+- Tests for tile coverage, pooling, old indexes and the small-object failure (15 tests).
+
 ## After checkpoint 1 (2026-12-19)
 
 - Timestamps now come from the decoder clock (OpenCV FFmpeg backend) with `frame_index / fps`

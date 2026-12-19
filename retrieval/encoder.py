@@ -10,6 +10,10 @@ they can be compared:
   crop       CLIP's usual behaviour: shortest side resized, centre cut out,
              which discards the left and right edges of a 16:9 frame
 
+Optionally each frame also yields overlapping square tiles ("2x3" means 2 rows by
+3 columns). A tile shows part of the frame at higher magnification, so small
+objects cover more of CLIP's 224 px input. View 0 is always the full frame.
+
 All returned embeddings are L2-normalised float32 arrays, so the dot product
 of an image embedding and a text embedding is their cosine similarity.
 """
@@ -68,6 +72,51 @@ def to_square(image_rgb: np.ndarray, size: int, mode: str, fill_rgb: tuple[int, 
         left = (resized.shape[1] - size) // 2
         return np.ascontiguousarray(resized[top:top + size, left:left + size])
     raise ValueError(f"Unknown resize mode '{mode}', expected one of {RESIZE_MODES}")
+
+
+def parse_tiles(spec: str) -> tuple[int, int]:
+    """Turn "2x3" into (2, 3) rows and columns; "none" or "1x1" means no tiles."""
+    if spec is None or spec.strip().lower() in ("", "none", "1x1"):
+        return (1, 1)
+    try:
+        rows, cols = (int(part) for part in spec.lower().split("x"))
+    except ValueError as error:
+        raise ValueError(f"Tiles must look like 2x3, got '{spec}'") from error
+    if rows < 1 or cols < 1 or rows * cols > 24:
+        raise ValueError(f"Tiles must have between 1 and 24 cells, got '{spec}'")
+    return (rows, cols)
+
+
+def tile_boxes(width: int, height: int, rows: int, cols: int) -> list[tuple[int, int, int]]:
+    """Square tiles (x, y, side) laid out in a rows x cols grid that covers the whole frame.
+
+    The side is 2 / (rows + 1) of the shorter frame side, so neighbouring rows
+    overlap by half a tile; columns are spread evenly across the width. An object
+    smaller than the overlap in both directions lies wholly inside at least one tile.
+    """
+    if (rows, cols) == (1, 1):
+        return []
+    side = round(2 * min(width, height) / (rows + 1))
+    y_positions = [0] if rows == 1 else [round(i * (height - side) / (rows - 1)) for i in range(rows)]
+    x_positions = [0] if cols == 1 else [round(i * (width - side) / (cols - 1)) for i in range(cols)]
+    if cols > 1 and (width - side) / (cols - 1) > side:
+        raise ValueError(f"{cols} columns of {side} px tiles leave gaps in a {width} px wide frame")
+    if cols == 1 and width > side:
+        raise ValueError(f"One column of {side} px tiles cannot cover a {width} px wide frame")
+    return [(x, y, side) for y in y_positions for x in x_positions]
+
+
+def tile_overlap(width: int, height: int, rows: int, cols: int) -> tuple[int, int]:
+    """Smallest horizontal and vertical overlap between neighbouring tiles, in pixels."""
+    boxes = tile_boxes(width, height, rows, cols)
+    if not boxes:
+        return (width, height)
+    side = boxes[0][2]
+    xs = sorted({x for x, _, _ in boxes})
+    ys = sorted({y for _, y, _ in boxes})
+    overlap_x = min((side - (b - a) for a, b in zip(xs, xs[1:])), default=side)
+    overlap_y = min((side - (b - a) for a, b in zip(ys, ys[1:])), default=side)
+    return (overlap_x, overlap_y)
 
 
 def _sha256(path: Path) -> str:
@@ -145,12 +194,14 @@ class ClipEncoder:
         pretrained: str = "openai",
         device: str | None = None,
         resize_mode: str = "letterbox",
+        tiles: str = "none",
     ):
         if resize_mode not in RESIZE_MODES:
             raise ValueError(f"Unknown resize mode '{resize_mode}', expected one of {RESIZE_MODES}")
         self.model_name = model_name
         self.pretrained = pretrained
         self.resize_mode = resize_mode
+        self.tile_grid = parse_tiles(tiles)
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
         logger.info("Loading %s (%s) on %s", model_name, pretrained, self.device)
@@ -169,16 +220,37 @@ class ClipEncoder:
         """Return the square image exactly as it is handed to CLIP."""
         return to_square(image_rgb, self.input_size, self.resize_mode, self.pad_colour)
 
-    def encode_images(self, images_rgb: Sequence[np.ndarray]) -> np.ndarray:
-        """Encode a batch of RGB frames into an (N, D) array of unit vectors."""
-        if len(images_rgb) == 0:
-            raise ValueError("encode_images needs at least one image")
-        batch = torch.stack(
-            [self.preprocess(Image.fromarray(self.prepare(image))) for image in images_rgb]
-        ).to(self.device)
+    def views(self, image_rgb: np.ndarray) -> list[np.ndarray]:
+        """The square images CLIP sees for one frame: the full frame, then any tiles."""
+        squares = [self.prepare(image_rgb)]
+        height, width = image_rgb.shape[:2]
+        for x, y, side in tile_boxes(width, height, *self.tile_grid):
+            squares.append(to_square(image_rgb[y:y + side, x:x + side], self.input_size, "letterbox", self.pad_colour))
+        return squares
+
+    def _encode_squares(self, squares: Sequence[np.ndarray]) -> np.ndarray:
+        """Run CLIP on already square images and return unit vectors."""
+        batch = torch.stack([self.preprocess(Image.fromarray(square)) for square in squares]).to(self.device)
         with torch.inference_mode():
             features = self.model.encode_image(batch)
         return self._to_unit_numpy(features)
+
+    def encode_images(self, images_rgb: Sequence[np.ndarray]) -> np.ndarray:
+        """Encode a batch of RGB frames (full view only) into an (N, D) array of unit vectors."""
+        if len(images_rgb) == 0:
+            raise ValueError("encode_images needs at least one image")
+        return self._encode_squares([self.prepare(image) for image in images_rgb])
+
+    def encode_frame_views(self, images_rgb: Sequence[np.ndarray]) -> np.ndarray:
+        """Encode every view of every frame into an (N, V, D) array; view 0 is the full frame."""
+        if len(images_rgb) == 0:
+            raise ValueError("encode_frame_views needs at least one image")
+        per_frame = [self.views(image) for image in images_rgb]
+        count = len(per_frame[0])
+        if any(len(views) != count for views in per_frame):
+            raise ValueError("Every frame in a batch must give the same number of views")
+        vectors = self._encode_squares([square for views in per_frame for square in views])
+        return vectors.reshape(len(images_rgb), count, -1)
 
     def encode_texts(self, texts: Sequence[str]) -> np.ndarray:
         """Encode a list of strings into an (N, D) array of unit vectors."""
@@ -225,6 +297,8 @@ class ClipEncoder:
             "input_size": self.input_size,
             "embedding_dim": self.embedding_dim,
             "resize_mode": self.resize_mode,
+            "tiles": "none" if self.tile_grid == (1, 1) else f"{self.tile_grid[0]}x{self.tile_grid[1]}",
+            "views_per_frame": 1 + (0 if self.tile_grid == (1, 1) else self.tile_grid[0] * self.tile_grid[1]),
             "preprocessing": f"{self.resize_mode} to {self.input_size}x{self.input_size}{detail}, then open_clip preprocess",
             "device": self.device,
             "torch_version": torch.__version__,

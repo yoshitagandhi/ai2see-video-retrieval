@@ -5,8 +5,14 @@ the manifest). Its score against every frame is the cosine similarity of the
 two unit vectors, so higher means a closer match. The single highest-scoring
 frame across all videos is returned as the answer.
 
+When the index holds several views per frame (the full frame plus tiles), the
+view scores are pooled into one frame score:
+  full  the full-frame view only (identical to an index without tiles)
+  max   the best of all views
+  mix   the mean of the full-frame score and the best tile score
+
 The score is only a ranking score: it ranges from -1 to 1, is not a
-probability, and is only comparable between frames for the same model.
+probability, and is only comparable between frames for the same model and pooling.
 """
 
 from __future__ import annotations
@@ -26,6 +32,7 @@ from retrieval.index_store import FrameIndex, load_index
 logger = logging.getLogger(__name__)
 
 PROMPT_MODES = ("raw", "caption")
+POOLING_MODES = ("full", "max", "mix")
 LEADING_INSTRUCTION = re.compile(
     r"^\s*(please\s+)?(find|show|locate|search\s+for|look\s+for|identify|give)(\s+me)?\s+", re.IGNORECASE
 )
@@ -63,42 +70,62 @@ def to_prompt(text: str, mode: str) -> str:
 class Searcher:
     """Scores queries against every frame of a loaded index."""
 
-    def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw"):
+    def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw", pooling: str = "full"):
         expected = (index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
         actual = (encoder.model_name, encoder.pretrained)
         if expected != actual:
             raise ValueError(f"Index was built with {expected} but the encoder is {actual}")
         if prompt_mode not in PROMPT_MODES:
             raise ValueError(f"Unknown prompt mode '{prompt_mode}'")
+        if pooling not in POOLING_MODES:
+            raise ValueError(f"Unknown pooling '{pooling}', expected one of {POOLING_MODES}")
         self.index = index
         self.encoder = encoder
         self.prompt_mode = prompt_mode
+        self.pooling = pooling
+
+    def view_scores(self, texts: list[str]) -> np.ndarray:
+        """Cosine similarity of every query with every view of every frame: (Q, N, V)."""
+        prompts = [to_prompt(text, self.prompt_mode) for text in texts]
+        return np.einsum("qd,nvd->qnv", self.encoder.encode_texts(prompts), self.index.embeddings)
+
+    def pool(self, view_scores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Collapse (Q, N, V) view scores into (Q, N) frame scores and the view that decided each."""
+        full = view_scores[..., 0]
+        if self.pooling == "full" or view_scores.shape[-1] == 1:
+            return full, np.zeros(full.shape, dtype=int)
+        if self.pooling == "max":
+            return view_scores.max(axis=-1), view_scores.argmax(axis=-1)
+        tiles = view_scores[..., 1:]
+        return 0.5 * (full + tiles.max(axis=-1)), tiles.argmax(axis=-1) + 1
 
     def score(self, texts: list[str]) -> np.ndarray:
-        """Return a (num_queries, num_frames) matrix of cosine similarities."""
-        prompts = [to_prompt(text, self.prompt_mode) for text in texts]
-        return self.encoder.encode_texts(prompts) @ self.index.embeddings.T
+        """Return a (num_queries, num_frames) matrix of pooled frame scores."""
+        return self.pool(self.view_scores(texts))[0]
 
-    def frame_record(self, row: int, score: float) -> dict:
+    def frame_record(self, row: int, score: float, view: int | None = None) -> dict:
         """Describe one index row as an answer-style record."""
         frame = self.index.frames[row]
-        return {"video_id": frame["video_id"], "time_s": frame["time_s"], "score": round(float(score), 4)}
+        record = {"video_id": frame["video_id"], "time_s": frame["time_s"], "score": round(float(score), 4)}
+        if view is not None:
+            record["view"] = int(view)
+        return record
 
     def search(self, queries: list[dict], top_k: int = 5) -> tuple[list[dict], list[dict]]:
         """Return the answers in input order, plus top-k details for analysis."""
         if not queries:
             return [], []
-        scores = self.score([query["text"] for query in queries])
+        scores, views = self.pool(self.view_scores([query["text"] for query in queries]))
         answers, details = [], []
-        for query, row_scores in zip(queries, scores):
-            ranked = np.argsort(-row_scores)[:top_k]
+        for query, row_scores, row_views in zip(queries, scores, views):
+            ranked = np.argsort(-row_scores, kind="stable")[:top_k]
             best = self.frame_record(int(ranked[0]), row_scores[ranked[0]])
             answers.append({"id": query["id"], "status": "FOUND", **best})
             details.append({
                 "id": query["id"],
                 "text": query["text"],
                 "prompt": to_prompt(query["text"], self.prompt_mode),
-                "top": [self.frame_record(int(row), row_scores[row]) for row in ranked],
+                "top": [self.frame_record(int(row), row_scores[row], row_views[row]) for row in ranked],
             })
         return answers, details
 
@@ -148,7 +175,8 @@ def check_weights(manifest_encoder: dict, encoder) -> str:
 
 
 def run_search(
-    index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw", latency_rounds: int = 5
+    index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
+    latency_rounds: int = 5, pooling: str = "full",
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -161,7 +189,7 @@ def run_search(
     load_seconds = time.perf_counter() - start
     weights_check = check_weights(index.manifest["encoder"], encoder)
 
-    searcher = Searcher(index, encoder, prompt_mode)
+    searcher = Searcher(index, encoder, prompt_mode, pooling)
     answers, details = searcher.search(queries)
 
     Path(out_path).write_text(json.dumps(answers, indent=2), encoding="utf-8")
@@ -170,10 +198,13 @@ def run_search(
     if details_path:
         report = {
             "prompt_mode": prompt_mode,
+            "pooling": pooling,
+            "views_per_frame": int(index.embeddings.shape[1]),
             "weights_check": weights_check,
             "model_load_s": round(load_seconds, 3),
             "warm_query_latency": searcher.measure_latency(queries, latency_rounds),
             "frames_searched": len(index.frames),
+            "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
             "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
             "queries": details,
         }
@@ -190,10 +221,11 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     parser.add_argument("--details", default=None, help="Optional JSON with top-5 frames and latency")
     parser.add_argument("--prompt-mode", choices=PROMPT_MODES, default="raw")
+    parser.add_argument("--pooling", choices=POOLING_MODES, default="full")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    answers = run_search(args.index, args.queries, args.out, args.details, args.prompt_mode)
+    answers = run_search(args.index, args.queries, args.out, args.details, args.prompt_mode, pooling=args.pooling)
     for answer in answers:
         logger.info("%s -> %s at %.1f s (score %.4f)", answer["id"], answer["video_id"], answer["time_s"], answer["score"])
 

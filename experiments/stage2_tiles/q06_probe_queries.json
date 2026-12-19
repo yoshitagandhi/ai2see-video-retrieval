@@ -1,0 +1,14 @@
+[
+  {
+    "id": "Q06_full",
+    "text": "Find a camouflage-pattern backpack resting on a black bench."
+  },
+  {
+    "id": "Q06_backpack_only",
+    "text": "Find a camouflage-pattern backpack."
+  },
+  {
+    "id": "Q06_bench_only",
+    "text": "Find a black bench."
+  }
+]

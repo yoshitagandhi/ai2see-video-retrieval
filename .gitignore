@@ -1,0 +1,16 @@
+videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+index/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.vscode/
+.idea/
+*.log

@@ -1,7 +1,8 @@
 {
   "feature": "min_support",
-  "threshold": -0.01109,
+  "threshold": -0.01258,
   "words": "target",
+  "neighbours": 1,
   "max_conflict_gap": null,
   "prompt_mode": "caption",
   "pooling": "full",
@@ -12,10 +13,10 @@
   "calibration": {
     "feature": "min_support",
     "max_conflict_gap": null,
-    "threshold": -0.01109,
-    "balanced_accuracy": 0.7846,
-    "wanted_kept": 16,
+    "threshold": -0.01258,
+    "balanced_accuracy": 0.8096,
+    "wanted_kept": 17,
     "unwanted_rejected": 10,
-    "gap_in_std": 0.1312
+    "gap_in_std": 0.0179
   }
 }

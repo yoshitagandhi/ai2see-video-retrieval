@@ -4,6 +4,11 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## After checkpoint 3 (2026-12-19)
 
+- Word test averaged over the chosen frame and one sampled frame on each side (`neighbours`
+  in the rule, `--neighbours` in calibrate, default 1). Default rule now `words=target`,
+  `neighbours=1`, `min_support < -0.01258`. Untouched third reworded set 8/10 (was 7/10);
+  official 20 unchanged at 13/20 (Q17 gained, Q18 lost).
+- `retrieval/score_curve.py` dumps per-frame scores for chosen queries (diagnosis).
 - The word test can use only the target phrase (`words` in the rule; `--words` in
   calibrate, default compares both). Default rule now `words=target`,
   `min_support < -0.01109`. Official 20 unchanged (13/20); first reworded set 6/10 (was 5/10);

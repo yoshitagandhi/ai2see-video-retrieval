@@ -1,0 +1,96 @@
+{
+  "description": "Fourth reworded-query check, written before the ViT-L/14 ranking test was run. Labels for T01-T06 copied from the official query in 'source'; T07-T10 are absent (checked against the 2 s frame sheets of all four clips). Never used to choose or fit anything.",
+  "queries": [
+    {
+      "id": "T01",
+      "source": "Q02",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 13.5,
+          "end_s": 22.5
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "source": "Q12",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 43.0,
+          "end_s": 47.0
+        },
+        {
+          "video_id": "V3",
+          "start_s": 54.0,
+          "end_s": 54.5
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "source": "Q11",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 26.0,
+          "end_s": 35.0
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "source": "Q01",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "source": "Q15",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "source": "Q08",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "T08",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "T09",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "T10",
+      "absent": true,
+      "windows": []
+    }
+  ]
+}

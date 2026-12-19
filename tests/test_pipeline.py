@@ -20,7 +20,7 @@ from retrieval.contact_sheet import read_frames_at
 from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, to_square
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
-from retrieval.rejection import RejectionRule, choose_threshold, content_words
+from retrieval.rejection import RejectionRule, choose_threshold, content_words, evidence_features, neighbour_rows
 from retrieval.search import Searcher, check_same_frames, load_queries, split_place, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
 
@@ -425,3 +425,19 @@ def test_target_words_leave_out_the_scenery():
     assert content_words(text, "target") == ["backpack", "camouflage", "print", "lying"]
     with pytest.raises(ValueError):
         content_words(text, "nouns")
+
+
+def test_word_test_can_average_the_neighbouring_frames():
+    """Three frames of one clip: the middle one is a white bus, its neighbours a yellow bus."""
+    frames = [{"video_id": "V2", "frame_index": i, "time_s": i * 0.5} for i in range(3)] + [
+        {"video_id": "V3", "frame_index": 0, "time_s": 0.0}]
+    yellow_bus = np.array([1.0, 1.0, 0.0, 0.0]) / np.sqrt(2)
+    white_bus = np.array([0.0, 1.0, 1.0, 0.0]) / np.sqrt(2)
+    embeddings = np.array([[yellow_bus], [white_bus], [yellow_bus], [white_bus]], np.float32)
+    index = FrameIndex(embeddings, frames, {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    searcher = Searcher(index, WordEncoder(), "raw", "full")
+    scores = np.array([0.1, 0.9, 0.1, 0.0])
+    alone = evidence_features(searcher, "a yellow bus", scores, neighbours=0)
+    averaged = evidence_features(searcher, "a yellow bus", scores, neighbours=1)
+    assert alone["word_support"]["yellow"] < 0 < averaged["word_support"]["yellow"]
+    assert neighbour_rows(frames, 2, 1) == [1, 2]

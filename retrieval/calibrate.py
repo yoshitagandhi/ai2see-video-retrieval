@@ -83,7 +83,7 @@ def answer_wanted(item: dict, top: dict) -> bool:
 
 def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", pooling: str = "focus",
               routing: bool = False, evidence_index=None, evidence_pooling: str = "focus",
-              word_sets: tuple[str, ...] = WORD_SETS) -> tuple[RejectionRule, dict]:
+              word_sets: tuple[str, ...] = WORD_SETS, neighbours: int = 0) -> tuple[RejectionRule, dict]:
     """Measure every signal on the calibration items, for each word set, and pick the rule.
 
     The word set ("all" words or only the "target" words) with the higher
@@ -111,7 +111,7 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
     for word_set in word_sets:
         rows = []
         for item, row_scores, place in zip(items, scores, places):
-            features = evidence_features(searcher, item["text"], row_scores, checker, word_set)
+            features = evidence_features(searcher, item["text"], row_scores, checker, word_set, neighbours)
             top = index.frames[int(np.argmax(row_scores))]
             rows.append({
                 "id": item["id"], "present": item["present"], "wanted": answer_wanted(item, top), "text": item["text"],
@@ -135,7 +135,8 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
     chosen_words = max(word_sets, key=lambda w: (by_words[w]["best"]["balanced_accuracy"], w == "target"))
     chosen = by_words[chosen_words]
     best = chosen["best"]
-    rule = RejectionRule(best["feature"], best["threshold"], prompt_mode, pooling, routing, best["max_conflict_gap"], chosen_words)
+    rule = RejectionRule(best["feature"], best["threshold"], prompt_mode, pooling, routing, best["max_conflict_gap"], chosen_words,
+                         neighbours)
     report = {
         "index": str(index_dir),
         "prompt_mode": prompt_mode,
@@ -149,6 +150,7 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
         "word_sets": {w: {"best": v["best"], "per_feature": v["per_feature"], "combined_rule": v["combined"]}
                       for w, v in by_words.items()},
         "chosen_words": chosen_words,
+        "neighbours": neighbours,
         "chosen_feature": best["feature"],
         "combined_rule": chosen["combined"],
         "per_feature": chosen["per_feature"],
@@ -173,6 +175,8 @@ def main() -> int:
                         help="Index over the same frames whose model checks the words; default INDEX/evidence when it exists")
     parser.add_argument("--no-evidence", action="store_true", help="Check the words with the search model itself")
     parser.add_argument("--evidence-pooling", choices=POOLING_MODES, default="focus")
+    parser.add_argument("--neighbours", type=int, default=1,
+                        help="Sampled frames on each side of the chosen frame averaged in the word test (0 = chosen frame only)")
     parser.add_argument("--words", choices=WORD_SETS + ("both",), default="both",
                         help="Which query words the evidence test uses; both compares them and keeps the better")
     parser.add_argument("--out", default=str(DEFAULT_RULE_PATH), help="Where to save the chosen rule")
@@ -185,7 +189,7 @@ def main() -> int:
         evidence_index = args.evidence_index or (None if args.no_evidence else default_evidence(args.index))
         word_sets = WORD_SETS if args.words == "both" else (args.words,)
         rule, report = calibrate(args.index, items, args.prompt_mode, args.pooling, args.route,
-                                 evidence_index, args.evidence_pooling, word_sets)
+                                 evidence_index, args.evidence_pooling, word_sets, args.neighbours)
     except (FileNotFoundError, ValueError, KeyError) as error:
         logger.error("%s", error)
         return 1
@@ -215,7 +219,7 @@ def main() -> int:
         print(f"\nwith place conflict: balanced acc {c['balanced_accuracy']}, wanted kept {c['wanted_kept']}/{report['wanted_answers']}, "
               f"unwanted rejected {c['unwanted_rejected']}/{report['unwanted_answers']}")
     conflict = "" if rule.max_conflict_gap is None else f" or conflict_gap > {rule.max_conflict_gap}"
-    print(f"chosen rule: words={rule.words}, NOT_FOUND when {rule.feature} < {rule.threshold}{conflict}  (saved to {args.out})")
+    print(f"chosen rule: words={rule.words}, neighbours={rule.neighbours}, NOT_FOUND when {rule.feature} < {rule.threshold}{conflict}  (saved to {args.out})")
     return 0
 
 

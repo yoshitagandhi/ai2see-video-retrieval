@@ -760,3 +760,28 @@ Q15 and Q19 rank much worse (8 to between 20 and 37; 7 to between 17 and 29) and
 is not a fix. Across the three test sets
 the most frequent error is a real answer rejected by the word test (Q05, Q17, P03, P05,
 R01, R03), so that is the next change.
+
+### Step 2: word test averaged over neighbouring frames (kept)
+
+The word test now scores the chosen frame and the sampled frames 0.5 s either side (same
+clip) and averages them (`neighbours=1` in the rule), so one unusual frame does not decide.
+Recalibrated on the same 33 items: `words=target`, `min_support < -0.01258`, balanced
+accuracy 0.8096 (17/20 kept, 10/13 rejected) against 0.7846 before. The keep rule was fixed
+before the run: at least as many right decisions on the untouched third reworded set, and
+no loss on the other three sets together.
+
+| Set | Before | After | Changes |
+|---|---|---|---|
+| **Third reworded set (S01 to S10, committed in c0c9965 before the run)** | 7/10 | **8/10** | S05 (red fire hydrant) now kept |
+| Official 20 | 13/20 | 13/20 | Q17 (handbag) kept; Q18 (yellow helmet) now answered at V4 57.0 s |
+| First reworded set | 6/10 | 6/10 | P03 (orange chips) kept; P07 (bike on the gym floor) now answered |
+| Second reworded set | 7/10 | 7/10 | no change |
+
+Three wrongly rejected real answers came back (Q17, P03, S05) and two absent queries
+are now answered (Q18, P07). Over all 50 queries: 34 right against 33. The averaging and
+the slightly lower threshold both move in the same direction, and this run cannot separate
+their effects. Results in `experiments/stage4_neighbours/`.
+
+After this step the 16 errors over the 50 queries are evenly split: 5 wrong place or time
+(Q12, Q13, Q19, S02, S04), 5 real answers rejected (Q05, Q15, P05, R01, R03) and 6 absent
+queries answered (Q14, Q18, P07, P08, P10, R07).

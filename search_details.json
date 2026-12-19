@@ -3,7 +3,7 @@
   "pooling": "full",
   "views_per_frame": 1,
   "weights_check": "match",
-  "model_load_s": 3.848,
+  "model_load_s": 5.36,
   "routing": false,
   "evidence_index": {
     "path": "index_v2\\evidence",
@@ -13,21 +13,21 @@
   "rejection_rule": {
     "path": "C:\\Users\\Yoshita\\Downloads\\Documents\\ai2see-video-retrieval\\retrieval\\rejection_rule.json",
     "feature": "min_support",
-    "threshold": -0.01109,
+    "threshold": -0.01258,
     "words": "target",
-    "neighbours": 0,
+    "neighbours": 1,
     "max_conflict_gap": null
   },
-  "search_all_queries_s": 6.576,
-  "not_found": 6,
+  "search_all_queries_s": 6.624,
+  "not_found": 4,
   "warm_query_latency": {
     "queries_timed": 100,
     "rounds": 5,
-    "p50_ms": 39.02,
-    "p95_ms": 41.55,
-    "mean_ms": 39.26,
-    "max_ms": 51.73,
-    "batch_ms_per_query": 29.56,
+    "p50_ms": 39.36,
+    "p95_ms": 48.91,
+    "mean_ms": 41.03,
+    "max_ms": 80.94,
+    "batch_ms_per_query": 33.15,
     "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
   },
   "frames_searched": 480,
@@ -75,16 +75,16 @@
       "evidence": {
         "top_score": 0.284683495759964,
         "peak_z": 0.958742082118988,
-        "min_support": -0.00204,
-        "mean_support": 0.00302,
+        "min_support": -0.00236,
+        "mean_support": 0.00305,
         "weakest_word": "rows",
         "word_support": {
-          "indoor": 0.00475,
-          "waiting": 0.00591,
-          "area": 0.00442,
-          "several": 0.00578,
-          "rows": -0.00204,
-          "benches": -0.00069
+          "indoor": 0.00458,
+          "waiting": 0.00647,
+          "area": 0.00464,
+          "several": 0.00568,
+          "rows": -0.00236,
+          "benches": -0.00074
         },
         "conflict_gap": null,
         "accepted": true
@@ -131,17 +131,17 @@
       "evidence": {
         "top_score": 0.3217927813529968,
         "peak_z": 2.9540867805480957,
-        "min_support": -0.00757,
-        "mean_support": 0.01175,
+        "min_support": -0.00669,
+        "mean_support": 0.01152,
         "weakest_word": "foreground",
         "word_support": {
-          "large": -0.00145,
-          "white": 0.00206,
-          "bus": 0.03139,
-          "passing": 0.00165,
-          "foreground": -0.00757,
-          "parking": 0.03994,
-          "lot": 0.01623
+          "large": -0.00035,
+          "white": 0.00282,
+          "bus": 0.02986,
+          "passing": 0.00145,
+          "foreground": -0.00669,
+          "parking": 0.03682,
+          "lot": 0.01674
         },
         "conflict_gap": null,
         "accepted": true
@@ -188,12 +188,12 @@
       "evidence": {
         "top_score": 0.28607338666915894,
         "peak_z": 2.4591550827026367,
-        "min_support": 0.01822,
-        "mean_support": 0.01829,
-        "weakest_word": "riding",
+        "min_support": 0.01164,
+        "mean_support": 0.01407,
+        "weakest_word": "bicycle",
         "word_support": {
-          "riding": 0.01822,
-          "bicycle": 0.01837
+          "riding": 0.01649,
+          "bicycle": 0.01164
         },
         "conflict_gap": null,
         "accepted": true
@@ -240,12 +240,12 @@
       "evidence": {
         "top_score": 0.18986687064170837,
         "peak_z": 1.8671488761901855,
-        "min_support": -0.00882,
-        "mean_support": -0.00417,
+        "min_support": -0.00901,
+        "mean_support": -0.00446,
         "weakest_word": "person",
         "word_support": {
-          "person": -0.00882,
-          "seated": 0.00047
+          "person": -0.00901,
+          "seated": 0.0001
         },
         "conflict_gap": null,
         "accepted": true
@@ -292,14 +292,14 @@
       "evidence": {
         "top_score": 0.27379608154296875,
         "peak_z": 2.327742099761963,
-        "min_support": -0.01539,
-        "mean_support": -0.0084,
+        "min_support": -0.01649,
+        "mean_support": -0.00735,
         "weakest_word": "foreground",
         "word_support": {
-          "pedestrian": -0.00874,
-          "walking": -0.00709,
-          "left": -0.00238,
-          "foreground": -0.01539
+          "pedestrian": -0.00574,
+          "walking": -0.00515,
+          "left": -0.00202,
+          "foreground": -0.01649
         },
         "conflict_gap": null,
         "accepted": false
@@ -346,13 +346,13 @@
       "evidence": {
         "top_score": 0.20785246789455414,
         "peak_z": 1.7300267219543457,
-        "min_support": -0.00831,
-        "mean_support": -0.00244,
+        "min_support": -0.00925,
+        "mean_support": -0.00268,
         "weakest_word": "camouflage-pattern",
         "word_support": {
-          "camouflage-pattern": -0.00831,
-          "backpack": 5e-05,
-          "resting": 0.00094
+          "camouflage-pattern": -0.00925,
+          "backpack": 0.00077,
+          "resting": 0.00043
         },
         "conflict_gap": null,
         "accepted": true
@@ -399,14 +399,14 @@
       "evidence": {
         "top_score": 0.26773977279663086,
         "peak_z": 1.9786591529846191,
-        "min_support": -0.00244,
-        "mean_support": 0.00094,
+        "min_support": -0.00218,
+        "mean_support": 0.00059,
         "weakest_word": "red",
         "word_support": {
-          "small": 0.00298,
-          "red": -0.00244,
-          "fire": -0.00036,
-          "hydrant": 0.00358
+          "small": 0.00269,
+          "red": -0.00218,
+          "fire": -0.00045,
+          "hydrant": 0.00228
         },
         "conflict_gap": null,
         "accepted": true
@@ -453,13 +453,13 @@
       "evidence": {
         "top_score": 0.23517325520515442,
         "peak_z": 1.71794593334198,
-        "min_support": -0.00988,
-        "mean_support": -0.00714,
+        "min_support": -0.01057,
+        "mean_support": -0.00718,
         "weakest_word": "dispensers",
         "word_support": {
-          "silver": -0.00958,
-          "drink": -0.00196,
-          "dispensers": -0.00988
+          "silver": -0.00919,
+          "drink": -0.00177,
+          "dispensers": -0.01057
         },
         "conflict_gap": null,
         "accepted": true
@@ -506,13 +506,13 @@
       "evidence": {
         "top_score": 0.2626523971557617,
         "peak_z": 2.046422243118286,
-        "min_support": -0.00415,
-        "mean_support": 0.00404,
+        "min_support": -0.00374,
+        "mean_support": 0.00406,
         "weakest_word": "snack",
         "word_support": {
-          "orange": 0.00496,
-          "snack": -0.00415,
-          "packets": 0.01131
+          "orange": 0.00518,
+          "snack": -0.00374,
+          "packets": 0.01074
         },
         "conflict_gap": null,
         "accepted": true
@@ -559,14 +559,14 @@
       "evidence": {
         "top_score": 0.29196906089782715,
         "peak_z": 1.7127829790115356,
-        "min_support": -0.0013,
-        "mean_support": 0.00113,
+        "min_support": -0.00112,
+        "mean_support": 0.00015,
         "weakest_word": "top",
         "word_support": {
-          "person": 0.00109,
-          "red": 0.00115,
-          "top": -0.0013,
-          "standing": 0.00357
+          "person": -0.00038,
+          "red": -0.00036,
+          "top": -0.00112,
+          "standing": 0.00245
         },
         "conflict_gap": null,
         "accepted": true
@@ -613,19 +613,19 @@
       "evidence": {
         "top_score": 0.22342033684253693,
         "peak_z": 1.457762360572815,
-        "min_support": -0.00955,
-        "mean_support": -0.00352,
+        "min_support": -0.00971,
+        "mean_support": -0.00183,
         "weakest_word": "green",
         "word_support": {
-          "person": -0.00391,
-          "black": -0.00472,
-          "jacket": -0.00952,
-          "green": -0.00955,
-          "shoes": 0.00284,
-          "high": -0.00433,
-          "bun": -0.00675,
-          "bending": 0.00502,
-          "bag": -0.00075
+          "person": -0.0032,
+          "black": -0.0033,
+          "jacket": -0.00795,
+          "green": -0.00971,
+          "shoes": 0.00596,
+          "high": -0.00392,
+          "bun": -0.00529,
+          "bending": 0.00749,
+          "bag": 0.00349
         },
         "conflict_gap": null,
         "accepted": true
@@ -672,14 +672,14 @@
       "evidence": {
         "top_score": 0.2891772389411926,
         "peak_z": 1.6755871772766113,
-        "min_support": -0.00228,
-        "mean_support": 0.00044,
-        "weakest_word": "drinks",
+        "min_support": -0.00317,
+        "mean_support": -8e-05,
+        "weakest_word": "blue",
         "word_support": {
-          "light": 0.00192,
-          "blue": -0.00014,
-          "reaching": 0.00224,
-          "drinks": -0.00228
+          "light": 1e-05,
+          "blue": -0.00317,
+          "reaching": 0.00451,
+          "drinks": -0.00168
         },
         "conflict_gap": null,
         "accepted": true
@@ -726,15 +726,15 @@
       "evidence": {
         "top_score": 0.284369558095932,
         "peak_z": 1.915060043334961,
-        "min_support": 0.00382,
-        "mean_support": 0.00851,
+        "min_support": 0.00165,
+        "mean_support": 0.00757,
         "weakest_word": "chair",
         "word_support": {
-          "person": 0.00518,
-          "blue": 0.00567,
-          "shirt": 0.01933,
-          "getting": 0.00857,
-          "chair": 0.00382
+          "person": 0.00519,
+          "blue": 0.0045,
+          "shirt": 0.01745,
+          "getting": 0.00907,
+          "chair": 0.00165
         },
         "conflict_gap": null,
         "accepted": true
@@ -781,15 +781,15 @@
       "evidence": {
         "top_score": 0.2826806306838989,
         "peak_z": 1.9404410123825073,
-        "min_support": -0.00893,
-        "mean_support": 0.00828,
-        "weakest_word": "floor",
+        "min_support": -0.00881,
+        "mean_support": 0.00913,
+        "weakest_word": "wooden",
         "word_support": {
-          "cyclist": 0.00638,
-          "riding": 0.00495,
-          "wooden": -0.00823,
-          "floor": -0.00893,
-          "gym": 0.04723
+          "cyclist": 0.00739,
+          "riding": 0.00496,
+          "wooden": -0.00881,
+          "floor": -0.00486,
+          "gym": 0.04698
         },
         "conflict_gap": null,
         "accepted": true
@@ -836,13 +836,13 @@
       "evidence": {
         "top_score": 0.2268078774213791,
         "peak_z": 1.4200929403305054,
-        "min_support": -0.01378,
-        "mean_support": -0.00724,
+        "min_support": -0.01276,
+        "mean_support": -0.00657,
         "weakest_word": "sign",
         "word_support": {
-          "small": -0.00144,
-          "freestanding": -0.00649,
-          "sign": -0.01378
+          "small": -0.00122,
+          "freestanding": -0.00574,
+          "sign": -0.01276
         },
         "conflict_gap": null,
         "accepted": false
@@ -889,17 +889,17 @@
       "evidence": {
         "top_score": 0.2952972948551178,
         "peak_z": 2.0532162189483643,
-        "min_support": -0.01934,
-        "mean_support": 0.00131,
+        "min_support": -0.01843,
+        "mean_support": 0.00111,
         "weakest_word": "yellow",
         "word_support": {
-          "bright": -0.01264,
-          "yellow": -0.01934,
-          "school": 0.00639,
-          "bus": 0.01177,
-          "driving": 0.01775,
-          "parked": 0.0014,
-          "cars": 0.00383
+          "bright": -0.01242,
+          "yellow": -0.01843,
+          "school": 0.0091,
+          "bus": 0.00753,
+          "driving": 0.0164,
+          "parked": 0.00096,
+          "cars": 0.00463
         },
         "conflict_gap": null,
         "accepted": false
@@ -946,15 +946,15 @@
       "evidence": {
         "top_score": 0.21138745546340942,
         "peak_z": 1.7856110334396362,
-        "min_support": -0.0157,
-        "mean_support": -0.01381,
+        "min_support": -0.01238,
+        "mean_support": -0.0113,
         "weakest_word": "light-colored",
         "word_support": {
-          "light-colored": -0.0157,
-          "handbag": -0.01193
+          "light-colored": -0.01238,
+          "handbag": -0.01023
         },
         "conflict_gap": null,
-        "accepted": false
+        "accepted": true
       }
     },
     {
@@ -998,21 +998,21 @@
       "evidence": {
         "top_score": 0.2512453496456146,
         "peak_z": 2.115471839904785,
-        "min_support": -0.01225,
-        "mean_support": 0.00011,
+        "min_support": -0.0117,
+        "mean_support": -5e-05,
         "weakest_word": "yellow",
         "word_support": {
-          "person": -0.00668,
-          "locker-lined": 0.01553,
-          "hallway": 0.03482,
-          "wearing": -0.00743,
-          "bright": -0.01173,
-          "yellow": -0.01225,
-          "motorcycle": -0.00429,
-          "helmet": -0.00707
+          "person": -0.00671,
+          "locker-lined": 0.01439,
+          "hallway": 0.03531,
+          "wearing": -0.00769,
+          "bright": -0.01158,
+          "yellow": -0.0117,
+          "motorcycle": -0.00457,
+          "helmet": -0.00783
         },
         "conflict_gap": null,
-        "accepted": false
+        "accepted": true
       }
     },
     {
@@ -1056,18 +1056,18 @@
       "evidence": {
         "top_score": 0.2656629979610443,
         "peak_z": 1.7763571739196777,
-        "min_support": -0.00976,
-        "mean_support": 0.00045,
+        "min_support": -0.01083,
+        "mean_support": 8e-05,
         "weakest_word": "sunglasses",
         "word_support": {
-          "exchange": 0.00116,
-          "snack": 0.01146,
-          "table": 0.00999,
-          "customer": -0.00697,
-          "dark": 0.00621,
-          "sunglasses": -0.00976,
-          "reaches": 0.00013,
-          "seller": -0.00861
+          "exchange": 0.00034,
+          "snack": 0.01246,
+          "table": 0.00893,
+          "customer": -0.00741,
+          "dark": 0.00629,
+          "sunglasses": -0.01083,
+          "reaches": 0.00034,
+          "seller": -0.00947
         },
         "conflict_gap": null,
         "accepted": true
@@ -1114,13 +1114,13 @@
       "evidence": {
         "top_score": 0.2061958611011505,
         "peak_z": 1.9042575359344482,
-        "min_support": -0.03139,
-        "mean_support": -0.01422,
+        "min_support": -0.03823,
+        "mean_support": -0.01643,
         "weakest_word": "bicycle",
         "word_support": {
-          "red": -0.01404,
-          "bicycle": -0.03139,
-          "parked": 0.00278
+          "red": -0.01282,
+          "bicycle": -0.03823,
+          "parked": 0.00175
         },
         "conflict_gap": null,
         "accepted": false

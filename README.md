@@ -18,8 +18,8 @@ not there, scored against hand-labelled windows in `eval/ground_truth.json`): 13
 right decisions (10 correct frames, 3 correct NOT_FOUND), against 11 of 20 for
 checkpoint 3 (ViT-B/32 alone) and 9 of 20 for the checkpoint 2 system. Measurements,
 before/after evidence, rejected attempts and the remaining failures are in `NOTES.md`.
-On ten reworded queries written after all tuning (`eval/paraphrase2_queries.json`) it makes
-the right decision on 7.
+On reworded queries written before each change was run it makes the right decision on 7
+of 10 (`eval/paraphrase2_queries.json`) and 8 of 10 (`eval/paraphrase3_queries.json`).
 
 ![Contact sheet](contact_sheet.jpg)
 
@@ -133,8 +133,9 @@ and 11.8 s for all 20 queries with the word check (about 0.6 s per query).
    every frame with ViT-B/16, and the highest-scoring frame wins.
 5. **Rejection** (`retrieval/rejection.py`): at that frame, ViT-B/32 scores the query with
    each word of its target phrase removed in turn (scenery after "on/near/beside" and words
-   in an "after/before" clause are skipped); if removing a word raises the score by more
-   than the calibrated 0.011, the frame contradicts the query and the answer is `NOT_FOUND`.
+   in an "after/before" clause are skipped), averaged over the frame and its neighbours
+   0.5 s either side; if removing a word raises the score by more than the calibrated 0.013,
+   the frame contradicts the query and the answer is `NOT_FOUND`.
 6. **Contact sheet** (`retrieval/contact_sheet.py`): re-reads each answer's frame from
    the video on the same clock, which also checks the timestamp.
 7. **Evaluation** (`retrieval/evaluate.py`, `retrieval/check_answers.py`,

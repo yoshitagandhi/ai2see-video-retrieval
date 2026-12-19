@@ -92,6 +92,7 @@ class RejectionRule:
     routing: bool = False
     max_conflict_gap: float | None = None
     words: str = "all"
+    neighbours: int = 0
 
     def accepts(self, features: dict) -> bool:
         """Reject when the object is clearly stronger outside the named place, or when the signal is too low."""
@@ -110,22 +111,32 @@ class RejectionRule:
             raise ValueError(f"Unknown rejection feature '{data['feature']}'")
         gap = data.get("max_conflict_gap")
         return cls(data["feature"], float(data["threshold"]), data.get("prompt_mode", "caption"), data.get("pooling", "focus"),
-                   bool(data.get("routing", False)), None if gap is None else float(gap), data.get("words", "all"))
+                   bool(data.get("routing", False)), None if gap is None else float(gap), data.get("words", "all"),
+                   int(data.get("neighbours", 0)))
 
     def save(self, path: str | Path, extra: dict | None = None) -> None:
-        payload = {"feature": self.feature, "threshold": self.threshold, "words": self.words,
+        payload = {"feature": self.feature, "threshold": self.threshold, "words": self.words, "neighbours": self.neighbours,
                    "max_conflict_gap": self.max_conflict_gap,
                    "prompt_mode": self.prompt_mode, "pooling": self.pooling, "routing": self.routing, **(extra or {})}
         Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
+def neighbour_rows(frames: list[dict], row: int, neighbours: int) -> list[int]:
+    """The row plus up to `neighbours` rows on each side that belong to the same video."""
+    video = frames[row]["video_id"]
+    low, high = max(0, row - neighbours), min(len(frames) - 1, row + neighbours)
+    return [r for r in range(low, high + 1) if frames[r]["video_id"] == video]
+
+
 def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker: Searcher | None = None,
-                      words: str = "all") -> dict:
+                      words: str = "all", neighbours: int = 0) -> dict:
     """Signals for one query, given its pooled scores over every frame.
 
     top_score and peak_z come from the scores that chose the frame; the
     leave-one-word-out test runs on checker (default: the same searcher), which
-    must index the same frames in the same order.
+    must index the same frames in the same order. With neighbours > 0 the word
+    test scores the chosen frame and that many sampled frames on each side (same
+    video) and averages them, so one unusual frame does not decide alone.
     """
     checker = checker or searcher
     best_row = int(np.argmax(scores))
@@ -142,9 +153,10 @@ def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker
     words = content_words(text, words)
     if not words:
         return features
-    one_frame = FrameIndex(checker.index.embeddings[best_row:best_row + 1], [checker.index.frames[best_row]], checker.index.manifest)
-    probe = Searcher(one_frame, checker.encoder, checker.prompt_mode, checker.pooling)
-    frame_scores = probe.score([text] + [drop_word(text, word) for word in words])[:, 0]
+    rows = neighbour_rows(checker.index.frames, best_row, neighbours)
+    nearby = FrameIndex(checker.index.embeddings[rows], [checker.index.frames[r] for r in rows], checker.index.manifest)
+    probe = Searcher(nearby, checker.encoder, checker.prompt_mode, checker.pooling)
+    frame_scores = probe.score([text] + [drop_word(text, word) for word in words]).mean(axis=1)
     support = {word: round(float(frame_scores[0] - value), 5) for word, value in zip(words, frame_scores[1:])}
     weakest = min(support, key=support.get)
     features.update(min_support=support[weakest], mean_support=round(float(np.mean(list(support.values()))), 5),

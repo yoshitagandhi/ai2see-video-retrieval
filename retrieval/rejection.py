@@ -93,11 +93,16 @@ class RejectionRule:
     max_conflict_gap: float | None = None
     words: str = "all"
     neighbours: int = 0
+    min_object_z: float | None = None
+    fuse: float = 0.0
 
     def accepts(self, features: dict) -> bool:
         """Reject when the object is clearly stronger outside the named place, or when the signal is too low."""
         gap = features.get("conflict_gap")
         if self.max_conflict_gap is not None and gap is not None and gap > self.max_conflict_gap:
+            return False
+        object_z = features.get("object_z")
+        if self.min_object_z is not None and object_z is not None and object_z < self.min_object_z:
             return False
         return features[self.feature] >= self.threshold
 
@@ -112,12 +117,16 @@ class RejectionRule:
         gap = data.get("max_conflict_gap")
         return cls(data["feature"], float(data["threshold"]), data.get("prompt_mode", "caption"), data.get("pooling", "focus"),
                    bool(data.get("routing", False)), None if gap is None else float(gap), data.get("words", "all"),
-                   int(data.get("neighbours", 0)))
+                   int(data.get("neighbours", 0)),
+                   None if data.get("min_object_z") is None else float(data["min_object_z"]),
+                   float(data.get("fuse", 0.0)))
 
     def save(self, path: str | Path, extra: dict | None = None) -> None:
         payload = {"feature": self.feature, "threshold": self.threshold, "words": self.words, "neighbours": self.neighbours,
+                   "min_object_z": self.min_object_z, "fuse": self.fuse,
                    "max_conflict_gap": self.max_conflict_gap,
                    "prompt_mode": self.prompt_mode, "pooling": self.pooling, "routing": self.routing, **(extra or {})}
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
@@ -126,6 +135,25 @@ def neighbour_rows(frames: list[dict], row: int, neighbours: int) -> list[int]:
     video = frames[row]["video_id"]
     low, high = max(0, row - neighbours), min(len(frames) - 1, row + neighbours)
     return [r for r in range(low, high + 1) if frames[r]["video_id"] == video]
+
+
+def object_standout(checker: Searcher, text: str, rows: list[int]) -> float:
+    """How far the object alone stands out at the chosen frames, in standard deviations.
+
+    The target phrase without its scenery ("a motorcycle parked" for "a
+    motorcycle parked between the cars") is scored on every frame; the result
+    is its mean over `rows` minus its mean over all frames, divided by its
+    spread. A frame picked only because the scenery matched shows the object no
+    more than any other frame does, so the value is near zero or below.
+    """
+    target = TIME_CLAUSE.sub("", target_phrase(text)).strip()
+    if not target:
+        return 0.0
+    scores = checker.score([target])[0]
+    spread = float(scores.std())
+    if spread == 0:
+        return 0.0
+    return round(float((scores[rows].mean() - scores.mean()) / spread), 4)
 
 
 def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker: Searcher | None = None,
@@ -140,6 +168,7 @@ def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker
     """
     checker = checker or searcher
     best_row = int(np.argmax(scores))
+    rows = neighbour_rows(checker.index.frames, best_row, neighbours)
     finite = scores[np.isfinite(scores)]
     spread = float(finite.std())
     features = {
@@ -147,13 +176,13 @@ def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker
         "peak_z": float((scores[best_row] - finite.mean()) / spread) if spread > 0 else 0.0,
         "min_support": 0.0,
         "mean_support": 0.0,
+        "object_z": object_standout(checker, text, rows),
         "weakest_word": None,
         "word_support": {},
     }
     words = content_words(text, words)
     if not words:
         return features
-    rows = neighbour_rows(checker.index.frames, best_row, neighbours)
     nearby = FrameIndex(checker.index.embeddings[rows], [checker.index.frames[r] for r in rows], checker.index.manifest)
     probe = Searcher(nearby, checker.encoder, checker.prompt_mode, checker.pooling)
     frame_scores = probe.score([text] + [drop_word(text, word) for word in words]).mean(axis=1)
@@ -230,3 +259,44 @@ def choose_rule(rows: list[dict], wanted: list[bool]) -> dict:
             if best is None or (candidate["balanced_accuracy"], candidate["gap_in_std"]) > (best["balanced_accuracy"], best["gap_in_std"]):
                 best = candidate
     return best
+
+
+def choose_gated(rows: list[dict], wanted: list[bool], gate_key: str, features=FEATURES) -> dict:
+    """Choose a signal threshold together with a lower limit on a second signal (the gate).
+
+    For each candidate gate limit (none, or a midpoint between neighbouring
+    calibration values of gate_key) the items below the limit are rejected and
+    the best signal threshold is fitted on the rest with choose_threshold; the
+    combination with the best balanced accuracy over all items wins (ties: no
+    gate first, then the widest gap). With no gate the result equals the plain
+    signal choice.
+    """
+    wanted_array = np.asarray(wanted, dtype=bool)
+    gate_values = sorted({row[gate_key] for row in rows if row.get(gate_key) is not None})
+    limits = [None] + [(a + b) / 2 for a, b in zip(gate_values[:-1], gate_values[1:])]
+    best = None
+    for limit in limits:
+        gated = np.array([limit is not None and row.get(gate_key) is not None and row[gate_key] < limit for row in rows])
+        free = ~gated
+        if not free.any():
+            continue
+        for name in features:
+            values = np.array([row[name] for row in rows], dtype=float)
+            if wanted_array[free].all():
+                fitted = {"threshold": round(float(values[free].min()) - 1e-6, 6), "gap_in_std": 0.0}
+            elif not wanted_array[free].any():
+                fitted = {"threshold": round(float(values[free].max()) + 1e-6, 6), "gap_in_std": 0.0}
+            else:
+                fitted = choose_threshold(values[free].tolist(), wanted_array[free].tolist())
+            accept = free & (values >= fitted["threshold"])
+            kept = float(accept[wanted_array].mean())
+            rejected = float((~accept[~wanted_array]).mean())
+            candidate = {"feature": name, "threshold": fitted["threshold"], "max_conflict_gap": None,
+                         "gate": gate_key, "gate_limit": None if limit is None else round(float(limit), 4),
+                         "balanced_accuracy": round((kept + rejected) / 2, 4),
+                         "wanted_kept": int(accept[wanted_array].sum()), "unwanted_rejected": int((~accept[~wanted_array]).sum()),
+                         "gap_in_std": fitted["gap_in_std"]}
+            key = (candidate["balanced_accuracy"], limit is None, candidate["gap_in_std"])
+            if best is None or key > best[0]:
+                best = (key, candidate)
+    return best[1]

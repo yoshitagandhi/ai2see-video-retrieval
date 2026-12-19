@@ -1,0 +1,106 @@
+{
+  "description": "Sixth reworded-query check, written before the two-model score fusion was run; four of the six real queries describe actions on purpose. Labels for V01-V06 copied from the official query in 'source'; V07-V12 are absent (checked against the 2 s frame sheets of all four clips). Never used to choose or fit anything.",
+  "queries": [
+    {
+      "id": "V01",
+      "source": "Q02",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 13.5,
+          "end_s": 22.5
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "source": "Q12",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 43.0,
+          "end_s": 47.0
+        },
+        {
+          "video_id": "V3",
+          "start_s": 54.0,
+          "end_s": 54.5
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "source": "Q13",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 9.0,
+          "end_s": 10.5
+        }
+      ]
+    },
+    {
+      "id": "V04",
+      "source": "Q19",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 50.5,
+          "end_s": 52.0
+        }
+      ]
+    },
+    {
+      "id": "V05",
+      "source": "Q11",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 26.0,
+          "end_s": 35.0
+        }
+      ]
+    },
+    {
+      "id": "V06",
+      "source": "Q10",
+      "windows": [
+        {
+          "video_id": "V3",
+          "start_s": 0.0,
+          "end_s": 12.0
+        }
+      ]
+    },
+    {
+      "id": "V07",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "V08",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "V09",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "V10",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "V11",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "V12",
+      "absent": true,
+      "windows": []
+    }
+  ]
+}

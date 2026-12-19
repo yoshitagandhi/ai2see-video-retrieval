@@ -34,7 +34,14 @@ from retrieval.index_store import FrameIndex, load_index
 
 logger = logging.getLogger(__name__)
 
-PROMPT_MODES = ("raw", "caption")
+PROMPT_MODES = ("raw", "caption", "ensemble")
+TEMPLATES = (
+    "a photo of {}",
+    "a CCTV camera image of {}",
+    "a surveillance video frame showing {}",
+    "a security camera view of {}",
+    "a blurry photo of {}",
+)
 POOLING_MODES = ("full", "max", "mix", "focus")
 CONTEXT_MARKERS = (
     " on ", " near ", " next to ", " beside ", " between ", " behind ", " at the ",
@@ -68,10 +75,25 @@ def to_prompt(text: str, mode: str) -> str:
     """
     if mode == "raw":
         return text
-    if mode == "caption":
+    if mode in ("caption", "ensemble"):
         description = LEADING_INSTRUCTION.sub("", text).strip().rstrip(".")
         return f"a photo of {description}" if description else text
     raise ValueError(f"Unknown prompt mode '{mode}', expected one of {PROMPT_MODES}")
+
+
+def prompt_variants(text: str, mode: str) -> list[str]:
+    """All the texts a query is encoded as.
+
+    ensemble: the description in every template of TEMPLATES (camera-style
+              captions); their embeddings are averaged, as in the CLIP paper's
+              prompt ensembling. Other modes give one text.
+    """
+    if mode != "ensemble":
+        return [to_prompt(text, mode)]
+    description = LEADING_INSTRUCTION.sub("", text).strip().rstrip(".")
+    if not description:
+        return [text]
+    return [template.format(description) for template in TEMPLATES]
 
 
 def target_phrase(text: str) -> str:
@@ -144,14 +166,24 @@ class Searcher:
         With focus pooling, tile views (1 and up) are scored against the target
         phrase instead of the whole query; view 0 always uses the whole query.
         """
-        prompts = [to_prompt(text, self.prompt_mode) for text in texts]
         if self.pooling != "focus" or self.index.embeddings.shape[1] == 1:
-            return np.einsum("qd,nvd->qnv", self.encoder.encode_texts(prompts), self.index.embeddings)
-        targets = [to_prompt(target_phrase(text), self.prompt_mode) for text in texts]
-        vectors = self.encoder.encode_texts(prompts + targets)
+            return np.einsum("qd,nvd->qnv", self.text_vectors(texts), self.index.embeddings)
+        vectors = self.text_vectors(list(texts) + [target_phrase(text) for text in texts])
         full = np.einsum("qd,nd->qn", vectors[:len(texts)], self.index.embeddings[:, 0, :])
         tiles = np.einsum("qd,nvd->qnv", vectors[len(texts):], self.index.embeddings[:, 1:, :])
         return np.concatenate([full[..., None], tiles], axis=-1)
+
+    def text_vectors(self, texts: list[str]) -> np.ndarray:
+        """One unit vector per text: its prompt variants encoded in one batch, averaged and renormalised."""
+        variants = [prompt_variants(text, self.prompt_mode) for text in texts]
+        flat = [prompt for group in variants for prompt in group]
+        encoded = self.encoder.encode_texts(flat)
+        vectors, start = [], 0
+        for group in variants:
+            mean = encoded[start:start + len(group)].mean(axis=0)
+            vectors.append(mean / np.linalg.norm(mean))
+            start += len(group)
+        return np.array(vectors, dtype=np.float32)
 
     def pool(self, view_scores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Collapse (Q, N, V) view scores into (Q, N) frame scores and the view that decided each."""
@@ -230,6 +262,12 @@ class Searcher:
             return [], []
         texts = [query["text"] for query in queries]
         scores, views = self.pool(self.view_scores(texts))
+        fuse = rule.fuse if rule is not None else 0.0
+        if fuse > 0:
+            if evidence is None:
+                raise ValueError("The rule fuses two models' rankings but no evidence index was given")
+            check_same_frames(self.index, evidence.index)
+            scores = fuse_scores(scores, evidence.score(texts), fuse)
         places: list[dict | None] = [None] * len(queries)
         if self.routing:
             scores, places = self.route(texts, scores)
@@ -299,6 +337,20 @@ def default_evidence(index_dir) -> Path | None:
     """The evidence index saved inside a search index by main.py index, if there is one."""
     folder = Path(index_dir) / EVIDENCE_SUBFOLDER
     return folder if (folder / "manifest.json").exists() else None
+
+
+def standardise(scores: np.ndarray) -> np.ndarray:
+    """Per query, how far each frame's score stands above that query's mean, in standard deviations."""
+    mean = scores.mean(axis=1, keepdims=True)
+    spread = scores.std(axis=1, keepdims=True)
+    return (scores - mean) / np.where(spread > 0, spread, 1.0)
+
+
+def fuse_scores(first: np.ndarray, second: np.ndarray, weight: float) -> np.ndarray:
+    """Combine two models' (queries, frames) scores after standardising each: (1 - weight) * first + weight * second."""
+    if first.shape != second.shape:
+        raise ValueError(f"Score shapes differ: {first.shape} and {second.shape}")
+    return (1.0 - weight) * standardise(first) + weight * standardise(second)
 
 
 def check_same_frames(first: FrameIndex, second: FrameIndex) -> None:
@@ -379,7 +431,7 @@ def run_search(
                                                              "model": evidence.encoder.model_name},
             "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,
                                                          "threshold": rule.threshold, "words": rule.words,
-                                                         "neighbours": rule.neighbours,
+                                                         "neighbours": rule.neighbours, "fuse": rule.fuse,
                                                          "max_conflict_gap": rule.max_conflict_gap},
             "search_all_queries_s": round(search_seconds, 3),
             "not_found": sum(answer["status"] == "NOT_FOUND" for answer in answers),

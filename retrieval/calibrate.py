@@ -28,8 +28,8 @@ from pathlib import Path
 import numpy as np
 
 from retrieval.index_store import load_index
-from retrieval.rejection import DEFAULT_RULE_PATH, FEATURES, WORD_SETS, RejectionRule, choose_rule, choose_threshold, evidence_features
-from retrieval.search import POOLING_MODES, PROMPT_MODES, Searcher, check_same_frames, default_evidence, load_queries
+from retrieval.rejection import DEFAULT_RULE_PATH, FEATURES, WORD_SETS, RejectionRule, choose_gated, choose_rule, choose_threshold, evidence_features
+from retrieval.search import POOLING_MODES, PROMPT_MODES, Searcher, check_same_frames, default_evidence, fuse_scores, load_queries
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +83,8 @@ def answer_wanted(item: dict, top: dict) -> bool:
 
 def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", pooling: str = "focus",
               routing: bool = False, evidence_index=None, evidence_pooling: str = "focus",
-              word_sets: tuple[str, ...] = WORD_SETS, neighbours: int = 0) -> tuple[RejectionRule, dict]:
+              word_sets: tuple[str, ...] = WORD_SETS, neighbours: int = 0,
+              object_check: bool = False, fuse: float = 0.0) -> tuple[RejectionRule, dict]:
     """Measure every signal on the calibration items, for each word set, and pick the rule.
 
     The word set ("all" words or only the "target" words) with the higher
@@ -103,6 +104,10 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
         checker = Searcher(second, second_encoder, prompt_mode, evidence_pooling)
     texts = [item["text"] for item in items]
     scores = searcher.score(texts)
+    if fuse > 0:
+        if checker is None:
+            raise ValueError("--fuse needs an evidence index")
+        scores = fuse_scores(scores, checker.score(texts), fuse)
     places = [None] * len(items)
     if routing:
         scores, places = searcher.route(texts, scores)
@@ -117,6 +122,7 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
                 "id": item["id"], "present": item["present"], "wanted": answer_wanted(item, top), "text": item["text"],
                 "top_video": top["video_id"], "top_time_s": top["time_s"],
                 **{name: round(features[name], 5) for name in FEATURES},
+                "object_z": features["object_z"],
                 "conflict_gap": place["conflict_gap"] if place else None,
                 "place_video": place["place_video"] if place else None,
                 "place_margin": place["place_margin"] if place else None,
@@ -127,6 +133,8 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
         combined = choose_rule(rows, wanted) if routing else None
         if combined:
             best = combined
+        elif object_check:
+            best = choose_gated(rows, wanted, "object_z")
         else:
             name = max(FEATURES, key=lambda f: (per_feature[f]["balanced_accuracy"], per_feature[f]["gap_in_std"]))
             best = {"feature": name, "max_conflict_gap": None, **per_feature[name]}
@@ -136,7 +144,7 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
     chosen = by_words[chosen_words]
     best = chosen["best"]
     rule = RejectionRule(best["feature"], best["threshold"], prompt_mode, pooling, routing, best["max_conflict_gap"], chosen_words,
-                         neighbours)
+                         neighbours, best.get("gate_limit"), fuse)
     report = {
         "index": str(index_dir),
         "prompt_mode": prompt_mode,
@@ -151,6 +159,8 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
                       for w, v in by_words.items()},
         "chosen_words": chosen_words,
         "neighbours": neighbours,
+        "object_check": object_check,
+        "fuse": fuse,
         "chosen_feature": best["feature"],
         "combined_rule": chosen["combined"],
         "per_feature": chosen["per_feature"],
@@ -175,6 +185,10 @@ def main() -> int:
                         help="Index over the same frames whose model checks the words; default INDEX/evidence when it exists")
     parser.add_argument("--no-evidence", action="store_true", help="Check the words with the search model itself")
     parser.add_argument("--evidence-pooling", choices=POOLING_MODES, default="focus")
+    parser.add_argument("--fuse", type=float, default=0.0,
+                        help="Weight of the evidence model in the ranking (0 = search model only, 0.5 = equal)")
+    parser.add_argument("--object-check", action="store_true",
+                        help="Also fit a lower limit on how much the object alone stands out at the chosen frame")
     parser.add_argument("--neighbours", type=int, default=1,
                         help="Sampled frames on each side of the chosen frame averaged in the word test (0 = chosen frame only)")
     parser.add_argument("--words", choices=WORD_SETS + ("both",), default="both",
@@ -189,7 +203,7 @@ def main() -> int:
         evidence_index = args.evidence_index or (None if args.no_evidence else default_evidence(args.index))
         word_sets = WORD_SETS if args.words == "both" else (args.words,)
         rule, report = calibrate(args.index, items, args.prompt_mode, args.pooling, args.route,
-                                 evidence_index, args.evidence_pooling, word_sets, args.neighbours)
+                                 evidence_index, args.evidence_pooling, word_sets, args.neighbours, args.object_check, args.fuse)
     except (FileNotFoundError, ValueError, KeyError) as error:
         logger.error("%s", error)
         return 1
@@ -202,12 +216,12 @@ def main() -> int:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    print("\nid   present wanted top      place   gap     top_score peak_z  min_support mean_support weakest word")
+    print("\nid   present wanted top      place   gap     top_score peak_z  min_support mean_support object_z weakest word")
     for row in report["items"]:
         gap = "-" if row["conflict_gap"] is None else f"{row['conflict_gap']:.4f}"
         print(f"{row['id']:4} {str(row['present']):7} {str(row['wanted']):6} {row['top_video']}@{row['top_time_s']:<5} "
               f"{str(row['place_video']):7} {gap:7} {row['top_score']:<9.4f} {row['peak_z']:<7.3f} {row['min_support']:<11.4f} "
-              f"{row['mean_support']:<12.4f} {row['weakest_word']}")
+              f"{row['mean_support']:<12.4f} {row['object_z']:<8.2f} {row['weakest_word']}")
     for word_set, summary in report["word_sets"].items():
         print(f"\nwords={word_set:6} feature       threshold  balanced acc  wanted kept   unwanted rejected  gap (std)")
         for name, result in summary["per_feature"].items():
@@ -219,7 +233,12 @@ def main() -> int:
         print(f"\nwith place conflict: balanced acc {c['balanced_accuracy']}, wanted kept {c['wanted_kept']}/{report['wanted_answers']}, "
               f"unwanted rejected {c['unwanted_rejected']}/{report['unwanted_answers']}")
     conflict = "" if rule.max_conflict_gap is None else f" or conflict_gap > {rule.max_conflict_gap}"
-    print(f"chosen rule: words={rule.words}, neighbours={rule.neighbours}, NOT_FOUND when {rule.feature} < {rule.threshold}{conflict}  (saved to {args.out})")
+    gate = "" if rule.min_object_z is None else f" or object_z < {rule.min_object_z}"
+    best = report["word_sets"][rule.words]["best"]
+    print(f"best with this rule: balanced acc {best['balanced_accuracy']}, wanted kept {best['wanted_kept']}/{report['wanted_answers']}, "
+          f"unwanted rejected {best['unwanted_rejected']}/{report['unwanted_answers']}")
+    print(f"chosen rule: prompts={rule.prompt_mode}, fuse={rule.fuse}, words={rule.words}, neighbours={rule.neighbours}, "
+          f"NOT_FOUND when {rule.feature} < {rule.threshold}{conflict}{gate}  (saved to {args.out})")
     return 0
 
 

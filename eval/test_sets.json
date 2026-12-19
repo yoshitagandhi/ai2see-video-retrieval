@@ -1,0 +1,40 @@
+{
+  "description": "Every labelled query set, for retrieval/run_sets.py. 'official' is the assessment's queries; the reworded sets were each written and committed before the change they first tested.",
+  "sets": [
+    {
+      "name": "official",
+      "queries": "queries.json",
+      "truth": "eval/ground_truth.json"
+    },
+    {
+      "name": "P",
+      "queries": "eval/paraphrase_queries.json",
+      "truth": "eval/paraphrase_truth.json"
+    },
+    {
+      "name": "R",
+      "queries": "eval/paraphrase2_queries.json",
+      "truth": "eval/paraphrase2_truth.json"
+    },
+    {
+      "name": "S",
+      "queries": "eval/paraphrase3_queries.json",
+      "truth": "eval/paraphrase3_truth.json"
+    },
+    {
+      "name": "T",
+      "queries": "eval/paraphrase4_queries.json",
+      "truth": "eval/paraphrase4_truth.json"
+    },
+    {
+      "name": "U",
+      "queries": "eval/paraphrase5_queries.json",
+      "truth": "eval/paraphrase5_truth.json"
+    },
+    {
+      "name": "V",
+      "queries": "eval/paraphrase6_queries.json",
+      "truth": "eval/paraphrase6_truth.json"
+    }
+  ]
+}

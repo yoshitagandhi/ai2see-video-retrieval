@@ -18,8 +18,10 @@ not there, scored against hand-labelled windows in `eval/ground_truth.json`): 13
 right decisions (10 correct frames, 3 correct NOT_FOUND), against 11 of 20 for
 checkpoint 3 (ViT-B/32 alone) and 9 of 20 for the checkpoint 2 system. Measurements,
 before/after evidence, rejected attempts and the remaining failures are in `NOTES.md`.
-On three sets of ten reworded queries, each untouched when first run, it makes 18 of 30 right
-decisions (7, 8 and 3 per set; `eval/paraphrase2_*`, `eval/paraphrase3_*`, `eval/paraphrase4_*`).
+On four sets of reworded queries, each untouched when first run, it makes 29 of 42 right
+decisions (7/10, 8/10, 3/10 and 11/12; `eval/paraphrase2_*` to `eval/paraphrase5_*`).
+`python -m retrieval.run_sets --index index --rule retrieval/rejection_rule.json --out-dir run`
+scores the current setup on every labelled set.
 
 ![Contact sheet](contact_sheet.jpg)
 
@@ -71,6 +73,7 @@ Optional flags:
 | search | `--evidence-index` / `--evidence-pooling` | `INDEX/evidence` / `focus` | index and pooling whose model checks the query words |
 | search | `--no-evidence` | off | check the words with the ranking model itself |
 | search | `--no-reject` | off | always answer FOUND, as in checkpoints 1 and 2 |
+| search | `--prompt-mode ensemble` | off | average five camera-style prompt templates (tried, not adopted; see NOTES.md) |
 | search | `--route` | off | experimental place routing; needs a rule calibrated with `python -m retrieval.calibrate --route` (see NOTES.md) |
 
 The search command always uses the model recorded in the index manifest, so

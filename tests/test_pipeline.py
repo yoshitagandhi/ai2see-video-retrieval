@@ -20,8 +20,8 @@ from retrieval.contact_sheet import read_frames_at
 from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, to_square
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
-from retrieval.rejection import RejectionRule, choose_threshold, content_words, evidence_features, neighbour_rows
-from retrieval.search import Searcher, check_same_frames, load_queries, split_place, target_phrase, to_prompt
+from retrieval.rejection import RejectionRule, choose_gated, choose_threshold, content_words, evidence_features, neighbour_rows
+from retrieval.search import TEMPLATES, Searcher, check_same_frames, fuse_scores, load_queries, prompt_variants, split_place, standardise, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
 
 FPS = 10
@@ -441,3 +441,48 @@ def test_word_test_can_average_the_neighbouring_frames():
     averaged = evidence_features(searcher, "a yellow bus", scores, neighbours=1)
     assert alone["word_support"]["yellow"] < 0 < averaged["word_support"]["yellow"]
     assert neighbour_rows(frames, 2, 1) == [1, 2]
+
+
+def test_prompt_ensemble_averages_the_templates():
+    class CountingEncoder(FakeEncoder):
+        def __init__(self):
+            self.seen = []
+
+        def encode_texts(self, texts):
+            self.seen.extend(texts)
+            return super().encode_texts(texts)
+
+    index = FrameIndex(np.zeros((1, 1, 3), np.float32), [{"video_id": "V", "frame_index": 0, "time_s": 0.0}],
+                       {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    encoder = CountingEncoder()
+    vectors = Searcher(index, encoder, "ensemble", "full").text_vectors(["Find a bright frame."])
+    assert len(encoder.seen) == len(TEMPLATES) and encoder.seen[1] == "a CCTV camera image of a bright frame"
+    assert vectors.shape == (1, 3) and np.isclose(np.linalg.norm(vectors[0]), 1.0)
+    assert prompt_variants("Find a bright frame.", "caption") == ["a photo of a bright frame"]
+
+
+def test_object_gate_rejects_when_the_object_does_not_stand_out():
+    rule = RejectionRule("min_support", -1.0, "raw", "full", min_object_z=0.5)
+    assert rule.accepts({"min_support": 0.0, "object_z": 1.2})
+    assert not rule.accepts({"min_support": 0.0, "object_z": 0.1})
+    rows = [{"min_support": 0.0, "object_z": z} for z in (2.0, 1.5, 0.2, 0.1)]
+    chosen = choose_gated(rows, [True, True, False, False], "object_z", features=("min_support",))
+    assert chosen["gate_limit"] is not None and 0.2 < chosen["gate_limit"] < 1.5
+    assert chosen["balanced_accuracy"] == 1.0
+
+
+def test_rule_can_be_saved_into_a_new_folder(tmp_path):
+    path = tmp_path / "new_folder" / "rule.json"
+    RejectionRule("min_support", -0.01, words="target", neighbours=1, min_object_z=0.3).save(path)
+    loaded = RejectionRule.load(path)
+    assert (loaded.words, loaded.neighbours, loaded.min_object_z) == ("target", 1, 0.3)
+
+
+def test_fusion_picks_the_frame_both_models_like():
+    first = np.array([[0.30, 0.29, 0.10, 0.10]])
+    second = np.array([[0.10, 0.25, 0.26, 0.10]])
+    fused = fuse_scores(first, second, 0.5)
+    assert int(np.argmax(first)) == 0 and int(np.argmax(second)) == 2 and int(np.argmax(fused)) == 1
+    assert np.allclose(fuse_scores(first, second, 0.0), standardise(first))
+    with pytest.raises(ValueError):
+        fuse_scores(first, second[:, :3], 0.5)

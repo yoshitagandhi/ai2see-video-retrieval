@@ -4,6 +4,12 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## After checkpoint 3 (2026-12-19)
 
+- Options, not default: `--prompt-mode ensemble` (five camera-style prompt templates
+  averaged) and `calibrate --object-check` (lower limit on how much the object alone stands
+  out at the chosen frame). Neither passed its keep rule on the untouched fifth reworded set
+  (current 11/12; templates 8/12; object check 10/12; both 10/12, though 15/20 on the
+  official queries). `retrieval/run_sets.py` scores one setup on every labelled set
+  (`eval/test_sets.json`). Rule files now create their folder.
 - Tried ViT-L/14 as the ranking model: better on the untouched fourth reworded set (5/10
   against 3/10) but 15 right decisions worse over the other 50 queries and about 4 times
   slower to index; not adopted. Fourth reworded set `eval/paraphrase4_*` added.

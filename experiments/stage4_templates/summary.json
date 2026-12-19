@@ -1,0 +1,153 @@
+{
+  "index": "index_v2",
+  "rule": "experiments\\stage4_templates\\rejection_rule.json",
+  "prompt_mode": "ensemble",
+  "pooling": "full",
+  "evidence_index": "index_v2\\evidence",
+  "sets": {
+    "official": {
+      "correct": 7,
+      "wrong_location": 1,
+      "missed": 8,
+      "false_match": 1,
+      "correct_reject": 3,
+      "right_decisions": 10,
+      "queries": 20,
+      "per_query": {
+        "Q01": "correct",
+        "Q02": "correct",
+        "Q03": "correct",
+        "Q04": "missed",
+        "Q05": "missed",
+        "Q06": "missed",
+        "Q07": "correct",
+        "Q08": "missed",
+        "Q09": "correct",
+        "Q10": "correct",
+        "Q11": "missed",
+        "Q12": "missed",
+        "Q13": "wrong_location",
+        "Q14": "false_match",
+        "Q15": "missed",
+        "Q16": "correct_reject",
+        "Q17": "missed",
+        "Q18": "correct_reject",
+        "Q19": "correct",
+        "Q20": "correct_reject"
+      },
+      "search_s": 41.29
+    },
+    "P": {
+      "correct": 1,
+      "wrong_location": 0,
+      "missed": 4,
+      "false_match": 4,
+      "correct_reject": 1,
+      "right_decisions": 2,
+      "queries": 10,
+      "per_query": {
+        "P01": "correct",
+        "P02": "missed",
+        "P03": "missed",
+        "P04": "missed",
+        "P05": "missed",
+        "P06": "false_match",
+        "P07": "correct_reject",
+        "P08": "false_match",
+        "P09": "false_match",
+        "P10": "false_match"
+      },
+      "search_s": 20.39
+    },
+    "R": {
+      "correct": 1,
+      "wrong_location": 1,
+      "missed": 3,
+      "false_match": 3,
+      "correct_reject": 2,
+      "right_decisions": 3,
+      "queries": 10,
+      "per_query": {
+        "R01": "missed",
+        "R02": "missed",
+        "R03": "missed",
+        "R04": "correct",
+        "R05": "wrong_location",
+        "R06": "correct_reject",
+        "R07": "false_match",
+        "R08": "correct_reject",
+        "R09": "false_match",
+        "R10": "false_match"
+      },
+      "search_s": 17.73
+    },
+    "S": {
+      "correct": 4,
+      "wrong_location": 1,
+      "missed": 1,
+      "false_match": 2,
+      "correct_reject": 2,
+      "right_decisions": 6,
+      "queries": 10,
+      "per_query": {
+        "S01": "correct",
+        "S02": "wrong_location",
+        "S03": "correct",
+        "S04": "correct",
+        "S05": "correct",
+        "S06": "missed",
+        "S07": "correct_reject",
+        "S08": "false_match",
+        "S09": "correct_reject",
+        "S10": "false_match"
+      },
+      "search_s": 18.81
+    },
+    "T": {
+      "correct": 1,
+      "wrong_location": 0,
+      "missed": 5,
+      "false_match": 1,
+      "correct_reject": 3,
+      "right_decisions": 4,
+      "queries": 10,
+      "per_query": {
+        "T01": "correct",
+        "T02": "missed",
+        "T03": "missed",
+        "T04": "missed",
+        "T05": "missed",
+        "T06": "missed",
+        "T07": "correct_reject",
+        "T08": "correct_reject",
+        "T09": "false_match",
+        "T10": "correct_reject"
+      },
+      "search_s": 18.71
+    },
+    "U": {
+      "correct": 4,
+      "wrong_location": 0,
+      "missed": 2,
+      "false_match": 2,
+      "correct_reject": 4,
+      "right_decisions": 8,
+      "queries": 12,
+      "per_query": {
+        "U01": "correct",
+        "U02": "missed",
+        "U03": "correct",
+        "U04": "missed",
+        "U05": "correct",
+        "U06": "correct",
+        "U07": "correct_reject",
+        "U08": "false_match",
+        "U09": "correct_reject",
+        "U10": "correct_reject",
+        "U11": "correct_reject",
+        "U12": "false_match"
+      },
+      "search_s": 21.88
+    }
+  }
+}

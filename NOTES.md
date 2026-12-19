@@ -818,3 +818,38 @@ sign in the hallway again, and answered three of four absent queries (a motorcyc
 the cars, a person sleeping on the gym floor, a cowboy hat at the snack table). Over the
 three sets that were untouched when first run, the current system makes 18 of 30 right
 decisions (7/10, 8/10, 3/10); results on ten queries vary a lot from set to set.
+
+### Step 4: prompt templates and an object check (tried, not adopted)
+
+- **A, prompt templates** (`--prompt-mode ensemble`): each query is encoded as "a photo
+  of ...", "a CCTV camera image of ...", "a surveillance video frame showing ...", "a
+  security camera view of ..." and "a blurry photo of ...", and the embeddings are averaged,
+  as in the CLIP paper's prompt ensembling.
+- **B, object check** (`calibrate --object-check`): `object_z` measures how far the target
+  phrase alone (without its scenery) stands out at the chosen frames compared with all
+  frames, in standard deviations; a lower limit on it is fitted together with the word-test
+  threshold on the same 33 items, and left off if it does not help there.
+
+Keep rules fixed before the run: A is kept only if the untouched fifth reworded set (U01 to
+U12, committed in 8127cd5 before the run) does not get worse and the other 60 queries
+together do not get worse; B is then judged the same way against whichever of current and A
+won. All four setups were scored with `retrieval/run_sets.py`.
+
+| Setup | Calibration | official | P | R | S | T | **U (untouched)** | All 72 | Search, 20 queries |
+|---|---|---|---|---|---|---|---|---|---|
+| **Current** (caption, word test) | 0.810 | 13 | 6 | 7 | 8 | 3 | **11/12** | 48 | 7.7 s |
+| A: templates | 0.744 | 10 | 2 | 3 | 6 | 4 | 8/12 | 33 | 41.3 s |
+| B: object check | 0.862 | 12 | 7 | 8 | 8 | 3 | 10/12 | 48 | 8.7 s |
+| A + B | 0.814 | 15 | 7 | 6 | 8 | 4 | 10/12 | 50 | 61.6 s |
+
+A fails its rule (U 8/12). B fails its rule against the current system (U 10/12 against
+11/12), although it is one better over the other 60 queries. A + B is the best on the
+official 20 (15/20) and overall (50/72), but it also scores 10/12 on U, and the official
+figure is partly in-sample: Q01 to Q13 are calibration items for every setup. It is also
+eight times slower to search. None is adopted; the current system stays. Both options stay
+available (`--prompt-mode ensemble`, `calibrate --object-check`). Results in
+`experiments/stage4_current/`, `stage4_templates/`, `stage4_object/`,
+`stage4_templates_object/`.
+
+Over the four reworded sets that were untouched when first run, the current system makes 29
+of 42 right decisions: 7/10 (R), 8/10 (S), 3/10 (T), 11/12 (U).

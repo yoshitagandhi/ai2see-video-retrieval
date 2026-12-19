@@ -1,0 +1,25 @@
+{
+  "feature": "min_support",
+  "threshold": -0.01258,
+  "words": "target",
+  "neighbours": 1,
+  "min_object_z": 0.1429,
+  "max_conflict_gap": null,
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "routing": false,
+  "evidence_index": "index_v2\\evidence",
+  "evidence_pooling": "focus",
+  "chosen_on": "33 calibration items: eval/calibration_queries.json plus Q01-Q13",
+  "calibration": {
+    "feature": "min_support",
+    "threshold": -0.01258,
+    "max_conflict_gap": null,
+    "gate": "object_z",
+    "gate_limit": 0.1429,
+    "balanced_accuracy": 0.8615,
+    "wanted_kept": 16,
+    "unwanted_rejected": 12,
+    "gap_in_std": 0.0207
+  }
+}

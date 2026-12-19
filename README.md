@@ -7,10 +7,12 @@ single most similar frame across all videos is returned with its video ID and
 timestamp.
 
 Each frame is also encoded as six overlapping magnified tiles, so small details get
-more of CLIP's 224 px input; a frame's score mixes its full-frame and best-tile scores.
+more of CLIP's 224 px input. A frame's score is the mean of its full-frame score for the
+whole query and its best tile score for the query's target phrase (the words before
+"on", "near", "behind" and similar).
 
 Results on the supplied clips (four videos, 13 queries, scored against hand-labelled time
-windows in `eval/ground_truth.json`): 7 of 13 top answers correct, MRR 0.616, against
+windows in `eval/ground_truth.json`): 8 of 13 top answers correct, MRR 0.625, against
 7 of 13 and MRR 0.581 for the Checkpoint 1 baseline. Measurements, the before/after
 evidence, a failed prediction and its analysis are in `NOTES.md`.
 
@@ -55,7 +57,7 @@ Optional flags:
 | search | `--prompt-mode` | `caption` | `raw` sends the query as written; `caption` drops a leading "Find/Show" and prefixes "a photo of" |
 | search | `--details` | none | JSON with the top-5 frames per query, weights check and warm query latency |
 | search | `--latency-rounds` | 5 | times each query is re-run for the p50/p95 latency |
-| search | `--pooling` | `mix` | how a frame's view scores become one score: `full` (full frame only), `max` (best view) or `mix` (mean of full frame and best tile) |
+| search | `--pooling` | `focus` | how a frame's view scores become one score: `full` (full frame only), `max` (best view), `mix` (mean of full frame and best tile) or `focus` (like `mix`, but tiles are scored against the query's target phrase) |
 
 The search command always uses the model recorded in the index manifest, so
 queries and frames are encoded by the same model.
@@ -73,7 +75,9 @@ one run; `--sheet-query Q06 --videos videos` also draws that query's top five fr
 every setting, to compare the same evidence before and after a change.
 
 `--tiles none --pooling full` reproduces the Checkpoint 1 baseline. Tiles make indexing
-about 4.7x slower (176 s instead of 38 s for four one-minute clips on a laptop CPU).
+about 4.7x slower (176 s instead of 38 s for four one-minute clips on a laptop CPU), and
+`focus` pooling raises warm query latency from about 44 ms to about 69 ms (p50), because
+each query is encoded with and without its context.
 
 ## Output format
 

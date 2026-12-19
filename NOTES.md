@@ -343,7 +343,8 @@ from 0.053 to 0.045. Among the new queries, Q12 was lost (rank 1 to 10) and Q10 
 
 ### Decision
 
-Tiles with `mix` pooling are the default: top-1 accuracy is unchanged (7/13), but the
+(Superseded by `focus` pooling, see the follow-up below.) Tiles with `mix` pooling were
+made the default at the checkpoint 2 commit: top-1 accuracy is unchanged (7/13), but the
 correct evidence is ranked higher overall (MRR 0.581 to 0.616, hit@5 8 to 9), four of the
 six baseline misses move closer to the top (Q01, Q04, Q06, Q13), and no earlier query was
 lost. The price is 4.7x indexing time and one regression (Q12). `max` gives the largest
@@ -365,6 +366,53 @@ tiles cover every pixel and that any object up to the overlap size fits wholly i
 
 - A model that sees finer detail (ViT-B/16 or a higher-resolution CLIP) for small targets.
 - Splitting a query into its target and its context ("backpack" and "black bench") and
-  requiring both, so a large context cannot outscore a missing target.
+  requiring both, so a large context cannot outscore a missing target (tried below as
+  `focus` pooling).
 - Re-checking the top few frames with a stronger vision-language model for actions
   (Q11 to Q13), where a single still frame is a weak signal.
+
+### Follow-up after the checkpoint 2 commit: focus pooling
+
+The probes showed tiles being won by the query's context ("a black bench", "the table
+next to the gym bleachers") rather than its target. `focus` pooling keeps the whole query
+for the full frame but scores the tiles against the target phrase only: the words before
+the first context marker such as "on", "near", "between" or "behind"
+(`retrieval/search.py: target_phrase`). "Find a camouflage-pattern backpack resting on a
+black bench." becomes "a camouflage-pattern backpack resting" for the tiles. It needs no
+re-indexing; each query's whole text and target phrase are encoded together in one
+batch. A similar idea, scoring local crops mainly
+against a short subject phrase, appears in another candidate's public repository for this
+exercise (github.com/usaidm291/-semantic-video-retrieval, checkpoint 2), which we read
+after our checkpoint 2 commit; the target/context split was already listed above as our
+next step, this implementation is our own, and no code was copied.
+
+The rule for adopting it was set before running it: become the default only if hit@1 or
+MRR improves over `mix` and none of Q01 to Q05 is lost.
+
+| Setting | hit@1 | hit@5 | MRR | Mean margin | Min margin |
+|---|---|---|---|---|---|
+| Tiles, `full` (baseline) | 7/13 | 8/13 | 0.581 | 0.0128 | -0.0340 |
+| Tiles, `mix` | 7/13 | 9/13 | 0.616 | 0.0155 | -0.0345 |
+| **Tiles, `focus` (new default)** | **8/13** | 8/13 | **0.625** | 0.0101 | -0.0351 |
+
+| Query | `mix` | `focus` | What changed |
+|---|---|---|---|
+| Q04 person on a pink bench | 2 (-0.0012) | **1 (+0.0056)** | tiles look for the seated person; the full frame still carries "pink bench near a window" |
+| Q06 camouflage backpack | 1 (+0.0003) | 1 (+0.0034) | the bench no longer decides; margin ten times larger, top frame V1 50.0 s with the backpack visible |
+| Q12 reaching for drinks | 10 (-0.0036) | **1 (+0.0030)** | the person reaching outweighs the table |
+| Q08 silver dispensers | **1 (+0.0230)** | 32 (-0.0152) | without "near the gym bleachers", V4's lockers and the drinks on its snack table win (tile 6) |
+| Q13 getting up | 3 (-0.0024) | 158 (-0.0172) | without "behind the snack table", people rising from V1's benches win |
+| Q10 red top left of chairs | 20 | 14 | slightly better |
+
+`focus` fails in the mirror image of `mix`: when the context is a large object (a bench,
+a table) dropping it helps, and when the context is what identifies the place (the gym,
+the snack table) dropping it hurts. It met the rule (8/13 against 7/13, MRR 0.625 against
+0.616, Q01 to Q05 all kept) and is the default; `--pooling mix` keeps the checkpoint 2
+behaviour.
+
+Cost: encoding a second phrase per query raises warm latency. Encoded in two separate
+passes it was p50 91.0 ms / p95 108.9 ms; encoding both phrases in one batch brought it to
+p50 69.4 ms / p95 102.6 ms with identical answers (`mix`: 50.9 / 65.5 ms; baseline:
+43.9 / 48.8 ms). Indexing cost is unchanged. A version that keeps the place words but drops only large objects would need
+an understanding of which context matters, which a simple phrase split does not have.
+

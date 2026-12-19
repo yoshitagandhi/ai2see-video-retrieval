@@ -10,6 +10,9 @@ view scores are pooled into one frame score:
   full  the full-frame view only (identical to an index without tiles)
   max   the best of all views
   mix   the mean of the full-frame score and the best tile score
+  focus like mix, but tiles are scored against the query's target phrase only
+        (the words before its first context marker such as "on" or "near"),
+        so a large context object filling a tile cannot outscore a small target
 
 The score is only a ranking score: it ranges from -1 to 1, is not a
 probability, and is only comparable between frames for the same model and pooling.
@@ -32,7 +35,11 @@ from retrieval.index_store import FrameIndex, load_index
 logger = logging.getLogger(__name__)
 
 PROMPT_MODES = ("raw", "caption")
-POOLING_MODES = ("full", "max", "mix")
+POOLING_MODES = ("full", "max", "mix", "focus")
+CONTEXT_MARKERS = (
+    " on ", " near ", " next to ", " beside ", " between ", " behind ", " at the ",
+    " in front of ", " to the left of ", " to the right of ", " under ",
+)
 LEADING_INSTRUCTION = re.compile(
     r"^\s*(please\s+)?(find|show|locate|search\s+for|look\s+for|identify|give)(\s+me)?\s+", re.IGNORECASE
 )
@@ -67,6 +74,24 @@ def to_prompt(text: str, mode: str) -> str:
     raise ValueError(f"Unknown prompt mode '{mode}', expected one of {PROMPT_MODES}")
 
 
+def target_phrase(text: str) -> str:
+    """The part of a query that names what to find, without its location context.
+
+    "Find a camouflage-pattern backpack resting on a black bench." gives
+    "a camouflage-pattern backpack resting". Queries without a context marker,
+    or whose target would be a single word, are returned whole (minus any
+    leading instruction and final full stop).
+    """
+    description = LEADING_INSTRUCTION.sub("", text).strip().rstrip(".")
+    lowered = f" {description.lower()} "
+    positions = [lowered.find(marker) for marker in CONTEXT_MARKERS]
+    positions = [position for position in positions if position > 0]
+    if not positions:
+        return description
+    target = description[:min(positions)].strip(" ,")
+    return target if len(target.split()) >= 2 else description
+
+
 class Searcher:
     """Scores queries against every frame of a loaded index."""
 
@@ -85,9 +110,19 @@ class Searcher:
         self.pooling = pooling
 
     def view_scores(self, texts: list[str]) -> np.ndarray:
-        """Cosine similarity of every query with every view of every frame: (Q, N, V)."""
+        """Cosine similarity of every query with every view of every frame: (Q, N, V).
+
+        With focus pooling, tile views (1 and up) are scored against the target
+        phrase instead of the whole query; view 0 always uses the whole query.
+        """
         prompts = [to_prompt(text, self.prompt_mode) for text in texts]
-        return np.einsum("qd,nvd->qnv", self.encoder.encode_texts(prompts), self.index.embeddings)
+        if self.pooling != "focus" or self.index.embeddings.shape[1] == 1:
+            return np.einsum("qd,nvd->qnv", self.encoder.encode_texts(prompts), self.index.embeddings)
+        targets = [to_prompt(target_phrase(text), self.prompt_mode) for text in texts]
+        vectors = self.encoder.encode_texts(prompts + targets)
+        full = np.einsum("qd,nd->qn", vectors[:len(texts)], self.index.embeddings[:, 0, :])
+        tiles = np.einsum("qd,nvd->qnv", vectors[len(texts):], self.index.embeddings[:, 1:, :])
+        return np.concatenate([full[..., None], tiles], axis=-1)
 
     def pool(self, view_scores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Collapse (Q, N, V) view scores into (Q, N) frame scores and the view that decided each."""
@@ -97,6 +132,7 @@ class Searcher:
         if self.pooling == "max":
             return view_scores.max(axis=-1), view_scores.argmax(axis=-1)
         tiles = view_scores[..., 1:]
+        assert self.pooling in ("mix", "focus")
         return 0.5 * (full + tiles.max(axis=-1)), tiles.argmax(axis=-1) + 1
 
     def score(self, texts: list[str]) -> np.ndarray:
@@ -125,6 +161,7 @@ class Searcher:
                 "id": query["id"],
                 "text": query["text"],
                 "prompt": to_prompt(query["text"], self.prompt_mode),
+                "tile_prompt": to_prompt(target_phrase(query["text"]), self.prompt_mode) if self.pooling == "focus" else None,
                 "top": [self.frame_record(int(row), row_scores[row], row_views[row]) for row in ranked],
             })
         return answers, details

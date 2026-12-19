@@ -19,7 +19,7 @@ from retrieval.contact_sheet import read_frames_at
 from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, to_square
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
-from retrieval.search import Searcher, load_queries, to_prompt
+from retrieval.search import Searcher, load_queries, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
 
 FPS = 10
@@ -274,3 +274,31 @@ def test_pooling_rules_and_old_two_dimensional_indexes(tmp_path):
     (folder / "frames.json").write_text(json.dumps([{"video_id": "A", "time_s": 0.0}] * 2))
     (folder / "manifest.json").write_text(json.dumps({"format_version": 1, "encoder": {}}))
     assert load_index(folder).embeddings.shape == (2, 1, 3)
+
+
+def test_target_phrase_drops_the_location_context():
+    assert target_phrase("Find a camouflage-pattern backpack resting on a black bench.") == "a camouflage-pattern backpack resting"
+    assert target_phrase("Find someone riding a bicycle between parked cars.") == "someone riding a bicycle"
+    assert target_phrase("Show a large white bus passing through the foreground of a parking lot.") == (
+        "a large white bus passing through the foreground of a parking lot")
+    assert target_phrase("Find a dog on a mat.") == "a dog"
+    assert target_phrase("Find cats on a sofa.") == "cats on a sofa"
+
+
+def test_focus_pooling_scores_tiles_with_the_target_only():
+    class PhraseEncoder(FakeEncoder):
+        def encode_texts(self, texts):
+            return np.array([[0.0, 1.0, 0.0] if "bench" in text else [1.0, 0.0, 0.0] for text in texts], np.float32)
+
+    embeddings = np.array([
+        [[0.0, 0.7, 0.7], [0.0, 1.0, 0.0]],
+        [[0.0, 0.7, 0.7], [1.0, 0.0, 0.0]],
+    ], np.float32)
+    frames = [{"video_id": "bench_only", "frame_index": 0, "time_s": 0.0}, {"video_id": "with_bag", "frame_index": 0, "time_s": 0.0}]
+    index = FrameIndex(embeddings, frames, {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    query = [{"id": "q", "text": "Find a small bag resting on a black bench."}]
+    mix_answer, _ = Searcher(index, PhraseEncoder(), "raw", pooling="mix").search(query)
+    focus_answer, details = Searcher(index, PhraseEncoder(), "raw", pooling="focus").search(query)
+    assert mix_answer[0]["video_id"] == "bench_only"
+    assert focus_answer[0]["video_id"] == "with_bag"
+    assert details[0]["tile_prompt"] == "a small bag resting"

@@ -118,11 +118,13 @@ def evaluate(
         view_count = int(index.embeddings.shape[1])
         for mode in prompt_modes:
             searcher = Searcher(index, encoders[key], mode)
-            view_scores = searcher.view_scores([q["text"] for q in labelled])
+            texts = [q["text"] for q in labelled]
+            shared_view_scores = searcher.view_scores(texts)
             for pooling in poolings:
                 if view_count == 1 and pooling != "full":
                     continue
                 searcher.pooling = pooling
+                view_scores = searcher.view_scores(texts) if pooling == "focus" else shared_view_scores
                 scores, views = searcher.pool(view_scores)
                 per_query = {
                     q["id"]: score_query(row, index.frames, truth[q["id"]], view_row)

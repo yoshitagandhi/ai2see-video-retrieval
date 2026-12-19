@@ -77,7 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     search_cmd.add_argument("--details", default=None, help="Optional JSON with top-5 frames and warm latency")
     search_cmd.add_argument("--prompt-mode", choices=PROMPT_MODES, default="caption", help="How query text is given to CLIP")
     search_cmd.add_argument("--latency-rounds", type=int, default=5, help="Times each query is re-run for the latency figures")
-    search_cmd.add_argument("--pooling", choices=POOLING_MODES, default="mix", help="How view scores become a frame score")
+    search_cmd.add_argument("--pooling", choices=POOLING_MODES, default="focus", help="How view scores become a frame score")
     search_cmd.set_defaults(handler=run_query)
     return parser
 

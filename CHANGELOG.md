@@ -2,6 +2,17 @@
 
 Changes after each checkpoint are recorded here, newest first.
 
+## After checkpoint 2 (2026-12-19)
+
+- `--pooling focus` (new default): tiles are scored against the query's target phrase, the
+  full frame against the whole query. 8/13 top-1 and MRR 0.625 against 7/13 and 0.616 for
+  `mix`; Q08 and Q13 regress (see NOTES.md). Search-time only, no re-indexing. The two
+  phrases are encoded in one batch: warm latency p50 69.4 ms (91.0 ms when encoded separately).
+- Credit: a similar idea (local crops scored mainly against a subject phrase) appears in
+  another candidate's public repository, github.com/usaidm291/-semantic-video-retrieval;
+  read after our checkpoint 2 commit, no code copied.
+- 17 tests.
+
 ## Checkpoint 2 (2026-12-19)
 
 - V3 and V4 added; `queries.json` now holds Q01 to Q13; labelled windows for Q06 to Q13.

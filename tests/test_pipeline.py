@@ -486,3 +486,19 @@ def test_fusion_picks_the_frame_both_models_like():
     assert np.allclose(fuse_scores(first, second, 0.0), standardise(first))
     with pytest.raises(ValueError):
         fuse_scores(first, second[:, :3], 0.5)
+
+
+def test_calibration_can_take_whole_labelled_sets(tmp_path):
+    from retrieval.calibrate import set_items
+
+    queries = tmp_path / "q.json"
+    queries.write_text(json.dumps([{"id": "A1", "text": "a bright frame"}, {"id": "A2", "text": "a dog"}]))
+    truth = tmp_path / "t.json"
+    truth.write_text(json.dumps({"queries": [{"id": "A1", "windows": [{"video_id": "V", "start_s": 0.0, "end_s": 1.0}]},
+                                             {"id": "A2", "windows": []}]}))
+    sets = tmp_path / "sets.json"
+    sets.write_text(json.dumps({"sets": [{"name": "A", "queries": str(queries), "truth": str(truth)}]}))
+    items = set_items(sets, ["A"])
+    assert [(i["id"], i["present"]) for i in items] == [("A1", True), ("A2", False)]
+    with pytest.raises(ValueError):
+        set_items(sets, ["B"])

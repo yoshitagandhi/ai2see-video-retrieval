@@ -1,7 +1,7 @@
 """Choose the rejection rule on a calibration set, keeping the newest queries for testing.
 
     python -m retrieval.calibrate --index index_tiles --calibration eval/calibration_queries.json \
-        --extra-queries queries.json --extra-ids Q01-Q13
+        --extra-queries queries.json --extra-ids Q01-Q13 --extra-sets P,R,S,T,U,V
 
 The calibration set is the author's own present/absent queries
 (eval/calibration_queries.json) plus, optionally, official queries from
@@ -14,7 +14,9 @@ and wrong answers are "unwanted", because returning them is a false match.
 For each signal the threshold with the best balanced accuracy is found, and the
 signal that separates wanted from unwanted answers best (ties: widest gap)
 becomes the rule, saved to retrieval/rejection_rule.json, which main.py search
-loads by default. Queries not named in --extra-ids are never read here.
+loads by default. Labelled sets can be added with --extra-sets once they have
+served as untouched tests. Queries not named in --extra-ids or --extra-sets are
+never read here.
 """
 
 from __future__ import annotations
@@ -70,6 +72,22 @@ def official_items(queries_path, truth_path, ids: list[str]) -> list[dict]:
         raise ValueError(f"No query text or label for {missing}")
     return [{"id": query_id, "text": queries[query_id]["text"], "present": bool(truth[query_id]), "windows": truth[query_id]}
             for query_id in ids]
+
+
+def set_items(sets_path, names: list[str]) -> list[dict]:
+    """Every query of the named labelled sets in eval/test_sets.json, with its windows."""
+    if not names:
+        return []
+    entries = {entry["name"]: entry for entry in json.loads(Path(sets_path).read_text(encoding="utf-8"))["sets"]}
+    unknown = [name for name in names if name not in entries]
+    if unknown:
+        raise ValueError(f"Unknown sets {unknown}; known: {sorted(entries)}")
+    items = []
+    for name in names:
+        entry = entries[name]
+        ids = [query["id"] for query in load_queries(entry["queries"])]
+        items += official_items(entry["queries"], entry["truth"], ids)
+    return items
 
 
 def answer_wanted(item: dict, top: dict) -> bool:
@@ -178,6 +196,9 @@ def main() -> int:
     parser.add_argument("--extra-queries", default="queries.json", help="Official queries file, used only for --extra-ids")
     parser.add_argument("--extra-ids", default=None, help="Official query IDs to add to calibration, e.g. Q01-Q13")
     parser.add_argument("--truth", default="eval/ground_truth.json")
+    parser.add_argument("--extra-sets", default=None,
+                        help="Names of labelled sets in --sets-file to add to calibration, e.g. P,R,S,T,U,V")
+    parser.add_argument("--sets-file", default="eval/test_sets.json")
     parser.add_argument("--prompt-mode", choices=PROMPT_MODES, default="caption")
     parser.add_argument("--pooling", choices=POOLING_MODES, default="full")
     parser.add_argument("--route", action="store_true", help="Experimental: calibrate with place routing and a conflict limit")
@@ -199,7 +220,12 @@ def main() -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
-        items = load_calibration(args.calibration) + official_items(args.extra_queries, args.truth, expand_ids(args.extra_ids))
+        extra_sets = [name.strip() for name in args.extra_sets.split(",")] if args.extra_sets else []
+        items = (load_calibration(args.calibration) + official_items(args.extra_queries, args.truth, expand_ids(args.extra_ids))
+                 + set_items(args.sets_file, extra_sets))
+        duplicates = sorted({item["id"] for item in items if [i["id"] for i in items].count(item["id"]) > 1})
+        if duplicates:
+            raise ValueError(f"Calibration IDs appear twice: {duplicates}")
         evidence_index = args.evidence_index or (None if args.no_evidence else default_evidence(args.index))
         word_sets = WORD_SETS if args.words == "both" else (args.words,)
         rule, report = calibrate(args.index, items, args.prompt_mode, args.pooling, args.route,
@@ -210,7 +236,8 @@ def main() -> int:
 
     rule.save(args.out, {"evidence_index": report["evidence_index"], "evidence_pooling": report["evidence_pooling"],
                          "chosen_on": f"{len(items)} calibration items: {args.calibration}"
-                                      + (f" plus {args.extra_ids}" if args.extra_ids else ""),
+                                      + (f" plus {args.extra_ids}" if args.extra_ids else "")
+                                      + (f" plus sets {args.extra_sets}" if args.extra_sets else ""),
                          "calibration": report["word_sets"][rule.words]["best"]})
     if args.report:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)

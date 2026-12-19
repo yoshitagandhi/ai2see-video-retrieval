@@ -35,6 +35,11 @@
       "name": "V",
       "queries": "eval/paraphrase6_queries.json",
       "truth": "eval/paraphrase6_truth.json"
+    },
+    {
+      "name": "W",
+      "queries": "eval/paraphrase7_queries.json",
+      "truth": "eval/paraphrase7_truth.json"
     }
   ]
 }

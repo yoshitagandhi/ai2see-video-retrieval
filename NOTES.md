@@ -881,3 +881,20 @@ snack table, a man mopping the waiting room (answered in the V4 hallway) and a p
 officer by the lockers. Over the five sets that were untouched when first run, the current
 system now makes 32 of 54 right decisions (7/10, 8/10, 3/10, 11/12, 3/12): the rejection of
 absent queries is the least reliable part on new wording (15 of 25 absent queries rejected).
+
+The object check from step 4 was frozen before V existed, so it was also run on V
+(`experiments/stage5_object/`), with the rule fixed beforehand that it is adopted only if it
+makes more right decisions than the current system on U and V together. It made 4/12 on V
+(current 3/12) and 10/12 on U (current 11/12): 14 against 14, so it is not adopted
+(52/84 against 51/84 overall).
+
+### Step 6: refitting the rule on a larger calibration set
+
+Every change since step 2 has landed within one query of the current system on unseen
+sets, and the weakest part, rejecting absent queries on new wording (15 of 25), is fitted on
+33 calibration items with only 13 that should be rejected. The six reworded sets P to V have
+each served once as an untouched test, so they now join the calibration set (97 items),
+and the word set and the object check are chosen there too. The result is judged on a new
+untouched set W (`eval/paraphrase7_*`, six real and eight absent queries, committed before
+the run). Rule fixed beforehand: adopted only if it makes at least as many right decisions
+on W as the current system and no fewer on the official 20; P to V no longer count as tests.

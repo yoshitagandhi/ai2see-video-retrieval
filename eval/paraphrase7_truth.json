@@ -1,0 +1,111 @@
+{
+  "description": "Seventh reworded-query check, written before the rule was refitted on the larger calibration set (own queries, Q01-Q13 and the six earlier reworded sets). Labels for W01-W06 copied from the official query in 'source'; W07-W14 are absent (checked against the 2 s frame sheets of all four clips). Never used to choose or fit anything.",
+  "queries": [
+    {
+      "id": "W01",
+      "source": "Q02",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 13.5,
+          "end_s": 22.5
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "source": "Q03",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 29.0,
+          "end_s": 38.5
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "source": "Q04",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "W04",
+      "source": "Q09",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "W05",
+      "source": "Q07",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "W06",
+      "source": "Q01",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "W07",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "W08",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "W09",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "W10",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "W11",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "W12",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "W13",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "W14",
+      "absent": true,
+      "windows": []
+    }
+  ]
+}

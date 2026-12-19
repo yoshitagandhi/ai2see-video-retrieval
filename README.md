@@ -1,26 +1,23 @@
 # Semantic video retrieval with CLIP (AI2SEE assessment)
 
 Find a moment in a collection of silent videos by describing it in plain English.
-Each video is indexed once: frames are sampled, encoded with OpenAI's CLIP
-(ViT-B/32) and saved to disk. A query is encoded with the same model and the
-single most similar frame across all videos is returned with its video ID and
-timestamp.
+Each video is indexed once: frames are sampled, encoded with OpenAI's CLIP and saved
+to disk. A query is encoded with the same models and the single most similar frame
+across all videos is returned with its video ID and timestamp, or `NOT_FOUND` when the
+frame contradicts the query.
 
-Each frame is also encoded as six overlapping magnified tiles, so small details get
-more of CLIP's 224 px input. A frame's score is the mean of its full-frame score for the
-whole query and its best tile score for the query's target phrase (the words before
-"on", "near", "behind" and similar).
+Two CLIP models share the work. ViT-B/16 encodes each whole frame and picks the best
+frame for a query. ViT-B/32 encodes each frame plus six overlapping magnified tiles and
+checks the query's words at that frame: if removing one word makes the frame match
+better, the frame contradicts the query and the answer is `NOT_FOUND`.
 
-When the best frame contradicts a word of the query (removing that word raises the
-score), the answer is `NOT_FOUND` instead. The threshold was calibrated on separate
-queries (`retrieval/calibrate.py`).
+The rejection threshold was calibrated on separate queries (`retrieval/calibrate.py`).
 
 Results on the supplied clips (four videos, 20 queries, four of them about things that are
-not there, scored against hand-labelled windows in `eval/ground_truth.json`): 11 of 20
-right decisions (8 correct frames, 3 correct NOT_FOUND) against 9 of 20 for the
-checkpoint 2 system, and 4 of 7 against 1 of 7 on the held-out Stage 3 queries.
-Measurements, before/after evidence, a rejected first calibration and the remaining
-failures are in `NOTES.md`.
+not there, scored against hand-labelled windows in `eval/ground_truth.json`): 13 of 20
+right decisions (10 correct frames, 3 correct NOT_FOUND), against 11 of 20 for
+checkpoint 3 (ViT-B/32 alone) and 9 of 20 for the checkpoint 2 system. Measurements,
+before/after evidence, rejected attempts and the remaining failures are in `NOTES.md`.
 
 ![Contact sheet](contact_sheet.jpg)
 
@@ -34,11 +31,12 @@ conda activate ai2see
 pip install -r requirements.txt
 ```
 
-The first run downloads the CLIP weights (605 MB) from Hugging Face
-(`timm/vit_base_patch32_clip_224.openai`, revision
-`a6f597a30f7b82c51704746581f9a4e41421e878`) into the local cache. The index manifest
-records that revision and the file's SHA-256, and search warns if the weights loaded
-later differ. A GPU is used automatically when PyTorch can see one; otherwise
+The first run downloads two sets of CLIP weights from Hugging Face into the local cache:
+ViT-B/16 (599 MB, `timm/vit_base_patch16_clip_224.openai`, revision
+`977e3dd0ec55ab8da155f2fbeb6b5f54948b6e3d`) and ViT-B/32 (605 MB,
+`timm/vit_base_patch32_clip_224.openai`, revision
+`a6f597a30f7b82c51704746581f9a4e41421e878`). Each index manifest records its revision and
+the file's SHA-256, and search warns if the weights loaded later differ. A GPU is used automatically when PyTorch can see one; otherwise
 everything runs on the CPU.
 
 ## Usage
@@ -56,16 +54,20 @@ Optional flags:
 |---|---|---|---|
 | index | `--fps` | 2.0 | frames sampled per second of video |
 | index | `--batch-size` | 16 | frames per CLIP forward pass |
-| index | `--model` / `--pretrained` | `ViT-B-32-quickgelu` / `openai` | open_clip model and weights |
+| index | `--model` / `--pretrained` | `ViT-B-16-quickgelu` / `openai` | open_clip model that ranks frames, and its weights |
 | index | `--device` | auto | `cpu` or `cuda` |
 | index | `--resize-mode` | `letterbox` | how frames are made square: `letterbox`, `squash` or `crop` |
-| index | `--tiles` | `2x3` | extra overlapping square tiles per frame (rows x columns), or `none` |
+| index | `--tiles` | `none` | extra overlapping square tiles per frame for the ranking model (rows x columns) |
+| index | `--evidence-model` / `--evidence-tiles` | `ViT-B-32-quickgelu` / `2x3` | model and tiles of the evidence index saved in `OUT/evidence` |
+| index | `--no-evidence` | off | build only the ranking index |
 | search | `--prompt-mode` | `caption` | `raw` sends the query as written; `caption` drops a leading "Find/Show" and prefixes "a photo of" |
 | search | `--details` | none | JSON with the top-5 frames per query, weights check and warm query latency |
 | search | `--latency-rounds` | 5 | times each query is re-run for the p50/p95 latency |
-| search | `--pooling` | `focus` | how a frame's view scores become one score: `full` (full frame only), `max` (best view), `mix` (mean of full frame and best tile) or `focus` (like `mix`, but tiles are scored against the query's target phrase) |
+| search | `--pooling` | `full` | how a frame's view scores become one score: `full` (full frame only), `max` (best view), `mix` (mean of full frame and best tile) or `focus` (like `mix`, but tiles are scored against the query's target phrase) |
 
 | search | `--reject-rule` | `retrieval/rejection_rule.json` | calibrated NOT_FOUND rule |
+| search | `--evidence-index` / `--evidence-pooling` | `INDEX/evidence` / `focus` | index and pooling whose model checks the query words |
+| search | `--no-evidence` | off | check the words with the ranking model itself |
 | search | `--no-reject` | off | always answer FOUND, as in checkpoints 1 and 2 |
 | search | `--route` | off | experimental place routing; needs a rule calibrated with `python -m retrieval.calibrate --route` (see NOTES.md) |
 
@@ -86,10 +88,15 @@ python -m pytest -q tests
 one run; `--sheet-query Q06 --videos videos` also draws that query's top five frames for
 every setting, to compare the same evidence before and after a change.
 
-`--tiles none --pooling full` reproduces the Checkpoint 1 baseline. Tiles make indexing
-about 4.7x slower (176 s instead of 38 s for four one-minute clips on a laptop CPU), and
-`focus` pooling raises warm query latency from about 44 ms to about 69 ms (p50), because
-each query is encoded with and without its context.
+Earlier setups stay reproducible: `--model ViT-B-32-quickgelu --tiles none --no-evidence`
+with `search --pooling full --no-reject` is the Checkpoint 1 baseline, and
+`--model ViT-B-32-quickgelu --tiles 2x3 --no-evidence` with `search --pooling focus
+--no-evidence` and the checkpoint 3 rule (`experiments/stage3_rejection/rejection_rule.json`)
+is checkpoint 3.
+
+Cost on a laptop CPU for four one-minute clips: indexing 255 s in total (ViT-B/16 90 s,
+ViT-B/32 with tiles 162 s, model loads 4 s); warm query latency 43 ms (p50) for ranking,
+and 11.8 s for all 20 queries with the word check (about 0.6 s per query).
 
 ## Output format
 
@@ -113,18 +120,19 @@ each query is encoded with and without its context.
    frame of each 0.5 s slot is kept (2 fps). Timestamps come from the decoder clock,
    so variable frame rate files are handled; `frame_index / fps` is kept as a cross-check.
 2. **Preprocessing and encoding** (`retrieval/encoder.py`): each frame is letterboxed
-   into a square (padded with CLIP's mean colour) so the whole 16:9 frame is seen, and
-   cut into six overlapping 720 px tiles (2 x 3); all seven views are encoded with CLIP.
+   into a square (padded with CLIP's mean colour) so the whole 16:9 frame is seen. ViT-B/16
+   encodes the whole frame; ViT-B/32 encodes it plus six overlapping 720 px tiles (2 x 3).
    Embeddings are L2-normalised.
-3. **Index** (`retrieval/index_store.py`): `embeddings.npy` (N frames x 7 views x 512 float32),
-   `frames.json` (video ID, frame index and time for each row) and `manifest.json`
-   (model identifiers, sampling settings, timings, index size).
+3. **Index** (`retrieval/index_store.py`): per model, `embeddings.npy` (N frames x views x
+   512 float32), `frames.json` (video ID, frame index and time for each row) and
+   `manifest.json` (model identifiers, weights fingerprint, sampling settings, timings,
+   index size). The ViT-B/32 index sits in `evidence/` inside the main index.
 4. **Search** (`retrieval/search.py`): queries are encoded in one batch, scored against
-   every view of every frame, the view scores are pooled into one score per frame, and the
-   highest-scoring frame wins.
-5. **Rejection** (`retrieval/rejection.py`): each content word is removed in turn and the
-   best frame re-scored; if removing a word raises the score by more than the calibrated
-   0.014, the frame contradicts the query and the answer is `NOT_FOUND`.
+   every frame with ViT-B/16, and the highest-scoring frame wins.
+5. **Rejection** (`retrieval/rejection.py`): at that frame, ViT-B/32 scores the query with
+   each content word removed in turn (words in an "after/before" clause are skipped); if
+   removing a word raises the score by more than the calibrated 0.012, the frame
+   contradicts the query and the answer is `NOT_FOUND`.
 6. **Contact sheet** (`retrieval/contact_sheet.py`): re-reads each answer's frame from
    the video on the same clock, which also checks the timestamp.
 7. **Evaluation** (`retrieval/evaluate.py`, `retrieval/check_answers.py`,
@@ -148,11 +156,14 @@ experiments/stage2_baseline frozen Checkpoint 1 code on four videos, before any 
 experiments/stage2_tiles    tiled index: evaluation, Q06 evidence sheet and probes
 experiments/stage3_baseline frozen checkpoint 2 code on 20 queries, before any Stage 3 change
 experiments/stage3_rejection calibration, answers, comparison and contact sheet (v1_own_set_only: rejected first attempt)
+experiments/stage3_routing  place routing experiment (not adopted)
+experiments/model_b16       ViT-B/16 ranking evaluation and the two-model trials
+experiments/stage3_two_models  the default two-model run: calibration, answers, comparison
 docs/what_clip_sees.png     frames after letterboxing, as CLIP receives them
 NOTES.md  AGENT_LOG.md  CHANGELOG.md
 ```
 
-The original videos and the generated `index/` folder are not committed.
+The original videos and the generated index folders are not committed.
 
 ## Credits
 

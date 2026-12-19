@@ -1,0 +1,63 @@
+{
+  "ours": {
+    "all": {
+      "counts": {
+        "correct": 2,
+        "wrong_location": 0,
+        "missed": 3,
+        "false_match": 2,
+        "correct_reject": 3,
+        "right_decisions": 5,
+        "queries": 10
+      },
+      "per_query": {
+        "P01": "correct",
+        "P02": "missed",
+        "P03": "missed",
+        "P04": "correct",
+        "P05": "missed",
+        "P06": "correct_reject",
+        "P07": "correct_reject",
+        "P08": "false_match",
+        "P09": "correct_reject",
+        "P10": "false_match"
+      }
+    },
+    "present": {
+      "counts": {
+        "correct": 2,
+        "wrong_location": 0,
+        "missed": 3,
+        "false_match": 0,
+        "correct_reject": 0,
+        "right_decisions": 2,
+        "queries": 5
+      },
+      "per_query": {
+        "P01": "correct",
+        "P02": "missed",
+        "P03": "missed",
+        "P04": "correct",
+        "P05": "missed"
+      }
+    },
+    "absent": {
+      "counts": {
+        "correct": 0,
+        "wrong_location": 0,
+        "missed": 0,
+        "false_match": 2,
+        "correct_reject": 3,
+        "right_decisions": 3,
+        "queries": 5
+      },
+      "per_query": {
+        "P06": "correct_reject",
+        "P07": "correct_reject",
+        "P08": "false_match",
+        "P09": "correct_reject",
+        "P10": "false_match"
+      }
+    }
+  }
+}

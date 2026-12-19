@@ -21,7 +21,7 @@ from retrieval.encoder import letterbox, parse_tiles, tile_boxes, tile_overlap, 
 from retrieval.evaluate import score_query, summarise
 from retrieval.index_store import FrameIndex, build_index, load_index, save_index
 from retrieval.rejection import RejectionRule, choose_threshold, content_words
-from retrieval.search import Searcher, load_queries, split_place, target_phrase, to_prompt
+from retrieval.search import Searcher, check_same_frames, load_queries, split_place, target_phrase, to_prompt
 from retrieval.video import list_videos, sample_frames
 
 FPS = 10
@@ -399,3 +399,21 @@ def test_routing_searches_the_named_place_and_flags_an_object_seen_elsewhere():
     rule = RejectionRule("top_score", -1.0, "raw", "full", True, 0.1)
     rejected, _ = Searcher(index, SceneEncoder(), "raw", "full", routing=True).search(query, rule=rule)
     assert rejected[0] == {"id": "q", "status": "NOT_FOUND"}
+
+
+def test_a_second_model_can_check_the_words_at_the_chosen_frame():
+    """One index picks the frame, a second index over the same frames runs the word test."""
+    frames = [{"video_id": "V2", "frame_index": 0, "time_s": 0.0}, {"video_id": "V2", "frame_index": 15, "time_s": 0.5}]
+    manifest = {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}}
+    ranking = FrameIndex(np.array([[[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]]], np.float32), frames, manifest)
+    white_bus = np.array([[[0.0, 1.0, 1.0, 0.0]], [[0.0, 1.0, 1.0, 0.0]]], np.float32) / np.sqrt(2)
+    checking = FrameIndex(white_bus, frames, manifest)
+    rule = RejectionRule("min_support", 0.0, "raw", "full")
+    picker = Searcher(ranking, FakeEncoder(), "raw", "full")
+    checker = Searcher(checking, WordEncoder(), "raw", "full")
+    answers, details = picker.search([{"id": "q", "text": "a bright yellow bus"}], rule=rule, evidence=checker)
+    assert answers[0] == {"id": "q", "status": "NOT_FOUND"}
+    assert details[0]["evidence"]["weakest_word"] == "yellow"
+    shifted = FrameIndex(white_bus, [frames[1], frames[0]], manifest)
+    with pytest.raises(ValueError):
+        check_same_frames(ranking, shifted)

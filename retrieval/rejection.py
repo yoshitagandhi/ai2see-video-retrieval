@@ -108,8 +108,14 @@ class RejectionRule:
         Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
-def evidence_features(searcher: Searcher, text: str, scores: np.ndarray) -> dict:
-    """Signals for one query, given its pooled scores over every frame."""
+def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker: Searcher | None = None) -> dict:
+    """Signals for one query, given its pooled scores over every frame.
+
+    top_score and peak_z come from the scores that chose the frame; the
+    leave-one-word-out test runs on checker (default: the same searcher), which
+    must index the same frames in the same order.
+    """
+    checker = checker or searcher
     best_row = int(np.argmax(scores))
     finite = scores[np.isfinite(scores)]
     spread = float(finite.std())
@@ -124,8 +130,8 @@ def evidence_features(searcher: Searcher, text: str, scores: np.ndarray) -> dict
     words = content_words(text)
     if not words:
         return features
-    one_frame = FrameIndex(searcher.index.embeddings[best_row:best_row + 1], [searcher.index.frames[best_row]], searcher.index.manifest)
-    probe = Searcher(one_frame, searcher.encoder, searcher.prompt_mode, searcher.pooling)
+    one_frame = FrameIndex(checker.index.embeddings[best_row:best_row + 1], [checker.index.frames[best_row]], checker.index.manifest)
+    probe = Searcher(one_frame, checker.encoder, checker.prompt_mode, checker.pooling)
     frame_scores = probe.score([text] + [drop_word(text, word) for word in words])[:, 0]
     support = {word: round(float(frame_scores[0] - value), 5) for word, value in zip(words, frame_scores[1:])}
     weakest = min(support, key=support.get)

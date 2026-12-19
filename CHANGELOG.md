@@ -4,6 +4,16 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## After checkpoint 3 (2026-12-19)
 
+- Two models by default. `main.py index` builds a CLIP ViT-B/16 index of full frames (ranks
+  frames) and a ViT-B/32 index with 2x3 tiles in `OUT/evidence` (checks the query words for
+  NOT_FOUND); `main.py search` uses `--pooling full` and the evidence index automatically.
+  13/20 right decisions against 11/20 for checkpoint 3; ranking hit@1 12/16 against 9/16;
+  warm query p50 43.3 ms against 68.9 ms; indexing 255 s against 178 s. A clean rebuild with
+  the default commands reproduced the rule and the answers byte for byte.
+- Rule recalibrated for the two-model setup: `min_support < -0.01187` (calibration 0.785).
+- New flags: `--evidence-model`, `--evidence-tiles`, `--no-evidence` (index);
+  `--evidence-index`, `--evidence-pooling`, `--no-evidence` (search, calibrate). A run refuses
+  two indexes whose frames differ. Test for the two-model word check (23 tests).
 - Experimental `--route` for search and calibrate: a query that names a place is searched
   inside the clip that best matches the place phrase, and rejected when its target is
   clearly stronger elsewhere. 11/20 like checkpoint 3 (fixes Q05, Q14; loses Q16, Q18), so it

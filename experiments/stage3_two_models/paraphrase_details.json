@@ -1,0 +1,590 @@
+{
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "views_per_frame": 1,
+  "weights_check": "match",
+  "model_load_s": 3.872,
+  "routing": false,
+  "evidence_index": {
+    "path": "index_v2\\evidence",
+    "pooling": "focus",
+    "model": "ViT-B-32-quickgelu"
+  },
+  "rejection_rule": {
+    "path": "C:\\Users\\Yoshita\\Downloads\\Documents\\ai2see-video-retrieval\\retrieval\\rejection_rule.json",
+    "feature": "min_support",
+    "threshold": -0.01187,
+    "max_conflict_gap": null
+  },
+  "search_all_queries_s": 3.822,
+  "not_found": 6,
+  "warm_query_latency": {
+    "queries_timed": 50,
+    "rounds": 5,
+    "p50_ms": 46.13,
+    "p95_ms": 70.6,
+    "mean_ms": 50.43,
+    "max_ms": 91.8,
+    "batch_ms_per_query": 35.68,
+    "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
+  },
+  "frames_searched": 480,
+  "view_note": "view 0 is the full frame; views 1 and up are tiles, row by row from the top left",
+  "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+  "queries": [
+    {
+      "id": "P01",
+      "text": "Show a white coach bus driving across the front of the parking lot.",
+      "prompt": "a photo of a white coach bus driving across the front of the parking lot",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 15.0,
+          "score": 0.3276,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.0,
+          "score": 0.3273,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 14.5,
+          "score": 0.3258,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.5,
+          "score": 0.3256,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 17.5,
+          "score": 0.3215,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.32764220237731934,
+        "peak_z": 3.105954170227051,
+        "min_support": -0.0041,
+        "mean_support": 0.00761,
+        "weakest_word": "front",
+        "word_support": {
+          "white": -0.00258,
+          "coach": -0.00125,
+          "bus": 0.01813,
+          "driving": 0.01096,
+          "front": -0.0041,
+          "parking": 0.01461,
+          "lot": 0.01747
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "P02",
+      "text": "Find a backpack with a camouflage print lying on a bench.",
+      "prompt": "a photo of a backpack with a camouflage print lying on a bench",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 43.0,
+          "score": 0.2036,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 44.0,
+          "score": 0.2028,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 59.0,
+          "score": 0.2021,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 58.0,
+          "score": 0.2018,
+          "view": 0
+        },
+        {
+          "video_id": "V1",
+          "time_s": 52.0,
+          "score": 0.2016,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.20363953709602356,
+        "peak_z": 1.6463958024978638,
+        "min_support": -0.01328,
+        "mean_support": -0.00373,
+        "weakest_word": "bench",
+        "word_support": {
+          "backpack": -0.00543,
+          "camouflage": 0.00034,
+          "print": -0.00096,
+          "lying": 0.0007,
+          "bench": -0.01328
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "P03",
+      "text": "Find the bags of orange chips on a table by the lockers.",
+      "prompt": "a photo of the bags of orange chips on a table by the lockers",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 16.0,
+          "score": 0.2561,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 16.5,
+          "score": 0.2559,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 17.5,
+          "score": 0.2554,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 15.5,
+          "score": 0.2548,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 12.0,
+          "score": 0.2531,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.25612694025039673,
+        "peak_z": 2.237020254135132,
+        "min_support": -0.01393,
+        "mean_support": -0.00241,
+        "weakest_word": "table",
+        "word_support": {
+          "bags": 0.00311,
+          "orange": -0.0096,
+          "chips": -0.01122,
+          "table": -0.01393,
+          "lockers": 0.01959
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "P04",
+      "text": "Show a small red hydrant standing on the grass by the parked cars.",
+      "prompt": "a photo of a small red hydrant standing on the grass by the parked cars",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 30.0,
+          "score": 0.2671,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 55.5,
+          "score": 0.2656,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.5,
+          "score": 0.2648,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 57.0,
+          "score": 0.2647,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 53.5,
+          "score": 0.2646,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.2670804560184479,
+        "peak_z": 1.9373353719711304,
+        "min_support": -0.00506,
+        "mean_support": 0.00098,
+        "weakest_word": "red",
+        "word_support": {
+          "small": 0.00226,
+          "red": -0.00506,
+          "hydrant": -0.00301,
+          "standing": -0.00238,
+          "grass": 0.00627,
+          "parked": -0.0026,
+          "cars": 0.01137
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "P05",
+      "text": "Find a person with a high bun leaning down over a bag on the floor.",
+      "prompt": "a photo of a person with a high bun leaning down over a bag on the floor",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 34.0,
+          "score": 0.2528,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 27.0,
+          "score": 0.2495,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 57.0,
+          "score": 0.2492,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 27.5,
+          "score": 0.249,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 16.0,
+          "score": 0.2488,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.25276246666908264,
+        "peak_z": 1.882952332496643,
+        "min_support": -0.02995,
+        "mean_support": -0.00741,
+        "weakest_word": "bun",
+        "word_support": {
+          "person": 0.00039,
+          "high": -0.01111,
+          "bun": -0.02995,
+          "leaning": -0.00156,
+          "down": -0.00385,
+          "bag": -0.0095,
+          "floor": 0.00369
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "P06",
+      "text": "Find a yellow school bus passing the parked cars.",
+      "prompt": "a photo of a yellow school bus passing the parked cars",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 15.0,
+          "score": 0.3129,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 14.0,
+          "score": 0.3108,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.5,
+          "score": 0.3091,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 13.5,
+          "score": 0.308,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.0,
+          "score": 0.306,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.31294670701026917,
+        "peak_z": 2.1763370037078857,
+        "min_support": -0.01924,
+        "mean_support": 0.00248,
+        "weakest_word": "yellow",
+        "word_support": {
+          "yellow": -0.01924,
+          "school": 0.00586,
+          "bus": 0.0047,
+          "passing": 0.01354,
+          "parked": 0.00647,
+          "cars": 0.00356
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "P07",
+      "text": "Show someone riding a bike on the gym floor.",
+      "prompt": "a photo of someone riding a bike on the gym floor",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 52.5,
+          "score": 0.2686,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 53.0,
+          "score": 0.2678,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 52.0,
+          "score": 0.2628,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 50.5,
+          "score": 0.2627,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 46.0,
+          "score": 0.2609,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.26858407258987427,
+        "peak_z": 2.160404682159424,
+        "min_support": -0.01304,
+        "mean_support": 0.01011,
+        "weakest_word": "bike",
+        "word_support": {
+          "riding": 0.01323,
+          "bike": -0.01304,
+          "gym": 0.02338,
+          "floor": 0.01689
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "P08",
+      "text": "Find a red bike next to the pink bench.",
+      "prompt": "a photo of a red bike next to the pink bench",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 31.5,
+          "score": 0.2062,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 32.0,
+          "score": 0.2051,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 34.0,
+          "score": 0.2047,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 30.5,
+          "score": 0.2045,
+          "view": 0
+        },
+        {
+          "video_id": "V2",
+          "time_s": 35.5,
+          "score": 0.2044,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.20618699491024017,
+        "peak_z": 4.496654033660889,
+        "min_support": -0.01029,
+        "mean_support": -0.00497,
+        "weakest_word": "bench",
+        "word_support": {
+          "red": -0.01028,
+          "bike": 0.01046,
+          "pink": -0.00976,
+          "bench": -0.01029
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    },
+    {
+      "id": "P09",
+      "text": "Find a man in a yellow helmet walking past the lockers.",
+      "prompt": "a photo of a man in a yellow helmet walking past the lockers",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V4",
+          "time_s": 16.0,
+          "score": 0.2847,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 39.0,
+          "score": 0.2844,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 4.5,
+          "score": 0.2838,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 15.5,
+          "score": 0.2831,
+          "view": 0
+        },
+        {
+          "video_id": "V4",
+          "time_s": 56.0,
+          "score": 0.2827,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.2846647799015045,
+        "peak_z": 1.556901216506958,
+        "min_support": -0.01451,
+        "mean_support": 0.01528,
+        "weakest_word": "yellow",
+        "word_support": {
+          "man": -0.00191,
+          "yellow": -0.01451,
+          "helmet": -0.00265,
+          "walking": 0.02728,
+          "lockers": 0.06821
+        },
+        "conflict_gap": null,
+        "accepted": false
+      }
+    },
+    {
+      "id": "P10",
+      "text": "Show a dog running across the gym floor.",
+      "prompt": "a photo of a dog running across the gym floor",
+      "tile_prompt": null,
+      "top": [
+        {
+          "video_id": "V3",
+          "time_s": 53.0,
+          "score": 0.3076,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 52.5,
+          "score": 0.3076,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 50.0,
+          "score": 0.3065,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 49.5,
+          "score": 0.306,
+          "view": 0
+        },
+        {
+          "video_id": "V3",
+          "time_s": 52.0,
+          "score": 0.3051,
+          "view": 0
+        }
+      ],
+      "place": null,
+      "evidence": {
+        "top_score": 0.3076172471046448,
+        "peak_z": 1.9009006023406982,
+        "min_support": -0.00167,
+        "mean_support": 0.01533,
+        "weakest_word": "dog",
+        "word_support": {
+          "dog": -0.00167,
+          "running": 0.0071,
+          "gym": 0.0555,
+          "floor": 0.00041
+        },
+        "conflict_gap": null,
+        "accepted": true
+      }
+    }
+  ]
+}

@@ -216,12 +216,15 @@ class Searcher:
             record["view"] = int(view)
         return record
 
-    def search(self, queries: list[dict], top_k: int = 5, rule=None) -> tuple[list[dict], list[dict]]:
+    def search(self, queries: list[dict], top_k: int = 5, rule=None, evidence: "Searcher | None" = None) -> tuple[list[dict], list[dict]]:
         """Return the answers in input order, plus top-k details for analysis.
 
         With a rejection rule (retrieval.rejection.RejectionRule), each query's
         evidence signals are measured at its best frame and the answer becomes
-        {"id", "status": "NOT_FOUND"} when the rule does not accept them.
+        {"id", "status": "NOT_FOUND"} when the rule does not accept them. The word
+        evidence can come from a second searcher over the same frames (for example
+        a different CLIP model): this searcher picks the frame, the other one
+        checks the words at that frame.
         """
         if not queries:
             return [], []
@@ -234,16 +237,16 @@ class Searcher:
         for query, row_scores, row_views, place in zip(queries, scores, views, places):
             ranked = np.argsort(-row_scores, kind="stable")[:min(top_k, int(np.isfinite(row_scores).sum()))]
             best = self.frame_record(int(ranked[0]), row_scores[ranked[0]])
-            evidence = None
+            found = None
             if rule is None:
                 answers.append({"id": query["id"], "status": "FOUND", **best})
             else:
                 from retrieval.rejection import evidence_features
 
-                evidence = evidence_features(self, query["text"], row_scores)
-                evidence["conflict_gap"] = place["conflict_gap"] if place else None
-                evidence["accepted"] = rule.accepts(evidence)
-                if evidence["accepted"]:
+                found = evidence_features(self, query["text"], row_scores, evidence)
+                found["conflict_gap"] = place["conflict_gap"] if place else None
+                found["accepted"] = rule.accepts(found)
+                if found["accepted"]:
                     answers.append({"id": query["id"], "status": "FOUND", **best})
                 else:
                     answers.append({"id": query["id"], "status": "NOT_FOUND"})
@@ -254,7 +257,7 @@ class Searcher:
                 "tile_prompt": to_prompt(target_phrase(query["text"]), self.prompt_mode) if self.pooling == "focus" else None,
                 "top": [self.frame_record(int(row), row_scores[row], row_views[row]) for row in ranked],
                 "place": place,
-                "evidence": evidence,
+                "evidence": found,
             })
         return answers, details
 
@@ -289,6 +292,24 @@ class Searcher:
         }
 
 
+EVIDENCE_SUBFOLDER = "evidence"
+
+
+def default_evidence(index_dir) -> Path | None:
+    """The evidence index saved inside a search index by main.py index, if there is one."""
+    folder = Path(index_dir) / EVIDENCE_SUBFOLDER
+    return folder if (folder / "manifest.json").exists() else None
+
+
+def check_same_frames(first: FrameIndex, second: FrameIndex) -> None:
+    """Raise unless two indexes hold the same frames in the same order."""
+    keys_a = [(frame["video_id"], round(float(frame["time_s"]), 3)) for frame in first.frames]
+    keys_b = [(frame["video_id"], round(float(frame["time_s"]), 3)) for frame in second.frames]
+    if keys_a != keys_b:
+        raise ValueError("The evidence index does not hold the same frames as the search index; "
+                         "build both from the same videos with the same --fps")
+
+
 def check_weights(manifest_encoder: dict, encoder) -> str:
     """Compare the weights revision recorded in the index with the one loaded now."""
     from retrieval.encoder import weights_identity
@@ -306,6 +327,7 @@ def check_weights(manifest_encoder: dict, encoder) -> str:
 def run_search(
     index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
     latency_rounds: int = 5, pooling: str = "full", rule_path=None, routing: bool = False,
+    evidence_index=None, evidence_pooling: str = "focus",
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -323,12 +345,23 @@ def run_search(
         from retrieval.rejection import RejectionRule
 
         rule = RejectionRule.load(rule_path)
+        calibrated_with = json.loads(Path(rule_path).read_text(encoding="utf-8")).get("evidence_index")
+        if bool(calibrated_with) != bool(evidence_index):
+            logger.warning("Rejection rule was calibrated with evidence index %s but search uses %s",
+                           calibrated_with, evidence_index)
         if (rule.prompt_mode, rule.pooling, rule.routing) != (prompt_mode, pooling, routing):
             logger.warning("Rejection rule was calibrated with %s/%s/routing=%s but search uses %s/%s/routing=%s",
                            rule.prompt_mode, rule.pooling, rule.routing, prompt_mode, pooling, routing)
     searcher = Searcher(index, encoder, prompt_mode, pooling, routing)
+    evidence = None
+    if evidence_index and rule is not None:
+        second = load_index(evidence_index)
+        check_same_frames(index, second)
+        second_encoder = ClipEncoder(second.manifest["encoder"]["model_name"], second.manifest["encoder"]["pretrained"])
+        evidence = Searcher(second, second_encoder, prompt_mode, evidence_pooling)
+        load_seconds = time.perf_counter() - start
     start = time.perf_counter()
-    answers, details = searcher.search(queries, rule=rule)
+    answers, details = searcher.search(queries, rule=rule, evidence=evidence)
     search_seconds = time.perf_counter() - start
 
     Path(out_path).write_text(json.dumps(answers, indent=2), encoding="utf-8")
@@ -342,6 +375,8 @@ def run_search(
             "weights_check": weights_check,
             "model_load_s": round(load_seconds, 3),
             "routing": routing,
+            "evidence_index": None if evidence is None else {"path": str(evidence_index), "pooling": evidence_pooling,
+                                                             "model": evidence.encoder.model_name},
             "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,
                                                          "threshold": rule.threshold,
                                                          "max_conflict_gap": rule.max_conflict_gap},

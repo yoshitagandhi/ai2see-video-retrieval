@@ -29,7 +29,7 @@ import numpy as np
 
 from retrieval.index_store import load_index
 from retrieval.rejection import DEFAULT_RULE_PATH, FEATURES, RejectionRule, choose_rule, choose_threshold, evidence_features
-from retrieval.search import POOLING_MODES, PROMPT_MODES, Searcher, load_queries
+from retrieval.search import POOLING_MODES, PROMPT_MODES, Searcher, check_same_frames, default_evidence, load_queries
 
 logger = logging.getLogger(__name__)
 
@@ -82,13 +82,19 @@ def answer_wanted(item: dict, top: dict) -> bool:
 
 
 def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", pooling: str = "focus",
-              routing: bool = False) -> tuple[RejectionRule, dict]:
+              routing: bool = False, evidence_index=None, evidence_pooling: str = "focus") -> tuple[RejectionRule, dict]:
     """Measure every signal on the calibration items and pick the rule."""
     from retrieval.encoder import ClipEncoder
 
     index = load_index(index_dir)
     encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
     searcher = Searcher(index, encoder, prompt_mode, pooling, routing)
+    checker = None
+    if evidence_index:
+        second = load_index(evidence_index)
+        check_same_frames(index, second)
+        second_encoder = ClipEncoder(second.manifest["encoder"]["model_name"], second.manifest["encoder"]["pretrained"])
+        checker = Searcher(second, second_encoder, prompt_mode, evidence_pooling)
     texts = [item["text"] for item in items]
     scores = searcher.score(texts)
     places = [None] * len(items)
@@ -97,7 +103,7 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
 
     rows = []
     for item, row_scores, place in zip(items, scores, places):
-        features = evidence_features(searcher, item["text"], row_scores)
+        features = evidence_features(searcher, item["text"], row_scores, checker)
         top = index.frames[int(np.argmax(row_scores))]
         rows.append({
             "id": item["id"], "present": item["present"], "wanted": answer_wanted(item, top), "text": item["text"],
@@ -123,6 +129,8 @@ def calibrate(index_dir, items: list[dict], prompt_mode: str = "caption", poolin
         "prompt_mode": prompt_mode,
         "pooling": pooling,
         "routing": routing,
+        "evidence_index": str(evidence_index) if evidence_index else None,
+        "evidence_pooling": evidence_pooling if evidence_index else None,
         "combined_rule": combined,
         "calibration_ids": [row["id"] for row in rows],
         "wanted_answers": sum(wanted),
@@ -143,8 +151,12 @@ def main() -> int:
     parser.add_argument("--extra-ids", default=None, help="Official query IDs to add to calibration, e.g. Q01-Q13")
     parser.add_argument("--truth", default="eval/ground_truth.json")
     parser.add_argument("--prompt-mode", choices=PROMPT_MODES, default="caption")
-    parser.add_argument("--pooling", choices=POOLING_MODES, default="focus")
+    parser.add_argument("--pooling", choices=POOLING_MODES, default="full")
     parser.add_argument("--route", action="store_true", help="Experimental: calibrate with place routing and a conflict limit")
+    parser.add_argument("--evidence-index", default=None,
+                        help="Index over the same frames whose model checks the words; default INDEX/evidence when it exists")
+    parser.add_argument("--no-evidence", action="store_true", help="Check the words with the search model itself")
+    parser.add_argument("--evidence-pooling", choices=POOLING_MODES, default="focus")
     parser.add_argument("--out", default=str(DEFAULT_RULE_PATH), help="Where to save the chosen rule")
     parser.add_argument("--report", default=None, help="Optional JSON with every item's signals")
     args = parser.parse_args()
@@ -152,12 +164,15 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
         items = load_calibration(args.calibration) + official_items(args.extra_queries, args.truth, expand_ids(args.extra_ids))
-        rule, report = calibrate(args.index, items, args.prompt_mode, args.pooling, args.route)
+        evidence_index = args.evidence_index or (None if args.no_evidence else default_evidence(args.index))
+        rule, report = calibrate(args.index, items, args.prompt_mode, args.pooling, args.route,
+                                 evidence_index, args.evidence_pooling)
     except (FileNotFoundError, ValueError, KeyError) as error:
         logger.error("%s", error)
         return 1
 
-    rule.save(args.out, {"chosen_on": f"{len(items)} calibration items: {args.calibration}"
+    rule.save(args.out, {"evidence_index": report["evidence_index"], "evidence_pooling": report["evidence_pooling"],
+                         "chosen_on": f"{len(items)} calibration items: {args.calibration}"
                                       + (f" plus {args.extra_ids}" if args.extra_ids else ""),
                          "calibration": report["combined_rule"] or report["per_feature"][rule.feature]})
     if args.report:

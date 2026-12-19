@@ -604,3 +604,86 @@ clips scored higher than the target. With ViT-B/32 the place words do not separa
 scenes well enough, so routing stays off by default; checkpoint 3's rule remains the default
 (`retrieval/rejection_rule.json`), and the routed rule is kept in
 `experiments/stage3_routing/rejection_rule.json`.
+
+### After the checkpoint 3 commit: a stronger model picks the frame, B/32 checks the words
+
+Most remaining errors were wrong frames, not wrong rejections, so the next change was the
+model. CLIP ViT-B/16 (OpenAI weights, `timm/vit_base_patch16_clip_224.openai`, revision
+977e3dd0ec55ab8da155f2fbeb6b5f54948b6e3d, 598,516,980 bytes, SHA-256 4b869929...) splits a
+224 px image into 196 patches instead of 49, so small objects and people cover more patches.
+
+**Ranking** (`retrieval/evaluate.py`, the 16 queries with a visible answer,
+`experiments/model_b16/evaluation.json`):
+
+| Model and pooling | hit@1 | hit@5 | MRR | Min margin |
+|---|---|---|---|---|
+| B/32 + tiles, `full` | 7/16 | 9/16 | 0.489 | -0.034 |
+| B/32 + tiles, `focus` (checkpoint 3) | 9/16 | 9/16 | 0.575 | -0.035 |
+| **B/16, `full` (full frame only)** | **12/16** | **13/16** | **0.784** | -0.010 |
+| B/16 + tiles, `focus` | 8/16 | 10/16 | 0.548 | -0.026 |
+
+B/16 on the whole frame ranks a correct frame first for Q01 to Q11 and Q17; it misses Q12
+(rank 4), Q13 (48), Q15 (8) and Q19 (7). Tiles and `focus` pooling, which helped B/32, make
+B/16 worse, so B/16 needs no tiles. The pooling was chosen on these same 16 queries.
+
+**Rejection with B/16 alone does not work.** On the 33 calibration items no signal beats
+answering everything by more than one item (best balanced accuracy 0.587); the rule
+calibration chose (`top_score < 0.2906`) rejected 14 of 20 queries (5/20 right,
+`experiments/model_b16/answers_full.json`). B/32's word test separated much better (0.704).
+
+**So the two models are combined.** B/16 picks the frame; B/32 runs the leave-one-word-out
+test at that same frame (both indexes sample the same 480 frames; `check_same_frames`
+refuses to run if they differ). Two versions of the B/32 check were compared, with the
+choice fixed before looking at the results: the higher calibration score wins, the cheaper
+one on a near tie.
+
+| B/32 check | Calibration (33 items) | Rule | Right decisions on all 20 |
+|---|---|---|---|
+| **with tiles (`focus`)** | **0.785** (16/20 kept, 10/13 rejected) | `min_support < -0.01187` | **13/20** |
+| full frame only | 0.687 (9/20 kept, 12/13 rejected) | `min_support < -0.00933` | 8/20 |
+
+| Subset | Checkpoint 3 | Two models |
+|---|---|---|
+| Q01 to Q13 | 7/13 | 10/13 |
+| Q14 to Q20 | 4/7 | 3/7 |
+| All 20 | 11/20 (8 correct, 5 wrong place, 1 false match) | 13/20 (10 correct, 3 wrong place, 1 false match) |
+
+Per query against checkpoint 3: Q01, Q08, Q10, Q11 become correct (B/16 finds the waiting
+room, the gym's dispensers, the red top and the person bending over a bag). Q12 and Q19 are
+lost to wrong times (V3 53.0 s, outside 43 to 47 s; V4 23.0 s, before the exchange). Q17 is
+lost to a rejection: B/16 finds the handbag in V1 at 6.5 s, but "light-colored" has support
+-0.0157 at that frame. Q15 moves from a wrong clip to NOT_FOUND. Q16, Q18 and Q20 are still
+rejected for the right word ("yellow", "yellow", "bicycle"); Q14 is still a false match.
+Three snack-table queries (Q09, Q13, Q19) all land on V4 23.0 s, which suggests B/16 takes
+that frame as "the snack table" in general.
+
+Disclosure: trying B/16 and combining the models were both decided after seeing all 20
+results, so no query is held out for this change. The thresholds were fitted only on the
+33 calibration items (the author's 20 plus Q01 to Q13).
+
+**Reproduced with the default commands.** A clean rebuild with
+`python main.py index --videos videos --out index_v2`, then `calibrate` and `search` with
+their defaults, gave the same rule (`min_support < -0.01187`, 0.7846) and byte-identical
+answers to the trial run (`experiments/stage3_two_models/`).
+
+**Cost** (laptop CPU, four one-minute clips; the two-model column is the clean rebuild):
+
+| | Checkpoint 3 | Two models (default) |
+|---|---|---|
+| Indexing | 176.1 s + 2.3 s load | 255.1 s in total: B/16 89.6 s + 1.8 s load, B/32 with tiles 161.6 s + 2.1 s load |
+| Index size | 6.9 MB | 1.0 MB + 6.9 MB |
+| Model download | 605 MB | 605 MB + 599 MB |
+| Model load at search | 2.3 s | 4.2 s |
+| Warm query p50 / p95 (ranking) | 68.9 / 87.5 ms | 43.3 / 51.6 ms |
+| All 20 queries with the word test | 13.6 s | 11.8 s |
+
+Ranking is faster because B/16 scores one view per frame instead of seven. Indexing is
+about 1.4 times slower because both models encode every frame, and the frames are decoded
+twice. Encoding the B/32 views only once per frame and decoding once for both models are
+the next savings.
+
+Defaults now: `main.py index` builds the B/16 index and the B/32 evidence index in
+`OUT/evidence`; `main.py search` uses `--pooling full` and finds `INDEX/evidence` on its
+own; the rule in `retrieval/rejection_rule.json` was recalibrated with
+`python -m retrieval.calibrate --index INDEX --extra-ids Q01-Q13`. `--no-evidence`,
+`--model ViT-B-32-quickgelu --tiles 2x3` and `--pooling focus` give back the earlier setups.

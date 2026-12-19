@@ -1,0 +1,16 @@
+{
+  "feature": "top_score",
+  "threshold": 0.29058,
+  "max_conflict_gap": null,
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "routing": false,
+  "chosen_on": "33 calibration items: eval/calibration_queries.json plus Q01-Q13",
+  "calibration": {
+    "threshold": 0.29058,
+    "balanced_accuracy": 0.5865,
+    "wanted_kept": 5,
+    "unwanted_rejected": 12,
+    "gap_in_std": 0.0477
+  }
+}

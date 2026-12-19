@@ -117,6 +117,7 @@ def target_phrase(text: str) -> str:
 TIME_CLAUSE = re.compile(r"\b(?:after|before|until|once)\b.*$", re.IGNORECASE)
 PLACE_MARKERS = CONTEXT_MARKERS + (" in the ", " across ", " through ", " past ", " along ", " inside ")
 ROUTE_MARGIN = 0.01
+FALLBACK_GAP_S = 2.0
 
 
 def split_place(text: str) -> tuple[str, str] | None:
@@ -263,6 +264,10 @@ class Searcher:
         a different CLIP model): this searcher picks the frame, the other one
         checks the words at that frame.
 
+        With rule.fallback > 1, a frame that fails the checks is followed by the
+        next-best distinct moments (up to rule.fallback in all); the first that
+        passes is the answer, and NOT_FOUND is returned only when all fail.
+
         With order on, a query that names two moments ("X after Y", "Before Y,
         show X") is answered by retrieval.order.apply_order: the main event is
         searched only on the asked-for side of the condition event, and the word
@@ -301,17 +306,15 @@ class Searcher:
             if rule is None:
                 answers.append({"id": query["id"], "status": "FOUND", **best})
             else:
-                from retrieval.rejection import evidence_features
-
-                found = evidence_features(self, check_text, row_scores, evidence, rule.words, rule.neighbours)
-                found["conflict_gap"] = place["conflict_gap"] if place else None
-                found["accepted"] = rule.accepts(found)
-                if found["accepted"] and rule.min_detector is not None and self.detector is not None:
-                    from retrieval.detect import detector_evidence
-                    from retrieval.frames_store import load_frame
-
-                    found.update(detector_evidence(self.detector, load_frame(self.frames_dir, int(ranked[0])), check_text))
-                    found["accepted"] = rule.accepts(found)
+                tried = []
+                for row in self.candidate_rows(row_scores, rule.fallback):
+                    found = self.verify(row, row_scores, check_text, rule, evidence, place)
+                    tried.append({**self.frame_record(row, row_scores[row]), "accepted": found["accepted"],
+                                  "min_support": round(float(found["min_support"]), 5), "detector": found.get("detector")})
+                    if found["accepted"]:
+                        best = self.frame_record(row, row_scores[row])
+                        break
+                found["tried"] = tried
                 if found["accepted"]:
                     answers.append({"id": query["id"], "status": "FOUND", **best})
                 else:
@@ -327,6 +330,40 @@ class Searcher:
                 "evidence": found,
             })
         return answers, details
+
+    def candidate_rows(self, row_scores: np.ndarray, count: int) -> list[int]:
+        """The best frames to verify, in score order: up to `count` distinct moments.
+
+        A frame closer than FALLBACK_GAP_S to an earlier candidate of the same
+        video is skipped, so the candidates are different moments rather than
+        neighbouring samples of the same one.
+        """
+        rows: list[int] = []
+        for row in np.argsort(-row_scores, kind="stable"):
+            if len(rows) >= max(1, count) or not np.isfinite(row_scores[row]):
+                break
+            frame = self.index.frames[int(row)]
+            if any(self.index.frames[kept]["video_id"] == frame["video_id"]
+                   and abs(float(self.index.frames[kept]["time_s"]) - float(frame["time_s"])) < FALLBACK_GAP_S
+                   for kept in rows):
+                continue
+            rows.append(int(row))
+        return rows
+
+    def verify(self, row: int, row_scores: np.ndarray, text: str, rule, evidence, place) -> dict:
+        """Word test, then (when the rule has one and the word test passes) the detector, at one frame."""
+        from retrieval.rejection import evidence_features
+
+        found = evidence_features(self, text, row_scores, evidence, rule.words, rule.neighbours, row=row)
+        found["conflict_gap"] = place["conflict_gap"] if place else None
+        found["accepted"] = rule.accepts(found)
+        if found["accepted"] and rule.min_detector is not None and self.detector is not None:
+            from retrieval.detect import detector_evidence
+            from retrieval.frames_store import load_frame
+
+            found.update(detector_evidence(self.detector, load_frame(self.frames_dir, row), text))
+            found["accepted"] = rule.accepts(found)
+        return found
 
     def measure_latency(self, queries: list[dict], rounds: int = 5) -> dict:
         """Warm query latency.

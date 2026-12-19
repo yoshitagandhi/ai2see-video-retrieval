@@ -4,6 +4,9 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## Stage 4 (2026-12-19)
 
+- Option, not default: `fallback` in the rule verifies up to N distinct next-best moments when the best
+  frame fails. With 5: untouched set Z 9/12 both, used sets 30 to 28; not adopted. Object set
+  `eval/objects_*` (Z) added.
 - Default: OWLv2 object check (`google/owlv2-base-patch16-ensemble`) on full-HD frames stored by
   `main.py index` (`--no-frames` to skip), limit 0.1547 fitted on 97 items. Official 18 to 19
   (Q14, Q18 now NOT_FOUND; Q08 lost); 44 queries it was not fitted on 15 to 20. About 12 s per

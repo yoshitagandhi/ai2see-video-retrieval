@@ -660,3 +660,29 @@ def test_detector_crops_cover_the_frame():
     assert resolve_detector("my/model") == "my/model"
     rule = RejectionRule("min_support", -0.01, min_detector=0.1, detector_model="m", detector_crops="tiles")
     assert not rule.accepts({"min_support": 0.0, "detector": 0.05}) and rule.accepts({"min_support": 0.0, "detector": 0.2})
+
+
+def test_fallback_tries_the_next_distinct_moment_when_the_best_frame_fails(tmp_path):
+    """The best frame fails the detector; the next moment 5 s later passes, a neighbour 0.5 s later is skipped."""
+    import cv2
+
+    class FakeDetector:
+        def phrase_scores(self, image_rgb, phrases):
+            return {phrase: (0.6 if image_rgb.mean() > 100 else 0.02) for phrase in phrases}
+
+    (tmp_path / "frames").mkdir()
+    for row, level in enumerate((10, 10, 200)):
+        cv2.imwrite(str(tmp_path / "frames" / f"{row:05d}.jpg"), np.full((20, 40, 3), level, np.uint8))
+    frames = [{"video_id": "A", "frame_index": i, "time_s": t} for i, t in enumerate((0.0, 0.5, 5.0))]
+    vectors = np.array([[1.0, 0.0, 0.0], [0.99, 0.14, 0.0], [0.9, 0.43, 0.0]], np.float32)
+    index = FrameIndex(vectors[:, None, :] / np.linalg.norm(vectors, axis=1)[:, None, None], frames,
+                       {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    searcher = Searcher(index, FakeEncoder(), "raw", "full")
+    searcher.detector, searcher.frames_dir = FakeDetector(), tmp_path
+    query = [{"id": "q", "text": "a bright bicycle"}]
+    single, _ = searcher.search(query, rule=RejectionRule("top_score", -1.0, "raw", "full", min_detector=0.3))
+    assert single == [{"id": "q", "status": "NOT_FOUND"}]
+    rule = RejectionRule("top_score", -1.0, "raw", "full", min_detector=0.3, fallback=3)
+    answers, details = searcher.search(query, rule=rule)
+    assert answers[0]["status"] == "FOUND" and answers[0]["time_s"] == 5.0
+    assert [item["time_s"] for item in details[0]["evidence"]["tried"]] == [0.0, 5.0]

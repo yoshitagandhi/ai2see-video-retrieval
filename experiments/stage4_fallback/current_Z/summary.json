@@ -1,0 +1,42 @@
+{
+  "index": "index_v2",
+  "rule": "retrieval/rejection_rule.json",
+  "prompt_mode": "caption",
+  "pooling": "full",
+  "evidence_index": "index_v2\\evidence",
+  "event_order": true,
+  "order_condition": "contrast",
+  "text_pass": "trimmed",
+  "text_trim_check": {
+    "used": true,
+    "max_difference": 0.0
+  },
+  "detector": "on",
+  "min_detector": 0.1547,
+  "sets": {
+    "Z": {
+      "correct": 4,
+      "wrong_location": 1,
+      "missed": 1,
+      "false_match": 1,
+      "correct_reject": 5,
+      "right_decisions": 9,
+      "queries": 12,
+      "per_query": {
+        "Z01": "wrong_location",
+        "Z02": "correct",
+        "Z03": "correct",
+        "Z04": "missed",
+        "Z05": "correct",
+        "Z06": "correct",
+        "Z07": "correct_reject",
+        "Z08": "correct_reject",
+        "Z09": "correct_reject",
+        "Z10": "correct_reject",
+        "Z11": "correct_reject",
+        "Z12": "false_match"
+      },
+      "search_s": 96.3
+    }
+  }
+}

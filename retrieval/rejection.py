@@ -99,6 +99,7 @@ class RejectionRule:
     min_detector: float | None = None
     detector_model: str | None = None
     detector_crops: str | None = None
+    fallback: int = 1
 
     def accepts(self, features: dict) -> bool:
         """Reject when the object is clearly stronger outside the named place, or when the signal is too low."""
@@ -128,12 +129,12 @@ class RejectionRule:
                    None if data.get("min_object_z") is None else float(data["min_object_z"]),
                    float(data.get("fuse", 0.0)),
                    None if data.get("min_detector") is None else float(data["min_detector"]),
-                   data.get("detector_model"), data.get("detector_crops"))
+                   data.get("detector_model"), data.get("detector_crops"), int(data.get("fallback", 1)))
 
     def save(self, path: str | Path, extra: dict | None = None) -> None:
         payload = {"feature": self.feature, "threshold": self.threshold, "words": self.words, "neighbours": self.neighbours,
                    "min_object_z": self.min_object_z, "fuse": self.fuse, "min_detector": self.min_detector,
-                   "detector_model": self.detector_model, "detector_crops": self.detector_crops,
+                   "detector_model": self.detector_model, "detector_crops": self.detector_crops, "fallback": self.fallback,
                    "max_conflict_gap": self.max_conflict_gap,
                    "prompt_mode": self.prompt_mode, "pooling": self.pooling, "routing": self.routing, **(extra or {})}
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -167,7 +168,7 @@ def object_standout(checker: Searcher, text: str, rows: list[int]) -> float:
 
 
 def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker: Searcher | None = None,
-                      words: str = "all", neighbours: int = 0) -> dict:
+                      words: str = "all", neighbours: int = 0, row: int | None = None) -> dict:
     """Signals for one query, given its pooled scores over every frame.
 
     top_score and peak_z come from the scores that chose the frame; the
@@ -177,7 +178,7 @@ def evidence_features(searcher: Searcher, text: str, scores: np.ndarray, checker
     video) and averages them, so one unusual frame does not decide alone.
     """
     checker = checker or searcher
-    best_row = int(np.argmax(scores))
+    best_row = int(np.argmax(scores)) if row is None else int(row)
     rows = neighbour_rows(checker.index.frames, best_row, neighbours)
     finite = scores[np.isfinite(scores)]
     spread = float(finite.std())

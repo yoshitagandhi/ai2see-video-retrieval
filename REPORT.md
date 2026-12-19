@@ -20,11 +20,12 @@ set committed or held out before first use.
 | 3. Trimmed text pass (speed) | 18 | all 121 labelled answers identical |
 | 4. OWL-ViT B/32 object check, 960 px frames | 18 | not adopted: calibration kept no limit |
 | 5. **OWLv2 object check, full-HD frames** | **19** | **Q14-Q24, W, X, Y: 20/44 (15/44 before)** |
+| 6. Try the next-best frames when the best fails | 19 | object set Z: 9/12 both; not adopted (more fakes) |
 
 Final: Q01-Q07, Q09-Q11, Q17, Q21-Q24 correct; Q14, Q16, Q18, Q20 correctly `NOT_FOUND`; Q12,
 Q13 at the wrong moment; Q08, Q15, Q19 rejected. New wording remains hard: 4/19 on the two order
-sets, and 36/68 on six reworded sets before the detector (W, the one of those not used to fit
-it, went from 4/14 to 6/14).
+sets, 9/12 on the untouched object set Z, and 36/68 on six reworded sets before the detector (W,
+the one of those not used to fit it, went from 4/14 to 6/14).
 
 **Event order.** The query is split into the event to show and the condition. In each video the
 condition's run is the stretch around its best frame above halfway between the video's median

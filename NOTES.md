@@ -1157,3 +1157,34 @@ store the 480 full-HD frames, 222.6 MB on disk (214.7 MB of frames); **19/24 rig
 (median of 19.36 and 18.31 s); warm p50 12.20 s, p95 12.96 s, mean 10.39 s over 72 timings
 (passes of 251.6, 254.5 and 242.3 s). Answers rejected by the word test skip the detector, which
 is why the mean is below the median.
+
+### Step 6: try the next-best frames when the best one fails (tried, not adopted)
+
+Two of the remaining misses are answers rejected at the top frame although the object is in
+the clip: Q08 (the dispensers are partly hidden at V3 44.5 s) and Q15 (the top frame is in the
+hallway; the right V1 frame ranks 8th). The change: when the best frame fails the word test or
+the detector, verify the next-best distinct moments (2 s apart within a video, up to 5 in all)
+and answer with the first that passes (`fallback` in the rule, `Searcher.candidate_rows`). A new
+untouched set Z (`eval/objects_*`: six static objects reworded, six absent objects including a
+red pickup beside the red SUV) was committed before the code (fab7505). Keep rule, fixed
+beforehand: more right decisions on Z, and no fewer on official + W + X + Y together (30).
+
+| Setup | **Z (untouched)** | official | W | X | Y |
+|---|---|---|---|---|---|
+| Current (check the best frame only) | **9/12** | 19 | 6 | 3 | 2 |
+| Up to 5 frames | 9/12 | 19 | 6 | 2 | 1 |
+
+Not adopted (`experiments/stage4_fallback/`): Z unchanged, and 2 fewer on the used sets. The
+extra chances found fakes rather than the right frames: Q15 was answered at V4 57.0 s (still the
+hallway) and Q19 at V4 27.5 s, the wrong-order queries X09 and Y08 were answered, and Q08 stayed
+`NOT_FOUND` because the detector missed the dispensers in all five frames. The code stays, off by
+default (`fallback` 1). The current system's first untouched record on objects is Z 9/12: the
+sign query (Z01) is answered in the wrong room, the lift partly hidden by the bus (Z04) is
+rejected, and the red pickup (Z12) is accepted because the red SUV next to the lift looks like one.
+
+**Where this leaves the score.** 19/24. The five misses are: Q08 (an object too small and rare
+for the detector), Q15 (CLIP ranks the hallway above the waiting room for "a small sign on a
+pole"), and Q12, Q13, Q19 (short actions: reaching, getting up, a hand-over; the right frames rank
+4th, 48th and 7th). Each loosening of the checks tried here brought in more fake answers than right
+ones, and the actions would need motion between frames or person-level crops, not another check on
+a single frame.

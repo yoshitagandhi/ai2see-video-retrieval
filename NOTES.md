@@ -715,3 +715,48 @@ correct on our labels (20/20 against our 13/20).
 A second reworded set, `eval/paraphrase2_queries.json` (SHA-256 eaada199...2fda7f) and
 `eval/paraphrase2_truth.json` (96d777c4...ca3c1b9), was written before the next change was
 run, so that change can be tested on wording it was not designed on.
+
+### Word test on object words only (kept; no measurable change on new wording)
+
+The reworded queries showed scenery words ("bench", "table") rejecting correct frames, so
+the word test can now use only the target phrase (the words before "on", "near", "beside"
+and similar). `retrieval/calibrate.py` fits both word sets on the same 33 items and keeps
+the better one, with "target" winning a tie; this rule was fixed before the run.
+
+| Word set | Rule | Calibration (33 items) |
+|---|---|---|
+| all words | `min_support < -0.01187` | 0.7846 (16/20 kept, 10/13 rejected) |
+| **target words** | `min_support < -0.01109` | 0.7846 (16/20 kept, 10/13 rejected), wider gap |
+
+| Test | All words | Target words |
+|---|---|---|
+| Official 20 | 13/20 | 13/20 (same answer for every query) |
+| First reworded set (P01 to P10; motivated the change) | 5/10 | 6/10 (P02, the camouflage backpack, now kept) |
+| **Second reworded set (R01 to R10; written before the run)** | 7/10 | 7/10 (same answer for every query) |
+
+On the untouched second set the system makes the right decision on 7 of 10 reworded
+queries: 3 of 5 real ones found (R02 pink bench, R04 waiting room, R05 red top left of the
+chairs; R01 cyclist and R03 drink dispensers rejected) and 4 of 5 absent ones rejected
+(purple car, cat on the snack table, umbrella, green bicycle; a person pushing a stroller
+through the gym was answered with V4 29.0 s). The change is kept because it lost nothing
+anywhere and it stops scenery words from deciding alone, but it is not a measured gain on
+new wording. Results in `experiments/stage3_target_words/`.
+
+## Checkpoint 4 work: diagnosis of the remaining misses
+
+`python -m retrieval.score_curve` writes every frame's score for chosen queries
+(`experiments/stage4_diagnosis/curves.json`); `score_curves.png` plots them per video with
+the labelled moment shaded.
+
+| Kind | Queries | What the curves show |
+|---|---|---|
+| Search right, word test wrong | Q05, Q17 | the labelled clip leads (Q17's V1 line is above the other clips for all 60 s) and the chosen frame is inside the window; the word test then rejected it. Q17's chosen frame (V1 6.5 s) is a one-frame spike |
+| Actions | Q12, Q13, Q19 | Q12: a bump at the labelled time, ranked 4th, the chosen frame 1 s from the second window. Q19: a small bump (rank 7). Q13: no change at all when the seller gets up (rank 48) |
+| Scenes the model does not separate | Q15, Q14 | Q15: V1 and V4 stay within about 0.01 of each other for the whole clip, V4 wins by 0.003. Q14: the gym clip scores high for the whole query regardless of "cyclist" |
+
+Smoothing the ranking scores over ±1 to ±3 frames, tried offline on these curves, made
+Q15 and Q19 rank much worse (8 to between 20 and 37; 7 to between 17 and 29) and moved Q12
+(4 to between 3 and 5) and Q13 (48 to between 42 and 48) only a little, so plain smoothing
+is not a fix. Across the three test sets
+the most frequent error is a real answer rejected by the word test (Q05, Q17, P03, P05,
+R01, R03), so that is the next change.

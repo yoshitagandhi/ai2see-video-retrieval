@@ -1,0 +1,116 @@
+{
+  "description": "Third reworded-query check, written before the neighbour-averaged word test was run. Labels for S01-S06 copied from the official query in 'source'; S07-S10 are absent (checked against the 2 s frame sheets of all four clips). Never used to choose or fit anything.",
+  "queries": [
+    {
+      "id": "S01",
+      "source": "Q02",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 13.5,
+          "end_s": 22.5
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "source": "Q03",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 29.0,
+          "end_s": 38.5
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "source": "Q04",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "source": "Q06",
+      "windows": [
+        {
+          "video_id": "V1",
+          "start_s": 0.0,
+          "end_s": 0.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 1.5,
+          "end_s": 4.5
+        },
+        {
+          "video_id": "V1",
+          "start_s": 7.0,
+          "end_s": 10.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 16.0,
+          "end_s": 48.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 49.0,
+          "end_s": 56.0
+        },
+        {
+          "video_id": "V1",
+          "start_s": 59.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "source": "Q07",
+      "windows": [
+        {
+          "video_id": "V2",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "source": "Q09",
+      "windows": [
+        {
+          "video_id": "V4",
+          "start_s": 0.0,
+          "end_s": 60.0
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "S08",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "S09",
+      "absent": true,
+      "windows": []
+    },
+    {
+      "id": "S10",
+      "absent": true,
+      "windows": []
+    }
+  ]
+}

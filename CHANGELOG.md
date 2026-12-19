@@ -4,6 +4,10 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## After checkpoint 3 (2026-12-19)
 
+- The word test can use only the target phrase (`words` in the rule; `--words` in
+  calibrate, default compares both). Default rule now `words=target`,
+  `min_support < -0.01109`. Official 20 unchanged (13/20); first reworded set 6/10 (was 5/10);
+  second, untouched reworded set 7/10 (unchanged).
 - Two models by default. `main.py index` builds a CLIP ViT-B/16 index of full frames (ranks
   frames) and a ViT-B/32 index with 2x3 tiles in `OUT/evidence` (checks the query words for
   NOT_FOUND); `main.py search` uses `--pooling full` and the evidence index automatically.

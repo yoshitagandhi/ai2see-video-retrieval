@@ -1,0 +1,23 @@
+[
+  {
+    "id": "Q05_full",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 17.5,
+    "score": 0.2401
+  },
+  {
+    "id": "Q05_no_clause",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 49.0,
+    "score": 0.2389
+  },
+  {
+    "id": "Q05_clause_only",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 17.0,
+    "score": 0.264
+  }
+]

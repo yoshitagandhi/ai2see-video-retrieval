@@ -74,7 +74,7 @@ def _mean_colour(preprocess) -> tuple[int, int, int]:
 class ClipEncoder:
     """Wraps an open_clip model and returns normalised image and text embeddings."""
 
-    def __init__(self, model_name: str = "ViT-B-32", pretrained: str = "openai", device: str | None = None):
+    def __init__(self, model_name: str = "ViT-B-32-quickgelu", pretrained: str = "openai", device: str | None = None):
         self.model_name = model_name
         self.pretrained = pretrained
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -167,7 +167,7 @@ def main() -> None:
     parser.add_argument("--times", type=float, nargs="+", default=[5.0, 16.0, 36.0, 52.5], help="Seconds to test")
     parser.add_argument("--texts", nargs="+", default=DEFAULT_CHECK_TEXTS, help="Texts to compare against")
     parser.add_argument("--preview", default=None, help="Optional PNG path showing what CLIP sees")
-    parser.add_argument("--model", default="ViT-B-32")
+    parser.add_argument("--model", default="ViT-B-32-quickgelu")
     parser.add_argument("--pretrained", default="openai")
     args = parser.parse_args()
 

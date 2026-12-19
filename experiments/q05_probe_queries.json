@@ -1,0 +1,5 @@
+[
+  {"id": "Q05_full", "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone."},
+  {"id": "Q05_no_clause", "text": "Show a pedestrian walking left across the foreground."},
+  {"id": "Q05_clause_only", "text": "Show the scene after the bus and bicycle are gone."}
+]

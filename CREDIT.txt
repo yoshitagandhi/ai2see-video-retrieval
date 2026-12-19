@@ -1,0 +1,8 @@
+MEVA / Multiview Extended Video with Activities
+Kitware Inc. and the Intelligence Advanced Research Projects Activity (IARPA)
+https://mevadata.org/  |  https://mevadata.org/resources/MEVA-data-license.txt
+Creative Commons Attribution 4.0 International  |  https://creativecommons.org/licenses/by/4.0/
+Excerpts selected, trimmed to one minute, muted, renamed and transcoded to H.264 MP4 by AI2SEE for an internship exercise. No endorsement is implied. Source times below are seconds from the original file start. Keep this credit with the clips.
+
+V1  16s  https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/16/2018-03-07.16-50-00.16-55-00.bus.G331.r13.avi
+V2  52s  https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15/14/2018-03-15.14-50-00.14-55-00.school.G424.r13.avi

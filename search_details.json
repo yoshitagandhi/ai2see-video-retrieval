@@ -1,0 +1,175 @@
+{
+  "prompt_mode": "caption",
+  "model_load_s": 2.51,
+  "warm_query_latency": {
+    "queries_timed": 5,
+    "median_ms": 44.9,
+    "mean_ms": 45.69,
+    "max_ms": 47.6,
+    "note": "per query after warm-up: text encoding + similarity over all frames + ranking"
+  },
+  "frames_searched": 240,
+  "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+  "queries": [
+    {
+      "id": "Q01",
+      "text": "Find the indoor waiting area with several rows of benches.",
+      "prompt": "a photo of the indoor waiting area with several rows of benches",
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 14.5,
+          "score": 0.2615
+        },
+        {
+          "video_id": "V1",
+          "time_s": 26.0,
+          "score": 0.2604
+        },
+        {
+          "video_id": "V1",
+          "time_s": 15.0,
+          "score": 0.2599
+        },
+        {
+          "video_id": "V1",
+          "time_s": 13.5,
+          "score": 0.2592
+        },
+        {
+          "video_id": "V1",
+          "time_s": 26.5,
+          "score": 0.2587
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "text": "Show a large white bus passing through the foreground of a parking lot.",
+      "prompt": "a photo of a large white bus passing through the foreground of a parking lot",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 19.0,
+          "score": 0.3663
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.5,
+          "score": 0.3663
+        },
+        {
+          "video_id": "V2",
+          "time_s": 17.0,
+          "score": 0.3661
+        },
+        {
+          "video_id": "V2",
+          "time_s": 17.5,
+          "score": 0.366
+        },
+        {
+          "video_id": "V2",
+          "time_s": 18.5,
+          "score": 0.3614
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "text": "Find someone riding a bicycle between parked cars.",
+      "prompt": "a photo of someone riding a bicycle between parked cars",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 30.5,
+          "score": 0.3059
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2967
+        },
+        {
+          "video_id": "V2",
+          "time_s": 50.5,
+          "score": 0.2965
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2911
+        },
+        {
+          "video_id": "V2",
+          "time_s": 31.0,
+          "score": 0.2908
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "text": "Find a person seated on a pink or red bench near a window.",
+      "prompt": "a photo of a person seated on a pink or red bench near a window",
+      "top": [
+        {
+          "video_id": "V1",
+          "time_s": 23.5,
+          "score": 0.1747
+        },
+        {
+          "video_id": "V1",
+          "time_s": 24.0,
+          "score": 0.1734
+        },
+        {
+          "video_id": "V1",
+          "time_s": 23.0,
+          "score": 0.1731
+        },
+        {
+          "video_id": "V1",
+          "time_s": 20.0,
+          "score": 0.1714
+        },
+        {
+          "video_id": "V1",
+          "time_s": 19.5,
+          "score": 0.1714
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "prompt": "a photo of a pedestrian walking left across the foreground after the bus and bicycle are gone",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.272
+        },
+        {
+          "video_id": "V2",
+          "time_s": 50.5,
+          "score": 0.2711
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2671
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.5,
+          "score": 0.2665
+        },
+        {
+          "video_id": "V2",
+          "time_s": 58.0,
+          "score": 0.2665
+        }
+      ]
+    }
+  ]
+}

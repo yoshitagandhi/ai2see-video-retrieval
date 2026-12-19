@@ -1,0 +1,111 @@
+{
+  "prompt_mode": "raw",
+  "model_load_s": 2.628,
+  "warm_query_latency": {
+    "queries_timed": 3,
+    "median_ms": 48.79,
+    "mean_ms": 48.47,
+    "max_ms": 48.85,
+    "note": "per query after warm-up: text encoding + similarity over all frames + ranking"
+  },
+  "frames_searched": 240,
+  "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+  "queries": [
+    {
+      "id": "Q05_full",
+      "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "prompt": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 17.5,
+          "score": 0.2401
+        },
+        {
+          "video_id": "V2",
+          "time_s": 50.5,
+          "score": 0.2386
+        },
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2375
+        },
+        {
+          "video_id": "V2",
+          "time_s": 58.0,
+          "score": 0.2364
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.5,
+          "score": 0.2359
+        }
+      ]
+    },
+    {
+      "id": "Q05_no_clause",
+      "text": "Show a pedestrian walking left across the foreground.",
+      "prompt": "Show a pedestrian walking left across the foreground.",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 49.0,
+          "score": 0.2389
+        },
+        {
+          "video_id": "V2",
+          "time_s": 52.0,
+          "score": 0.2381
+        },
+        {
+          "video_id": "V2",
+          "time_s": 50.5,
+          "score": 0.2367
+        },
+        {
+          "video_id": "V2",
+          "time_s": 51.0,
+          "score": 0.2361
+        },
+        {
+          "video_id": "V2",
+          "time_s": 57.5,
+          "score": 0.236
+        }
+      ]
+    },
+    {
+      "id": "Q05_clause_only",
+      "text": "Show the scene after the bus and bicycle are gone.",
+      "prompt": "Show the scene after the bus and bicycle are gone.",
+      "top": [
+        {
+          "video_id": "V2",
+          "time_s": 17.0,
+          "score": 0.264
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.5,
+          "score": 0.2626
+        },
+        {
+          "video_id": "V2",
+          "time_s": 17.5,
+          "score": 0.2625
+        },
+        {
+          "video_id": "V2",
+          "time_s": 16.5,
+          "score": 0.2621
+        },
+        {
+          "video_id": "V2",
+          "time_s": 15.0,
+          "score": 0.2579
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "Q01",
+    "text": "Find the indoor waiting area with several rows of benches."
+  },
+  {
+    "id": "Q02",
+    "text": "Show a large white bus passing through the foreground of a parking lot."
+  },
+  {
+    "id": "Q03",
+    "text": "Find someone riding a bicycle between parked cars."
+  },
+  {
+    "id": "Q04",
+    "text": "Find a person seated on a pink or red bench near a window."
+  },
+  {
+    "id": "Q05",
+    "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone."
+  }
+]

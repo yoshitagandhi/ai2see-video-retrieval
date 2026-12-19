@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "created_utc": "2026-12-19T12:30:39+00:00",
+  "encoder": {
+    "model_name": "ViT-B-32",
+    "pretrained": "openai",
+    "weights_source": "timm/vit_base_patch32_clip_224.openai/",
+    "input_size": 224,
+    "embedding_dim": 512,
+    "preprocessing": "letterbox to 224x224, pad colour (123, 117, 104), then open_clip preprocess",
+    "device": "cpu",
+    "torch_version": "2.16.0+cpu",
+    "open_clip_version": "4.3.0"
+  },
+  "sampling": {
+    "strategy": "uniform in time, first frame of each slot",
+    "sample_fps": 2.0
+  },
+  "batch_size": 16,
+  "videos": [
+    {
+      "video_id": "V1",
+      "file": "V1.mp4",
+      "fps": 30.0,
+      "frame_count": 1800,
+      "duration_s": 60.0,
+      "width": 1920,
+      "height": 1080,
+      "frames_indexed": 120
+    },
+    {
+      "video_id": "V2",
+      "file": "V2.mp4",
+      "fps": 30.0,
+      "frame_count": 1800,
+      "duration_s": 60.0,
+      "width": 1920,
+      "height": 1080,
+      "frames_indexed": 120
+    }
+  ],
+  "frames_processed": 240,
+  "embedding_shape": [
+    240,
+    512
+  ],
+  "embedding_dtype": "float32",
+  "timing_s": {
+    "indexing_total": 22.323,
+    "clip_encoding": 15.775,
+    "decoding_and_preprocessing": 6.548,
+    "model_load": 2.802
+  },
+  "index_size_bytes": 505138,
+  "index_size_note": "embeddings.npy + frames.json"
+}

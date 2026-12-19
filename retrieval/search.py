@@ -1,0 +1,172 @@
+"""Search a saved frame index with natural-language queries.
+
+Each query is encoded with the same CLIP model that built the index (read from
+the manifest). Its score against every frame is the cosine similarity of the
+two unit vectors, so higher means a closer match. The single highest-scoring
+frame across all videos is returned as the answer.
+
+The score is only a ranking score: it ranges from -1 to 1, is not a
+probability, and is only comparable between frames for the same model.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import re
+import statistics
+import time
+from pathlib import Path
+
+import numpy as np
+
+from retrieval.index_store import FrameIndex, load_index
+
+logger = logging.getLogger(__name__)
+
+PROMPT_MODES = ("raw", "caption")
+LEADING_INSTRUCTION = re.compile(
+    r"^\s*(please\s+)?(find|show|locate|search\s+for|look\s+for|identify|give)(\s+me)?\s+", re.IGNORECASE
+)
+
+
+def load_queries(path: str | Path) -> list[dict]:
+    """Read a JSON array of {id, text} objects and check its structure."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise ValueError("Queries file must contain a JSON array")
+    queries = []
+    for position, item in enumerate(data):
+        if not isinstance(item, dict) or "id" not in item or "text" not in item:
+            raise ValueError(f"Query at position {position} needs 'id' and 'text'")
+        queries.append({"id": str(item["id"]), "text": str(item["text"])})
+    return queries
+
+
+def to_prompt(text: str, mode: str) -> str:
+    """Turn a query into the text given to CLIP.
+
+    raw:     the query exactly as written.
+    caption: drop a leading instruction such as "Find" or "Show me" and the
+             final full stop, then prefix "a photo of", because CLIP was
+             trained on image captions rather than commands.
+    """
+    if mode == "raw":
+        return text
+    if mode == "caption":
+        description = LEADING_INSTRUCTION.sub("", text).strip().rstrip(".")
+        return f"a photo of {description}" if description else text
+    raise ValueError(f"Unknown prompt mode '{mode}', expected one of {PROMPT_MODES}")
+
+
+class Searcher:
+    """Scores queries against every frame of a loaded index."""
+
+    def __init__(self, index: FrameIndex, encoder, prompt_mode: str = "raw"):
+        expected = (index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
+        actual = (encoder.model_name, encoder.pretrained)
+        if expected != actual:
+            raise ValueError(f"Index was built with {expected} but the encoder is {actual}")
+        if prompt_mode not in PROMPT_MODES:
+            raise ValueError(f"Unknown prompt mode '{prompt_mode}'")
+        self.index = index
+        self.encoder = encoder
+        self.prompt_mode = prompt_mode
+
+    def score(self, texts: list[str]) -> np.ndarray:
+        """Return a (num_queries, num_frames) matrix of cosine similarities."""
+        prompts = [to_prompt(text, self.prompt_mode) for text in texts]
+        return self.encoder.encode_texts(prompts) @ self.index.embeddings.T
+
+    def frame_record(self, row: int, score: float) -> dict:
+        """Describe one index row as an answer-style record."""
+        frame = self.index.frames[row]
+        return {"video_id": frame["video_id"], "time_s": frame["time_s"], "score": round(float(score), 4)}
+
+    def search(self, queries: list[dict], top_k: int = 5) -> tuple[list[dict], list[dict]]:
+        """Return the answers in input order, plus top-k details for analysis."""
+        if not queries:
+            return [], []
+        scores = self.score([query["text"] for query in queries])
+        answers, details = [], []
+        for query, row_scores in zip(queries, scores):
+            ranked = np.argsort(-row_scores)[:top_k]
+            best = self.frame_record(int(ranked[0]), row_scores[ranked[0]])
+            answers.append({"id": query["id"], "status": "FOUND", **best})
+            details.append({
+                "id": query["id"],
+                "text": query["text"],
+                "prompt": to_prompt(query["text"], self.prompt_mode),
+                "top": [self.frame_record(int(row), row_scores[row]) for row in ranked],
+            })
+        return answers, details
+
+    def measure_latency(self, queries: list[dict]) -> dict:
+        """Warm query latency: one warm-up call, then each query timed alone."""
+        if not queries:
+            return {}
+        self.search(queries[:1])
+        timings_ms = []
+        for query in queries:
+            start = time.perf_counter()
+            self.search([query], top_k=1)
+            timings_ms.append(1000 * (time.perf_counter() - start))
+        return {
+            "queries_timed": len(timings_ms),
+            "median_ms": round(statistics.median(timings_ms), 2),
+            "mean_ms": round(statistics.mean(timings_ms), 2),
+            "max_ms": round(max(timings_ms), 2),
+            "note": "per query after warm-up: text encoding + similarity over all frames + ranking",
+        }
+
+
+def run_search(index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw") -> list[dict]:
+    """Load an index and queries, answer every query and write answers.json."""
+    from retrieval.encoder import ClipEncoder
+
+    index = load_index(index_dir)
+    queries = load_queries(queries_path)
+
+    start = time.perf_counter()
+    encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
+    load_seconds = time.perf_counter() - start
+
+    searcher = Searcher(index, encoder, prompt_mode)
+    answers, details = searcher.search(queries)
+
+    Path(out_path).write_text(json.dumps(answers, indent=2), encoding="utf-8")
+    logger.info("Wrote %d answers to %s", len(answers), out_path)
+
+    if details_path:
+        report = {
+            "prompt_mode": prompt_mode,
+            "model_load_s": round(load_seconds, 3),
+            "warm_query_latency": searcher.measure_latency(queries),
+            "frames_searched": len(index.frames),
+            "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
+            "queries": details,
+        }
+        Path(details_path).write_text(json.dumps(report, indent=2), encoding="utf-8")
+        logger.info("Wrote search details to %s", details_path)
+    return answers
+
+
+def main() -> None:
+    """Command-line check: answer a queries file against a saved index."""
+    parser = argparse.ArgumentParser(description="Search a saved frame index.")
+    parser.add_argument("--index", required=True)
+    parser.add_argument("--queries", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--details", default=None, help="Optional JSON with top-5 frames and latency")
+    parser.add_argument("--prompt-mode", choices=PROMPT_MODES, default="raw")
+    args = parser.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    answers = run_search(args.index, args.queries, args.out, args.details, args.prompt_mode)
+    for answer in answers:
+        logger.info("%s -> %s at %.1f s (score %.4f)", answer["id"], answer["video_id"], answer["time_s"], answer["score"])
+
+
+if __name__ == "__main__":
+    main()

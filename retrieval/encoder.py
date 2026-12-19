@@ -16,6 +16,15 @@ objects cover more of CLIP's 224 px input. View 0 is always the full frame.
 
 All returned embeddings are L2-normalised float32 arrays, so the dot product
 of an image embedding and a text embedding is their cosine similarity.
+
+Text is encoded over only as many token positions as the longest text in the
+batch needs ("trimmed"), instead of CLIP's fixed 77. CLIP's text transformer is
+causal: a position attends only to itself and earlier positions, and the text
+embedding is read at the end-of-text token, so the padding after it cannot
+change the result. Queries are 10 to 30 tokens long, so most of the 77-position
+pass was spent on padding. The first call checks the trimmed result against
+open_clip's own encode_text and falls back to the full pass if they differ by
+more than TRIM_TOLERANCE or if the model is not a plain CLIP text tower.
 """
 
 from __future__ import annotations
@@ -38,6 +47,8 @@ logger = logging.getLogger(__name__)
 OPENAI_MEAN = (0.48145466, 0.4578275, 0.40821073)
 RESIZE_MODES = ("letterbox", "squash", "crop")
 WEIGHT_FILES = ("open_clip_model.safetensors", "open_clip_pytorch_model.bin")
+TRIM_TOLERANCE = 1e-4
+TRIM_PROBE = ("a photo of a white bus", "a photo of someone in light blue reaching toward the drinks on the table")
 
 
 def letterbox(image_rgb: np.ndarray, size: int, fill_rgb: tuple[int, int, int]) -> np.ndarray:
@@ -195,6 +206,7 @@ class ClipEncoder:
         device: str | None = None,
         resize_mode: str = "letterbox",
         tiles: str = "none",
+        trim_text: bool = True,
     ):
         if resize_mode not in RESIZE_MODES:
             raise ValueError(f"Unknown resize mode '{resize_mode}', expected one of {RESIZE_MODES}")
@@ -215,6 +227,8 @@ class ClipEncoder:
         self.input_size = _model_input_size(model, preprocess)
         self.pad_colour = _mean_colour(preprocess)
         self._embedding_dim: int | None = None
+        self.trim_text = trim_text
+        self.trim_check: dict | None = None
 
     def prepare(self, image_rgb: np.ndarray) -> np.ndarray:
         """Return the square image exactly as it is handed to CLIP."""
@@ -257,9 +271,46 @@ class ClipEncoder:
         if len(texts) == 0:
             raise ValueError("encode_texts needs at least one text")
         tokens = self.tokenizer(list(texts)).to(self.device)
+        trimmed = self.trim_text and self.trim_ready()
         with torch.inference_mode():
-            features = self.model.encode_text(tokens)
+            features = self._encode_tokens_trimmed(tokens) if trimmed else self.model.encode_text(tokens)
         return self._to_unit_numpy(features)
+
+    def _encode_tokens_trimmed(self, tokens):
+        """open_clip's CLIP.encode_text run on the first L token positions only, L = longest text + 1."""
+        model = self.model
+        if getattr(model, "text_pool_type", "argmax") != "argmax":
+            raise ValueError(f"text pooling '{model.text_pool_type}' is not the end-of-text token")
+        end = tokens.argmax(dim=-1)
+        length = int(end.max().item()) + 1
+        transformer = model.transformer
+        cast = transformer.get_cast_dtype() if hasattr(transformer, "get_cast_dtype") else model.token_embedding.weight.dtype
+        x = model.token_embedding(tokens[:, :length]).to(cast)
+        x = x + model.positional_embedding[:length].to(cast)
+        x = transformer(x, attn_mask=model.attn_mask[:length, :length])
+        x = model.ln_final(x)
+        x = x[torch.arange(x.shape[0], device=x.device), end]
+        projection = model.text_projection
+        if projection is not None:
+            x = projection(x) if isinstance(projection, torch.nn.Module) else x @ projection
+        return x
+
+    def trim_ready(self) -> bool:
+        """Whether trimmed text encoding matches the full 77-position pass; checked once per encoder."""
+        if self.trim_check is None:
+            try:
+                tokens = self.tokenizer(list(TRIM_PROBE)).to(self.device)
+                with torch.inference_mode():
+                    full = self._to_unit_numpy(self.model.encode_text(tokens))
+                    trimmed = self._to_unit_numpy(self._encode_tokens_trimmed(tokens))
+                difference = float(np.abs(full - trimmed).max())
+                self.trim_check = {"used": difference < TRIM_TOLERANCE, "max_difference": difference}
+                if not self.trim_check["used"]:
+                    logger.warning("Trimmed text encoding differs by %.2e; using the full 77-token pass", difference)
+            except Exception as error:
+                logger.warning("Trimmed text encoding unavailable (%s); using the full 77-token pass", error)
+                self.trim_check = {"used": False, "max_difference": None, "error": str(error)}
+        return bool(self.trim_check["used"])
 
     @staticmethod
     def _to_unit_numpy(features) -> np.ndarray:

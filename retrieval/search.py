@@ -162,6 +162,8 @@ class Searcher:
         self.routing = routing
         self.order = order
         self.order_condition = order_condition
+        self.detector = None
+        self.frames_dir = None
 
     def view_scores(self, texts: list[str]) -> np.ndarray:
         """Cosine similarity of every query with every view of every frame: (Q, N, V).
@@ -304,6 +306,12 @@ class Searcher:
                 found = evidence_features(self, check_text, row_scores, evidence, rule.words, rule.neighbours)
                 found["conflict_gap"] = place["conflict_gap"] if place else None
                 found["accepted"] = rule.accepts(found)
+                if found["accepted"] and rule.min_detector is not None and self.detector is not None:
+                    from retrieval.detect import detector_evidence
+                    from retrieval.frames_store import load_frame
+
+                    found.update(detector_evidence(self.detector, load_frame(self.frames_dir, int(ranked[0])), check_text))
+                    found["accepted"] = rule.accepts(found)
                 if found["accepted"]:
                     answers.append({"id": query["id"], "status": "FOUND", **best})
                 else:
@@ -354,6 +362,23 @@ class Searcher:
 EVIDENCE_SUBFOLDER = "evidence"
 
 
+def attach_detector(searcher: "Searcher", index_dir, rule) -> str:
+    """Load the object detector when the rule uses it and the index stores its frames; return what happened."""
+    if rule is None or rule.min_detector is None:
+        return "not used by the rule"
+    from retrieval.frames_store import has_frames
+
+    if not has_frames(index_dir):
+        logger.warning("The rule has a detector check but %s has no stored frames; the check is skipped "
+                       "(rebuild with main.py index, or run python -m retrieval.frames_store)", index_dir)
+        return "skipped: no stored frames"
+    from retrieval.detect import ObjectDetector
+
+    searcher.detector = ObjectDetector()
+    searcher.frames_dir = Path(index_dir)
+    return "on"
+
+
 def default_evidence(index_dir) -> Path | None:
     """The evidence index saved inside a search index by main.py index, if there is one."""
     folder = Path(index_dir) / EVIDENCE_SUBFOLDER
@@ -401,6 +426,7 @@ def run_search(
     index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw",
     latency_rounds: int = 5, pooling: str = "full", rule_path=None, routing: bool = False,
     evidence_index=None, evidence_pooling: str = "focus", order: bool = True, order_condition: str = "contrast",
+    trim_text: bool = True,
 ) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
@@ -409,7 +435,7 @@ def run_search(
     queries = load_queries(queries_path)
 
     start = time.perf_counter()
-    encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
+    encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"], trim_text=trim_text)
     load_seconds = time.perf_counter() - start
     weights_check = check_weights(index.manifest["encoder"], encoder)
 
@@ -430,9 +456,11 @@ def run_search(
     if evidence_index and rule is not None:
         second = load_index(evidence_index)
         check_same_frames(index, second)
-        second_encoder = ClipEncoder(second.manifest["encoder"]["model_name"], second.manifest["encoder"]["pretrained"])
+        second_encoder = ClipEncoder(second.manifest["encoder"]["model_name"], second.manifest["encoder"]["pretrained"],
+                                     trim_text=trim_text)
         evidence = Searcher(second, second_encoder, prompt_mode, evidence_pooling)
-        load_seconds = time.perf_counter() - start
+    detector_status = attach_detector(searcher, index_dir, rule)
+    load_seconds = time.perf_counter() - start
     start = time.perf_counter()
     answers, details = searcher.search(queries, rule=rule, evidence=evidence)
     search_seconds = time.perf_counter() - start
@@ -450,6 +478,11 @@ def run_search(
             "routing": routing,
             "event_order": order,
             "order_condition": order_condition,
+            "detector": {"status": detector_status,
+                         "model": None if searcher.detector is None else searcher.detector.describe(),
+                         "min_detector": None if rule is None else rule.min_detector},
+            "text_trim": {"requested": trim_text, "search_model": encoder.trim_check,
+                          "evidence_model": None if evidence is None else evidence.encoder.trim_check},
             "evidence_index": None if evidence is None else {"path": str(evidence_index), "pooling": evidence_pooling,
                                                              "model": evidence.encoder.model_name},
             "rejection_rule": None if rule is None else {"path": str(rule_path), "feature": rule.feature,

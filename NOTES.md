@@ -1018,3 +1018,78 @@ bike) is right. Reading every Y query's chosen video, condition run and event ti
 The order step is right only when CLIP already ranks the main event well. It does not make
 CLIP better at people, clothes or actions. Over X and Y together the untouched order queries
 score 4/19.
+
+### Step 3: one measured speed improvement (trimmed text pass)
+
+**Bottleneck.** In repeated search, almost all of a query's time is text encoding: the
+ranking model encodes the query (and, for order queries, the main and condition events),
+and the word test encodes the query again with each target word left out, 5 to 10 texts per
+query. open_clip runs CLIP's text transformer over all 77 token positions, but our texts
+are 10 to 30 tokens long, so most of that work is on padding.
+
+**Change** (`retrieval/encoder.py`, default; `--full-text-pass` restores the old pass). The
+text transformer runs only over the positions the longest text in the batch needs. This
+cannot change the result: CLIP's text transformer is causal (each position attends only to
+itself and earlier positions) and the text embedding is read at the end-of-text token, so
+the padding after it never reaches the output. The first call checks this against
+open_clip's own `encode_text` on two probe texts and falls back to the full pass if they
+differ by more than 1e-4; both models measured a difference of exactly 0.0.
+
+**Measurement** (`python -m retrieval.benchmark`, `experiments/stage4_bench/`): same laptop
+(AMD Ryzen, 12 logical CPUs, 6 PyTorch threads, CPU only, Windows build 10.0.26300, Python 3.11.18,
+torch 2.16.0+cpu, open_clip 4.3.0), same index (`index_v2`), same 24 public queries
+(SHA-256 recorded in the report), same frames, resolution and settings; only the text pass
+differs. Warm: one warm-up pass, then three passes of all 24 queries, each query timed alone
+from its text to the final decision (prompt, both text encoders, frame scoring, event
+order, word test, rule). No caching: frame embeddings stay in memory as in `main.py`, and
+nothing computed for a query is kept for the next one. Cold start: a fresh
+`python main.py search` process answering Q01 (imports, both models and indexes loaded, one
+search with the word test, answers written), median of two runs.
+
+| | Baseline (77-token pass) | **Trimmed** | Change |
+|---|---|---|---|
+| Indexed frames | 480 (+ 480 x 7 views in the evidence index) | same | - |
+| Index build (recorded in the manifests) | 255.1 s (B/16 91.5 s, B/32 with tiles 163.7 s) | same | - |
+| Index size on disk | 7.92 MB | same | - |
+| Cold start, first answer | 12.25 s | 13.58 s | +1.3 s |
+| Warm p50 per query | 416.7 ms | **147.0 ms** | 2.8x faster |
+| Warm p95 per query | 804.2 ms | **266.3 ms** | 3.0x faster |
+| One pass of 24 queries | 11.6-11.7 s | 3.8 s | 3.1x faster |
+
+**Evidence quality.** None lost: all 24 answers are identical (`check_answers`), and over
+all ten labelled sets (121 queries) every answer file is byte-for-byte the same with either
+pass (`experiments/stage4_sets_full/`, `experiments/stage4_sets_trimmed/`), 64 right
+decisions both ways; running all sets took 45.6 s before and 16.0 s after.
+
+**Trade-off.** Cold start is 1.3 s slower. The trimmed path runs its one-time check (two
+probe texts encoded both ways per model) and PyTorch prepares kernels for each new sequence
+length the first time it sees it, which a single cold query pays for without benefiting
+from the faster later queries. Indexing is untouched: it is still the largest one-off cost
+(255 s for four minutes of video, 64% of it the B/32 tile views).
+
+### Step 4: an object detector as a second check (tried, not adopted)
+
+CLIP's word test cannot reject an absent object in a matching scene (Q14 "a cyclist ...
+in the gym", Q18 "a yellow motorcycle helmet" in the hallway). A detector has to place a box
+on the object, so it was tried as a veto after the word test: OWL-ViT B/32
+(`google/owlvit-base-patch32`, Minderer et al. 2022, via Hugging Face transformers 5.27.1)
+looks for the query's object phrases (`retrieval/detect.py`: the subject and anything worn,
+held or ridden, e.g. "cyclist", "person" + "bright yellow motorcycle helmet"; places such as
+"the waiting area" are never vetoed) in the answer frame, stored as a 960 px JPEG at index
+time and cut into left and right squares. Its lower limit was fitted on the same 33
+calibration items as the word test (`retrieval/calibrate_detector.py`), keeping "no limit"
+unless a limit does better. Keep rule, fixed beforehand: adopt only if it makes more right
+decisions on the 108 labelled queries it was not fitted on and keeps the official 18.
+
+Result (`experiments/stage4_detector/`): **calibration chose no limit**, so the rule and every
+answer stay as they are (64/121 both). The detector scores do not separate present from
+absent objects at the answer frames: real small objects score lowest (fire hydrant 0.010,
+silver drink dispensers 0.012, orange snack packets 0.017, basketball hoop 0.061) while
+absent large ones score high (a police car 0.468 on a parking-lot frame, a green garbage
+truck 0.160) and a person query scores 0.5-0.6 whatever else it asks for (the skateboard,
+the orange safety vest). Any limit that rejects one absent answer loses more real ones.
+A higher-resolution or tiled detector run might help the small objects, but it would need
+full-resolution frames (about 4 times the 70 MB stored here) and a slower search, and there
+was no time to test it on an untouched set. The code stays as an option
+(`index --store-frames`, `python -m retrieval.calibrate_detector`), off by default; frames
+are no longer stored by default.

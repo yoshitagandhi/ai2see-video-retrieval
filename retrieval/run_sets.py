@@ -20,13 +20,15 @@ from pathlib import Path
 from retrieval.check_answers import load_labels, score_file
 from retrieval.index_store import load_index
 from retrieval.rejection import RejectionRule
-from retrieval.search import POOLING_MODES, PROMPT_MODES, Searcher, check_same_frames, default_evidence, load_queries
+from retrieval.search import (POOLING_MODES, PROMPT_MODES, Searcher, attach_detector, check_same_frames, default_evidence,
+                              load_queries)
 
 logger = logging.getLogger(__name__)
 
 
 def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", prompt_mode=None, pooling=None,
-             evidence_index=None, evidence_pooling="focus", order=True, only=None, order_condition="contrast") -> dict:
+             evidence_index=None, evidence_pooling="focus", order=True, only=None, order_condition="contrast",
+             trim_text=True) -> dict:
     """Answer and score every set (or only the named ones); return {set name: counts}."""
     from retrieval.encoder import ClipEncoder
 
@@ -34,14 +36,16 @@ def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", pro
     prompt_mode = prompt_mode or rule.prompt_mode
     pooling = pooling or rule.pooling
     index = load_index(index_dir)
-    encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
+    encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"], trim_text=trim_text)
     searcher = Searcher(index, encoder, prompt_mode, pooling, order=order, order_condition=order_condition)
+    detector_status = attach_detector(searcher, index_dir, rule)
     evidence_dir = evidence_index or default_evidence(index_dir)
     checker = None
     if evidence_dir:
         second = load_index(evidence_dir)
         check_same_frames(index, second)
-        second_encoder = ClipEncoder(second.manifest["encoder"]["model_name"], second.manifest["encoder"]["pretrained"])
+        second_encoder = ClipEncoder(second.manifest["encoder"]["model_name"], second.manifest["encoder"]["pretrained"],
+                                     trim_text=trim_text)
         checker = Searcher(second, second_encoder, prompt_mode, evidence_pooling)
 
     out = Path(out_dir)
@@ -59,7 +63,9 @@ def run_sets(index_dir, rule_path, out_dir, sets_path="eval/test_sets.json", pro
         results[entry["name"]] = {**scored["counts"], "per_query": scored["per_query"], "search_s": round(seconds, 2)}
     summary = {"index": str(index_dir), "rule": str(rule_path), "prompt_mode": prompt_mode, "pooling": pooling,
                "evidence_index": str(evidence_dir) if evidence_dir else None, "event_order": order,
-               "order_condition": order_condition, "sets": results}
+               "order_condition": order_condition, "text_pass": "trimmed" if trim_text else "full",
+               "text_trim_check": encoder.trim_check, "detector": detector_status, "min_detector": rule.min_detector,
+               "sets": results}
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
@@ -77,17 +83,19 @@ def main() -> int:
     parser.add_argument("--no-order", action="store_true", help="Search 'X after Y' queries as one description")
     parser.add_argument("--only", nargs="+", default=None, help="Names of the sets to run (default: all)")
     parser.add_argument("--order-condition", choices=("contrast", "peak"), default="contrast")
+    parser.add_argument("--full-text-pass", action="store_true", help="Encode text over all 77 token positions")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     try:
         summary = run_sets(args.index, args.rule, args.out_dir, args.sets, args.prompt_mode, args.pooling, args.evidence_index,
-                           order=not args.no_order, only=args.only, order_condition=args.order_condition)
+                           order=not args.no_order, only=args.only, order_condition=args.order_condition,
+                           trim_text=not args.full_text_pass)
     except (FileNotFoundError, ValueError, KeyError) as error:
         logger.error("%s", error)
         return 1
     print(f"\nprompts={summary['prompt_mode']} rule={summary['rule']} event_order={summary['event_order']} "
-          f"order_condition={summary['order_condition']}")
+          f"order_condition={summary['order_condition']} text={summary['text_pass']} detector={summary['detector']}")
     print("set       queries right  correct wrong_loc missed false_match correct_reject search_s")
     total_right = total = 0
     for name, c in summary["sets"].items():

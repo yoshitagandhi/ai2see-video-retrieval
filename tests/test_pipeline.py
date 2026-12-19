@@ -579,3 +579,70 @@ def test_condition_contrast_ignores_a_scene_that_always_looks_like_the_condition
     spread = 0.05
     assert condition_contrast(always, spread) == 0.0
     assert condition_contrast(happens, spread) > 1.5
+
+
+def test_benchmark_times_every_query_in_every_pass(video_dir, tmp_path):
+    """Three passes after a warm-up give three timings per query and the first pass's answers."""
+    from retrieval.benchmark import folder_bytes, warm_latency
+
+    index = build_index(video_dir, FakeEncoder(), sample_fps=5.0)
+    save_index(index, tmp_path / "index")
+    searcher = Searcher(load_index(tmp_path / "index"), FakeEncoder(), "raw", "full")
+    queries = [{"id": "a", "text": "a bright frame"}, {"id": "b", "text": "a dark frame"}]
+    summary, answers = warm_latency(searcher, None, None, queries, passes=3)
+    assert summary["timings"] == 6 and all(len(times) == 3 for times in summary["per_query_ms"].values())
+    assert summary["p50_ms"] <= summary["p95_ms"] <= summary["max_ms"]
+    assert [answer["id"] for answer in answers] == ["a", "b"]
+    assert folder_bytes(tmp_path / "index") > 0
+
+
+def test_detector_phrases_name_the_objects_and_skip_places():
+    from retrieval.detect import object_phrases
+
+    assert object_phrases("Show a cyclist riding across the wooden floor of the gym.") == ["cyclist"]
+    assert object_phrases("Find a person in the hallway wearing a bright yellow motorcycle helmet.") == [
+        "person", "bright yellow motorcycle helmet"]
+    assert object_phrases("Find the indoor waiting area with several rows of benches.") == []
+    assert object_phrases("Show the long row of pale lockers along the hallway wall.") == ["pale lockers"]
+    assert object_phrases("Find someone riding a bicycle between parked cars.") == ["person", "bicycle"]
+    assert object_phrases("Show the small freestanding sign on a slim black pole.") == ["small freestanding sign"]
+
+
+def test_stored_frames_match_the_index_rows(video_dir, tmp_path):
+    from retrieval.frames_store import has_frames, load_frame, save_frames
+
+    index = build_index(video_dir, FakeEncoder(), sample_fps=5.0)
+    result = save_frames(video_dir, index.frames, tmp_path, width=32)
+    assert result["frames_written"] == len(index.frames) and not result["missing_rows"]
+    assert has_frames(tmp_path)
+    first, last = load_frame(tmp_path, 0), load_frame(tmp_path, len(index.frames) - 1)
+    assert first.shape[1] == 32 and first.mean() < last.mean()
+
+
+def test_detector_check_turns_a_missing_object_into_not_found(tmp_path):
+    """The word test accepts both answers; the detector finds the bicycle in only one frame."""
+    import cv2
+
+    from retrieval.calibrate_detector import choose_limit
+
+    class FakeDetector:
+        def phrase_scores(self, image_rgb, phrases):
+            found = 0.6 if image_rgb.mean() > 100 else 0.02
+            return {phrase: found for phrase in phrases}
+
+    (tmp_path / "frames").mkdir()
+    cv2.imwrite(str(tmp_path / "frames" / "00000.jpg"), np.full((20, 40, 3), 200, np.uint8))
+    cv2.imwrite(str(tmp_path / "frames" / "00001.jpg"), np.full((20, 40, 3), 10, np.uint8))
+    frames = [{"video_id": "LOT", "frame_index": 0, "time_s": 0.0}, {"video_id": "GYM", "frame_index": 0, "time_s": 0.0}]
+    embeddings = np.array([[[1.0, 0.0, 0.0]], [[0.0, 1.0, 0.0]]], np.float32)
+    index = FrameIndex(embeddings, frames, {"encoder": {"model_name": "fake-model", "pretrained": "fake-weights"}})
+    rule = RejectionRule("top_score", -1.0, "raw", "full", min_detector=0.3)
+    searcher = Searcher(index, FakeEncoder(), "raw", "full")
+    searcher.detector, searcher.frames_dir = FakeDetector(), tmp_path
+    answers, details = searcher.search([{"id": "lot", "text": "a bright bicycle"}, {"id": "gym", "text": "a dark bicycle"}],
+                                       rule=rule)
+    assert answers[0]["status"] == "FOUND" and answers[1] == {"id": "gym", "status": "NOT_FOUND"}
+    assert details[1]["evidence"]["detector_phrases"] == {"dark bicycle": 0.02}
+    rows = [{"word_accepts": True, "detector": 0.6, "wanted": True}, {"word_accepts": True, "detector": 0.02, "wanted": False},
+            {"word_accepts": False, "detector": 0.5, "wanted": False}]
+    assert 0.02 < choose_limit(rows)["min_detector"] < 0.6

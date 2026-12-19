@@ -96,6 +96,7 @@ class RejectionRule:
     neighbours: int = 0
     min_object_z: float | None = None
     fuse: float = 0.0
+    min_detector: float | None = None
 
     def accepts(self, features: dict) -> bool:
         """Reject when the object is clearly stronger outside the named place, or when the signal is too low."""
@@ -104,6 +105,9 @@ class RejectionRule:
             return False
         object_z = features.get("object_z")
         if self.min_object_z is not None and object_z is not None and object_z < self.min_object_z:
+            return False
+        detector = features.get("detector")
+        if self.min_detector is not None and detector is not None and detector < self.min_detector:
             return False
         return features[self.feature] >= self.threshold
 
@@ -120,11 +124,12 @@ class RejectionRule:
                    bool(data.get("routing", False)), None if gap is None else float(gap), data.get("words", "all"),
                    int(data.get("neighbours", 0)),
                    None if data.get("min_object_z") is None else float(data["min_object_z"]),
-                   float(data.get("fuse", 0.0)))
+                   float(data.get("fuse", 0.0)),
+                   None if data.get("min_detector") is None else float(data["min_detector"]))
 
     def save(self, path: str | Path, extra: dict | None = None) -> None:
         payload = {"feature": self.feature, "threshold": self.threshold, "words": self.words, "neighbours": self.neighbours,
-                   "min_object_z": self.min_object_z, "fuse": self.fuse,
+                   "min_object_z": self.min_object_z, "fuse": self.fuse, "min_detector": self.min_detector,
                    "max_conflict_gap": self.max_conflict_gap,
                    "prompt_mode": self.prompt_mode, "pooling": self.pooling, "routing": self.routing, **(extra or {})}
         Path(path).parent.mkdir(parents=True, exist_ok=True)

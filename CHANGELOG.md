@@ -4,6 +4,15 @@ Changes after each checkpoint are recorded here, newest first.
 
 ## Stage 4 (2026-12-19)
 
+- Option, not default: an OWL-ViT object detector as a second check (`retrieval/detect.py`,
+  `retrieval/calibrate_detector.py`, `index --store-frames`, `retrieval/frames_store.py`). Calibration
+  chose no limit (small real objects score below large absent ones), so no answer changes; not adopted.
+  transformers is only needed for this option (`requirements-detector.txt`).
+- Text is encoded over only the token positions the batch needs instead of all 77 (exact: CLIP's text
+  transformer is causal and reads the end-of-text token; checked against open_clip at first use).
+  Warm p50 417 to 147 ms, p95 804 to 266 ms per query; cold start 12.25 to 13.58 s; every answer on
+  all 121 labelled queries unchanged. `--full-text-pass` keeps the old pass. `retrieval/benchmark.py`
+  measures frames, build time, disk size, cold start and warm p50/p95 as Stage 4 asks.
 - Event order chooses the video by how much the condition rises within it (smoothed peak minus
   median), not by its highest score, so a scene that always looks like the condition does not
   win (`--order-condition contrast`, default; `peak` is step 1). Official 24: 17 to 18 (Q24);

@@ -1,9 +1,12 @@
 """Frame sampling for video retrieval.
 
-Videos are read sequentially with OpenCV. A frame is kept when it is the first
-frame inside a new sampling slot of length 1 / sample_fps seconds. Timestamps
-are computed as frame_index / fps, so time_s is measured from the start of the
-supplied file and never drifts the way seeking-based extraction can.
+Videos are read sequentially with OpenCV's FFmpeg backend. A frame is kept when
+it is the first frame inside a new sampling slot of length 1 / sample_fps
+seconds. Each frame's time comes from the decoder clock (the frame's
+presentation timestamp, measured from the start of the stream), so variable
+frame rate files and files whose clock does not start at zero are handled.
+frame_index / fps is kept alongside as a cross-check; when the decoder gives no
+usable timestamp the sampler falls back to it and logs a warning.
 """
 
 from __future__ import annotations
@@ -49,6 +52,18 @@ class SampledFrame:
     frame_index: int
     time_s: float
     image_rgb: np.ndarray
+    index_time_s: float
+    clock: str
+
+
+def open_video(path: str | Path) -> cv2.VideoCapture:
+    """Open a video, preferring the FFmpeg backend so timestamps behave the same on every OS."""
+    capture = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG)
+    if not capture.isOpened():
+        capture = cv2.VideoCapture(str(path))
+    if not capture.isOpened():
+        raise IOError(f"OpenCV could not open video: {path}")
+    return capture
 
 
 def list_videos(videos_dir: str | Path) -> list[Path]:
@@ -71,9 +86,7 @@ def list_videos(videos_dir: str | Path) -> list[Path]:
 def probe_video(path: str | Path) -> VideoInfo:
     """Read frame rate, frame count and resolution without decoding the video."""
     path = Path(path)
-    capture = cv2.VideoCapture(str(path))
-    if not capture.isOpened():
-        raise IOError(f"OpenCV could not open video: {path}")
+    capture = open_video(path)
     try:
         fps = capture.get(cv2.CAP_PROP_FPS)
         frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -86,6 +99,34 @@ def probe_video(path: str | Path) -> VideoInfo:
     return VideoInfo(path.stem, path, fps, frame_count, width, height)
 
 
+def frame_clock(capture: cv2.VideoCapture, fps: float, video_id: str = "") -> Iterator[tuple[int, float, float, str]]:
+    """Grab every frame in order and yield (frame_index, time_s, index_time_s, clock).
+
+    time_s is the decoder timestamp when it is usable (finite, not negative and
+    not going backwards), otherwise frame_index / fps. The caller may call
+    capture.retrieve() after each yield to decode the frame that was just grabbed.
+    """
+    frame_index = 0
+    previous_time = -1.0
+    use_decoder_clock = True
+    while capture.grab():
+        index_time = frame_index / fps
+        time_s = index_time
+        if use_decoder_clock:
+            decoder_time = capture.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
+            if math.isfinite(decoder_time) and decoder_time >= max(previous_time, 0.0):
+                time_s = decoder_time
+            else:
+                use_decoder_clock = False
+                logger.warning(
+                    "%s: no usable decoder timestamp at frame %d, using frame_index / fps from here",
+                    video_id, frame_index,
+                )
+        previous_time = time_s
+        yield frame_index, time_s, index_time, "decoder" if use_decoder_clock else "frame_index"
+        frame_index += 1
+
+
 def sample_frames(path: str | Path, sample_fps: float) -> Iterator[SampledFrame]:
     """Yield frames spaced 1 / sample_fps seconds apart, starting at time 0.
 
@@ -95,35 +136,35 @@ def sample_frames(path: str | Path, sample_fps: float) -> Iterator[SampledFrame]
     if sample_fps <= 0:
         raise ValueError("sample_fps must be greater than 0")
     info = probe_video(path)
-    capture = cv2.VideoCapture(str(info.path))
-    if not capture.isOpened():
-        raise IOError(f"OpenCV could not open video: {info.path}")
+    capture = open_video(info.path)
 
     last_slot = -1
-    frame_index = 0
+    frame_index = -1
     try:
-        while capture.grab():
-            time_s = frame_index / info.fps
+        for frame_index, time_s, index_time, clock in frame_clock(capture, info.fps, info.video_id):
             slot = math.floor(time_s * sample_fps + 1e-9)
-            if slot > last_slot:
-                ok, frame_bgr = capture.retrieve()
-                if ok:
-                    last_slot = slot
-                    yield SampledFrame(
-                        video_id=info.video_id,
-                        frame_index=frame_index,
-                        time_s=round(time_s, 3),
-                        image_rgb=cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB),
-                    )
-                else:
-                    logger.warning("Could not decode frame %d of %s", frame_index, info.path.name)
-            frame_index += 1
+            if slot <= last_slot:
+                continue
+            ok, frame_bgr = capture.retrieve()
+            if not ok:
+                logger.warning("Could not decode frame %d of %s", frame_index, info.path.name)
+                continue
+            last_slot = slot
+            yield SampledFrame(
+                video_id=info.video_id,
+                frame_index=frame_index,
+                time_s=round(time_s, 3),
+                image_rgb=cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB),
+                index_time_s=round(index_time, 3),
+                clock=clock,
+            )
     finally:
         capture.release()
 
-    if frame_index != info.frame_count:
+    frames_read = frame_index + 1
+    if frames_read != info.frame_count:
         logger.info(
-            "%s: header says %d frames, %d were read", info.video_id, info.frame_count, frame_index
+            "%s: header says %d frames, %d were read", info.video_id, info.frame_count, frames_read
         )
 
 

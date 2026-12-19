@@ -102,26 +102,54 @@ class Searcher:
             })
         return answers, details
 
-    def measure_latency(self, queries: list[dict]) -> dict:
-        """Warm query latency: one warm-up call, then each query timed alone."""
-        if not queries:
+    def measure_latency(self, queries: list[dict], rounds: int = 5) -> dict:
+        """Warm query latency.
+
+        After one warm-up call, every query is timed alone, `rounds` times over,
+        and the median (p50) and 95th percentile (p95) are reported. The whole
+        query list is also timed as one batch to show per-query throughput.
+        """
+        if not queries or rounds < 1:
             return {}
         self.search(queries[:1])
         timings_ms = []
-        for query in queries:
-            start = time.perf_counter()
-            self.search([query], top_k=1)
-            timings_ms.append(1000 * (time.perf_counter() - start))
+        for _ in range(rounds):
+            for query in queries:
+                start = time.perf_counter()
+                self.search([query], top_k=1)
+                timings_ms.append(1000 * (time.perf_counter() - start))
+        start = time.perf_counter()
+        self.search(queries, top_k=1)
+        batch_ms = 1000 * (time.perf_counter() - start)
         return {
             "queries_timed": len(timings_ms),
-            "median_ms": round(statistics.median(timings_ms), 2),
+            "rounds": rounds,
+            "p50_ms": round(float(np.percentile(timings_ms, 50)), 2),
+            "p95_ms": round(float(np.percentile(timings_ms, 95)), 2),
             "mean_ms": round(statistics.mean(timings_ms), 2),
             "max_ms": round(max(timings_ms), 2),
-            "note": "per query after warm-up: text encoding + similarity over all frames + ranking",
+            "batch_ms_per_query": round(batch_ms / len(queries), 2),
+            "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking",
         }
 
 
-def run_search(index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw") -> list[dict]:
+def check_weights(manifest_encoder: dict, encoder) -> str:
+    """Compare the weights revision recorded in the index with the one loaded now."""
+    from retrieval.encoder import weights_identity
+
+    expected = (manifest_encoder.get("weights") or {}).get("revision")
+    current = weights_identity(encoder.weights_source).get("revision")
+    if not expected or not current:
+        return "unknown"
+    if expected != current:
+        logger.warning("Index was built with weights revision %s but %s is loaded now", expected, current)
+        return "mismatch"
+    return "match"
+
+
+def run_search(
+    index_dir, queries_path, out_path, details_path=None, prompt_mode: str = "raw", latency_rounds: int = 5
+) -> list[dict]:
     """Load an index and queries, answer every query and write answers.json."""
     from retrieval.encoder import ClipEncoder
 
@@ -131,6 +159,7 @@ def run_search(index_dir, queries_path, out_path, details_path=None, prompt_mode
     start = time.perf_counter()
     encoder = ClipEncoder(index.manifest["encoder"]["model_name"], index.manifest["encoder"]["pretrained"])
     load_seconds = time.perf_counter() - start
+    weights_check = check_weights(index.manifest["encoder"], encoder)
 
     searcher = Searcher(index, encoder, prompt_mode)
     answers, details = searcher.search(queries)
@@ -141,8 +170,9 @@ def run_search(index_dir, queries_path, out_path, details_path=None, prompt_mode
     if details_path:
         report = {
             "prompt_mode": prompt_mode,
+            "weights_check": weights_check,
             "model_load_s": round(load_seconds, 3),
-            "warm_query_latency": searcher.measure_latency(queries),
+            "warm_query_latency": searcher.measure_latency(queries, latency_rounds),
             "frames_searched": len(index.frames),
             "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",
             "queries": details,

@@ -2,6 +2,19 @@
 
 Changes after each checkpoint are recorded here, newest first.
 
+## After checkpoint 1 (2026-12-19)
+
+- Timestamps now come from the decoder clock (OpenCV FFmpeg backend) with `frame_index / fps`
+  as a cross-check; the manifest records the clock and the largest difference per video.
+  Answers on V1 and V2 are unchanged (difference 0.0 s). New test with a variable frame rate clip.
+- Contact sheet finds frames on the same clock instead of `round(time_s * fps)`.
+- Index manifest records the weights' Hugging Face revision, file size and SHA-256;
+  search compares the revision and reports `weights_check`.
+- Warm latency reported as p50/p95 over 25 runs plus batch throughput.
+- `--resize-mode letterbox|squash|crop` and `retrieval/evaluate.py` with labelled windows in
+  `eval/ground_truth.json`; resize-mode comparison in NOTES.md. Default stays letterbox.
+- Evaluation exits with a clear error for a missing index. 12 tests.
+
 ## Checkpoint 1 (2026-12-19)
 
 - Baseline semantic video retrieval: uniform 2 fps sampling with frame-index timestamps,

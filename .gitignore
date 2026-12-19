@@ -3,7 +3,7 @@ videos/
 *.avi
 *.mov
 *.mkv
-index/
+index*/
 __pycache__/
 *.pyc
 .pytest_cache/

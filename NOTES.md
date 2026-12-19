@@ -19,11 +19,15 @@ Why this choice:
   Every frame (30 fps) would cost 15 times more for near-duplicate frames;
   1 fps would halve the cost with coarser timestamps.
 
-Timestamps are `frame_index / fps`, measured from the start of the supplied MP4.
-They were checked by decoding the same moments with ffmpeg: our frames at 16.0 s,
-36.0 s and 52.5 s of V2 were pixel-identical to ffmpeg's (mean absolute difference
-0.00). The contact sheet re-reads every answer frame from the MP4 at
-`round(time_s * fps)`.
+Timestamps come from the decoder clock: each frame's presentation timestamp,
+measured from the start of the stream (OpenCV's FFmpeg backend). `frame_index / fps`
+is kept as a cross-check, and the manifest records the largest difference between the
+two clocks for every video. On V1 and V2 the two clocks agree exactly (difference 0.0 s
+over all 1,800 frames of each clip), and our frames at 16.0 s, 36.0 s and 52.5 s of V2
+were pixel-identical to frames decoded by ffmpeg at those times (mean absolute
+difference 0.00). On a generated variable-frame-rate clip (10 fps, then 5 fps)
+`frame_index / fps` is wrong by up to 1.35 s while the decoder clock matches ffprobe;
+this is now a test. The contact sheet finds each answer frame on the same clock.
 
 ### Preprocessing
 
@@ -35,26 +39,28 @@ result. The Q03 answer (V2 30.5 s) has the cyclist in the leftmost part of the f
 inside the area a centre crop would remove. Measuring Q03 with centre cropping is a
 planned ablation, not yet run.
 
-### Run record (final Checkpoint 1 index and search)
+### Run record (current index and search)
 
 | Item | Value |
 |---|---|
 | Model | open_clip `ViT-B-32-quickgelu`, weights tag `openai` |
-| Weight identifier | Hugging Face `timm/vit_base_patch32_clip_224.openai` |
+| Weights | Hugging Face `timm/vit_base_patch32_clip_224.openai`, revision `a6f597a30f7b82c51704746581f9a4e41421e878`, `open_clip_model.safetensors`, 605,143,284 bytes, SHA-256 `e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31` |
 | Libraries | open_clip 4.3.0, torch 2.16.0+cpu, opencv-python-headless 5.1.0.95 |
 | Device | CPU (HP Pavilion laptop, AMD Ryzen 5, 16 GB RAM, no CUDA GPU) |
 | Videos | V1, V2: 60 s each, 1920x1080, 30 fps |
 | Frames processed | 240 (120 per video, 2 fps) |
 | Embeddings | 240 x 512, float32 |
 | Index size | 505,138 bytes (`embeddings.npy` 491,648 + `frames.json` 13,490) |
-| Indexing time | 17.6 s (CLIP encoding 12.6 s, decoding and letterboxing 5.0 s), plus 2.1 s model load |
-| Warm query latency | median 44.9 ms per query (mean 45.7, max 47.6, 5 queries) |
+| Indexing time | 19.0 s (CLIP encoding 13.4 s, decoding and letterboxing 5.6 s), plus 2.2 s model load |
+| Warm query latency | p50 49.9 ms, p95 52.3 ms (mean 49.1, max 54.9) over 25 single-query runs; 32.8 ms per query when the 5 queries run as one batch |
 
-Warm query latency is measured after one warm-up query and covers text encoding,
-similarity against all 240 frames and ranking. Model loading (about 2.5 s) is
-excluded. CLIP is about 70% of indexing time, so encoding is the part to optimise.
-Timings vary between runs: an earlier identical index run took 22.3 s while the
-laptop was busier.
+The weights identifiers are written into `index/manifest.json` at indexing time, and
+the search command compares the loaded weights' revision with it
+(`weights_check: match` in `search_details.json`). Warm latency is measured after one
+warm-up query: prompt, tokenisation, text encoding, similarity against all 240 frames
+and ranking; model loading (about 2 s) is excluded. CLIP is about 70% of indexing time,
+so image encoding is the part to optimise. Timings vary by a few seconds between runs
+on the same laptop (17.6 s to 22.3 s for identical index runs).
 
 ### Results
 
@@ -91,6 +97,40 @@ The buggy model scored 5/5 and the corrected one 4/5 with raw prompts: with five
 queries a lucky answer can hide a real bug, so the known bug was fixed regardless.
 Caption mode became the default because it is better motivated and was the only
 corrected setting with 5/5; five queries is weak evidence, so both modes stay available.
+
+**3. Resize mode, measured against labelled windows.** `eval/ground_truth.json` holds
+hand-labelled time windows where each query's evidence is visible (drafted from frame
+strips at exact timestamps, then checked against the videos). `retrieval/evaluate.py`
+ranks every frame and reports hit@1, hit@5, MRR and the margin: best correct score minus
+best wrong score, so a positive margin means a correct answer and its size shows how
+safe it is. Main.py never reads the labels. Three indexes were built from the same frames
+(`experiments/ablation_stage1.json`):
+
+| Resize | Prompt | hit@1 | MRR | Mean margin | Min margin |
+|---|---|---|---|---|---|
+| letterbox | raw | 4/5 | 0.900 | 0.0220 | -0.0015 |
+| **letterbox** | **caption** | **5/5** | **1.000** | 0.0226 | **+0.0055** |
+| squash | raw | 4/5 | 0.808 | 0.0275 | -0.0280 |
+| squash | caption | 4/5 | 0.811 | 0.0314 | -0.0267 |
+| crop | raw | 4/5 | 0.817 | 0.0357 | -0.0127 |
+| crop | caption | 4/5 | 0.829 | 0.0374 | -0.0126 |
+
+Per-query margins (caption prompts):
+
+| | Q01 | Q02 | Q03 | Q04 | Q05 |
+|---|---|---|---|---|---|
+| letterbox | +0.0377 | +0.0533 | +0.0093 | +0.0073 | +0.0055 |
+| squash | +0.0776 | +0.0625 | +0.0148 | +0.0288 | rank 18 (-0.0267) |
+| crop | +0.0999 | +0.0547 | +0.0218 | +0.0234 | rank 7 (-0.0126) |
+
+Letterbox with caption prompts is the only setting that answers all five and stays the
+default. Squash and crop both fail Q05 by ranking bus frames (19.0 to 19.5 s) first,
+the same bag-of-words failure analysed below. They do, however, give larger margins on
+Q01 to Q04: both show the content bigger (squash stretches it vertically, crop magnifies
+it by 1.8x but discards the edges), and the cyclist in Q03 gains most from it. This is
+evidence that magnified views help small objects, which is the starting point for
+Checkpoint 2: keep the full letterboxed frame for context and add magnified views. Five
+queries are weak evidence, so these are directions, not conclusions.
 
 ### Weak result: Q05 and the words "after the bus and bicycle are gone"
 

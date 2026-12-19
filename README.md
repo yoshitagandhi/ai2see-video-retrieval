@@ -22,9 +22,12 @@ conda activate ai2see
 pip install -r requirements.txt
 ```
 
-The first run downloads the CLIP weights (about 350 MB) from Hugging Face
-(`timm/vit_base_patch32_clip_224.openai`) into the local cache. A GPU is used
-automatically when PyTorch can see one; otherwise everything runs on the CPU.
+The first run downloads the CLIP weights (605 MB) from Hugging Face
+(`timm/vit_base_patch32_clip_224.openai`, revision
+`a6f597a30f7b82c51704746581f9a4e41421e878`) into the local cache. The index manifest
+records that revision and the file's SHA-256, and search warns if the weights loaded
+later differ. A GPU is used automatically when PyTorch can see one; otherwise
+everything runs on the CPU.
 
 ## Usage
 
@@ -43,18 +46,24 @@ Optional flags:
 | index | `--batch-size` | 16 | frames per CLIP forward pass |
 | index | `--model` / `--pretrained` | `ViT-B-32-quickgelu` / `openai` | open_clip model and weights |
 | index | `--device` | auto | `cpu` or `cuda` |
+| index | `--resize-mode` | `letterbox` | how frames are made square: `letterbox`, `squash` or `crop` |
 | search | `--prompt-mode` | `caption` | `raw` sends the query as written; `caption` drops a leading "Find/Show" and prefixes "a photo of" |
-| search | `--details` | none | JSON with the top-5 frames per query and warm query latency |
+| search | `--details` | none | JSON with the top-5 frames per query, weights check and warm query latency |
+| search | `--latency-rounds` | 5 | times each query is re-run for the p50/p95 latency |
 
 The search command always uses the model recorded in the index manifest, so
 queries and frames are encoded by the same model.
 
-Contact sheet and tests:
+Contact sheet, evaluation against the labelled windows, and tests:
 
 ```
 python -m retrieval.contact_sheet --videos videos --answers answers.json --queries queries.json --out contact_sheet.jpg
+python -m retrieval.evaluate --index index --queries queries.json --prompt-mode raw caption
 python -m pytest -q tests
 ```
+
+`retrieval/evaluate.py` accepts several index folders (for example built with different
+`--resize-mode` values) and prompt modes in one run.
 
 ## Output format
 
@@ -73,8 +82,8 @@ python -m pytest -q tests
 ## How it works
 
 1. **Sampling** (`retrieval/video.py`): every frame is read in order and the first
-   frame of each 0.5 s slot is kept (2 fps). Timestamps come from the frame index,
-   so they never drift.
+   frame of each 0.5 s slot is kept (2 fps). Timestamps come from the decoder clock,
+   so variable frame rate files are handled; `frame_index / fps` is kept as a cross-check.
 2. **Preprocessing and encoding** (`retrieval/encoder.py`): each frame is letterboxed
    into a square (padded with CLIP's mean colour) so the whole 16:9 frame is seen,
    then encoded with CLIP. Embeddings are L2-normalised.
@@ -84,14 +93,17 @@ python -m pytest -q tests
 4. **Search** (`retrieval/search.py`): queries are encoded in one batch, scored against
    every frame with a matrix product, and the highest-scoring frame wins.
 5. **Contact sheet** (`retrieval/contact_sheet.py`): re-reads each answer's frame from
-   the MP4 at `round(time_s * fps)`, which also checks the timestamp.
+   the video on the same clock, which also checks the timestamp.
+6. **Evaluation** (`retrieval/evaluate.py`, `eval/ground_truth.json`): hit@1, hit@5, MRR
+   and score margins against hand-labelled time windows. Never used by `main.py`.
 
 ## Repository layout
 
 ```
 main.py                     CLI: index and search
 retrieval/                  sampling, encoder, index storage, search, contact sheet
-tests/test_pipeline.py      fast tests with a synthetic video and a fake encoder
+eval/ground_truth.json      hand-labelled windows used only for evaluation
+tests/test_pipeline.py      fast tests with synthetic videos and a fake encoder
 answers.json                checkpoint answers for queries.json
 search_details.json         top-5 frames per query and warm query latency
 contact_sheet.jpg           best frame per query

@@ -1,8 +1,9 @@
 """Contact sheet of the best frame for every query.
 
-Each answer's frame is re-read from the original video at frame index
-round(time_s * fps). Because the sheet is cut from the MP4 itself, it doubles as
-a check that the reported timestamps point at the frame that was scored.
+Each answer's frame is re-read from the original video: the frame whose
+timestamp matches time_s, on the same clock the sampler uses. Because the sheet
+is cut from the video itself, it doubles as a check that the reported
+timestamps point at the frame that was scored.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from retrieval.video import list_videos, probe_video
+from retrieval.video import frame_clock, list_videos, open_video, probe_video
 
 logger = logging.getLogger(__name__)
 
@@ -26,24 +27,28 @@ CAPTION_HEIGHT = 72
 TEXT_CHARS_PER_LINE = 62
 
 
-def read_frames_at(path: str | Path, frame_indices: set[int]) -> dict[int, np.ndarray]:
-    """Read the requested frames (BGR) by walking through the video once."""
-    targets = set(frame_indices)
-    frames: dict[int, np.ndarray] = {}
+def read_frames_at(path: str | Path, times_s: set[float]) -> dict[float, np.ndarray]:
+    """Read the frames (BGR) whose timestamps match the given times, in one pass.
+
+    Times are matched after rounding to 3 decimals, the precision stored in the
+    index, using the same clock as the sampler (retrieval.video.frame_clock).
+    """
+    targets = {round(float(t), 3) for t in times_s}
+    frames: dict[float, np.ndarray] = {}
     if not targets:
         return frames
-    capture = cv2.VideoCapture(str(path))
-    if not capture.isOpened():
-        raise IOError(f"OpenCV could not open video: {path}")
+    info = probe_video(path)
+    capture = open_video(info.path)
     last_needed = max(targets)
-    index = 0
     try:
-        while index <= last_needed and capture.grab():
-            if index in targets:
+        for _, time_s, _, _ in frame_clock(capture, info.fps, info.video_id):
+            key = round(time_s, 3)
+            if key in targets and key not in frames:
                 ok, frame = capture.retrieve()
                 if ok:
-                    frames[index] = frame
-            index += 1
+                    frames[key] = frame
+            if len(frames) == len(targets) or time_s > last_needed + 1.0:
+                break
     finally:
         capture.release()
     return frames
@@ -73,22 +78,21 @@ def build_contact_sheet(videos_dir, answers: list[dict], query_text: dict[str, s
         raise ValueError("No answers to draw")
     query_text = query_text or {}
     paths = {path.stem: path for path in list_videos(videos_dir)}
-    infos = {video_id: probe_video(path) for video_id, path in paths.items()}
 
-    needed: dict[str, set[int]] = {}
+    needed: dict[str, set[float]] = {}
     for answer in answers:
         video_id = answer.get("video_id")
-        if answer.get("status") == "FOUND" and video_id in infos:
-            needed.setdefault(video_id, set()).add(round(answer["time_s"] * infos[video_id].fps))
-    frames = {video_id: read_frames_at(paths[video_id], indices) for video_id, indices in needed.items()}
+        if answer.get("status") == "FOUND" and video_id in paths:
+            needed.setdefault(video_id, set()).add(round(float(answer["time_s"]), 3))
+    frames = {video_id: read_frames_at(paths[video_id], times) for video_id, times in needed.items()}
 
     tile_height = round(TILE_WIDTH * 9 / 16)
     tiles = []
     for answer in answers:
         video_id = answer.get("video_id")
         frame = None
-        if answer.get("status") == "FOUND" and video_id in infos:
-            frame = frames[video_id].get(round(answer["time_s"] * infos[video_id].fps))
+        if answer.get("status") == "FOUND" and video_id in paths:
+            frame = frames[video_id].get(round(float(answer["time_s"]), 3))
             header = f"{answer['id']}  {video_id}  t={answer['time_s']:.2f}s  score={answer.get('score', float('nan')):.4f}"
         else:
             header = f"{answer['id']}  {answer.get('status', 'NO ANSWER')}"

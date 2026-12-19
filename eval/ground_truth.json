@@ -1,0 +1,11 @@
+{
+  "description": "Hand-labelled time windows in which each query's evidence is visible. Drafted with an AI assistant by stepping through frames at exact timestamps (0.5 s steps around each event), then checked by the author against the videos. Used only to measure the system; main.py never reads this file.",
+  "checked_by_author": false,
+  "queries": [
+    {"id": "Q01", "windows": [{"video_id": "V1", "start_s": 0.0, "end_s": 60.0}], "note": "the whole of V1 shows the indoor waiting area with rows of benches"},
+    {"id": "Q02", "windows": [{"video_id": "V2", "start_s": 13.5, "end_s": 22.5}], "note": "bus wholly or mostly in the foreground; front enters at 13.0 s, only the rear is left after 22.5 s"},
+    {"id": "Q03", "windows": [{"video_id": "V2", "start_s": 29.0, "end_s": 38.5}], "note": "cyclist riding between the parked cars; the rider leaves the frame on the right after 38.5 s"},
+    {"id": "Q04", "windows": [{"video_id": "V1", "start_s": 0.0, "end_s": 60.0}], "note": "someone is seated on the pink bench by the window for the whole of V1"},
+    {"id": "Q05", "windows": [{"video_id": "V2", "start_s": 47.0, "end_s": 60.0}], "note": "pedestrian walking left across the foreground; the bus is gone after about 24 s and the cyclist after about 38.5 s"}
+  ]
+}

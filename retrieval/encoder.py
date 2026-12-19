@@ -1,10 +1,14 @@
 """CLIP image and text encoder built on open_clip.
 
-Frames are letterboxed before CLIP's own preprocessing: the whole frame is
-scaled down to fit inside a square and the empty area is filled with the
-model's mean colour. CLIP's default centre crop would otherwise discard the
-left and right edges of a 16:9 frame. The mean colour becomes zero after
-normalisation, so the padding adds no signal of its own.
+Frames are made square before CLIP's own preprocessing. Three modes exist so
+they can be compared:
+  letterbox  the whole frame is scaled to fit inside the square and the empty
+             area is filled with the model's mean colour, which becomes zero
+             after normalisation (default)
+  squash     the whole frame is stretched to the square, using every input
+             pixel but distorting shapes
+  crop       CLIP's usual behaviour: shortest side resized, centre cut out,
+             which discards the left and right edges of a 16:9 frame
 
 All returned embeddings are L2-normalised float32 arrays, so the dot product
 of an image embedding and a text embedding is their cosine similarity.
@@ -13,8 +17,10 @@ of an image embedding and a text embedding is their cosine similarity.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import time
+from pathlib import Path
 from typing import Sequence
 
 import cv2
@@ -26,6 +32,8 @@ from PIL import Image
 logger = logging.getLogger(__name__)
 
 OPENAI_MEAN = (0.48145466, 0.4578275, 0.40821073)
+RESIZE_MODES = ("letterbox", "squash", "crop")
+WEIGHT_FILES = ("open_clip_model.safetensors", "open_clip_pytorch_model.bin")
 
 
 def letterbox(image_rgb: np.ndarray, size: int, fill_rgb: tuple[int, int, int]) -> np.ndarray:
@@ -41,6 +49,63 @@ def letterbox(image_rgb: np.ndarray, size: int, fill_rgb: tuple[int, int, int]) 
     left = (size - new_width) // 2
     canvas[top:top + new_height, left:left + new_width] = resized
     return canvas
+
+
+def to_square(image_rgb: np.ndarray, size: int, mode: str, fill_rgb: tuple[int, int, int]) -> np.ndarray:
+    """Turn a frame into a size x size image using one of RESIZE_MODES."""
+    if mode == "letterbox":
+        return letterbox(image_rgb, size, fill_rgb)
+    if mode == "squash":
+        return cv2.resize(image_rgb, (size, size), interpolation=cv2.INTER_AREA)
+    if mode == "crop":
+        height, width = image_rgb.shape[:2]
+        scale = size / min(height, width)
+        resized = cv2.resize(
+            image_rgb, (max(size, round(width * scale)), max(size, round(height * scale))),
+            interpolation=cv2.INTER_AREA,
+        )
+        top = (resized.shape[0] - size) // 2
+        left = (resized.shape[1] - size) // 2
+        return np.ascontiguousarray(resized[top:top + size, left:left + size])
+    raise ValueError(f"Unknown resize mode '{mode}', expected one of {RESIZE_MODES}")
+
+
+def _sha256(path: Path) -> str:
+    """Checksum of a file, read in 1 MB chunks."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def weights_identity(weights_source: str | None, with_checksum: bool = False) -> dict:
+    """Locate the cached weights file and report its Hugging Face revision, size and checksum.
+
+    The revision is the snapshot folder name in the Hugging Face cache, which is
+    the commit hash of the model repository the weights were downloaded from.
+    """
+    identity = {"repo_id": None, "revision": None, "file": None, "size_bytes": None, "sha256": None}
+    if not weights_source or "/" not in weights_source or weights_source.startswith("http"):
+        return identity
+    identity["repo_id"] = weights_source.strip("/")
+    try:
+        from huggingface_hub import try_to_load_from_cache
+    except ImportError:
+        return identity
+    for name in WEIGHT_FILES:
+        try:
+            cached = try_to_load_from_cache(identity["repo_id"], name)
+        except Exception as error:
+            logger.debug("Cache lookup failed for %s: %s", name, error)
+            continue
+        if isinstance(cached, str) and Path(cached).is_file():
+            path = Path(cached)
+            identity.update(revision=path.parent.name, file=name, size_bytes=path.stat().st_size)
+            if with_checksum:
+                identity["sha256"] = _sha256(path)
+            break
+    return identity
 
 
 def _find_transform(preprocess, name: str):
@@ -74,9 +139,18 @@ def _mean_colour(preprocess) -> tuple[int, int, int]:
 class ClipEncoder:
     """Wraps an open_clip model and returns normalised image and text embeddings."""
 
-    def __init__(self, model_name: str = "ViT-B-32-quickgelu", pretrained: str = "openai", device: str | None = None):
+    def __init__(
+        self,
+        model_name: str = "ViT-B-32-quickgelu",
+        pretrained: str = "openai",
+        device: str | None = None,
+        resize_mode: str = "letterbox",
+    ):
+        if resize_mode not in RESIZE_MODES:
+            raise ValueError(f"Unknown resize mode '{resize_mode}', expected one of {RESIZE_MODES}")
         self.model_name = model_name
         self.pretrained = pretrained
+        self.resize_mode = resize_mode
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
         logger.info("Loading %s (%s) on %s", model_name, pretrained, self.device)
@@ -92,8 +166,8 @@ class ClipEncoder:
         self._embedding_dim: int | None = None
 
     def prepare(self, image_rgb: np.ndarray) -> np.ndarray:
-        """Return the letterboxed image exactly as it is handed to CLIP."""
-        return letterbox(image_rgb, self.input_size, self.pad_colour)
+        """Return the square image exactly as it is handed to CLIP."""
+        return to_square(image_rgb, self.input_size, self.resize_mode, self.pad_colour)
 
     def encode_images(self, images_rgb: Sequence[np.ndarray]) -> np.ndarray:
         """Encode a batch of RGB frames into an (N, D) array of unit vectors."""
@@ -129,21 +203,29 @@ class ClipEncoder:
             self._embedding_dim = int(self.encode_texts(["a photo"]).shape[1])
         return self._embedding_dim
 
-    def describe(self) -> dict:
-        """Identifiers and settings to record next to an index."""
-        weights_source = None
+    @property
+    def weights_source(self) -> str | None:
+        """Hugging Face repository (or URL) that open_clip loads these weights from."""
         try:
             config = open_clip.get_pretrained_cfg(self.model_name, self.pretrained)
-            weights_source = config.get("hf_hub") or config.get("url") or None
         except Exception as error:
             logger.debug("Could not read pretrained config: %s", error)
+            return None
+        source = config.get("hf_hub") or config.get("url") or None
+        return source.strip("/") if source else None
+
+    def describe(self, with_checksum: bool = True) -> dict:
+        """Identifiers and settings to record next to an index."""
+        detail = f", pad colour {self.pad_colour}" if self.resize_mode == "letterbox" else ""
         return {
             "model_name": self.model_name,
             "pretrained": self.pretrained,
-            "weights_source": weights_source,
+            "weights_source": self.weights_source,
+            "weights": weights_identity(self.weights_source, with_checksum),
             "input_size": self.input_size,
             "embedding_dim": self.embedding_dim,
-            "preprocessing": f"letterbox to {self.input_size}x{self.input_size}, pad colour {self.pad_colour}, then open_clip preprocess",
+            "resize_mode": self.resize_mode,
+            "preprocessing": f"{self.resize_mode} to {self.input_size}x{self.input_size}{detail}, then open_clip preprocess",
             "device": self.device,
             "torch_version": torch.__version__,
             "open_clip_version": getattr(open_clip, "__version__", "unknown"),
@@ -169,11 +251,12 @@ def main() -> None:
     parser.add_argument("--preview", default=None, help="Optional PNG path showing what CLIP sees")
     parser.add_argument("--model", default="ViT-B-32-quickgelu")
     parser.add_argument("--pretrained", default="openai")
+    parser.add_argument("--resize-mode", choices=RESIZE_MODES, default="letterbox")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     start = time.perf_counter()
-    encoder = ClipEncoder(args.model, args.pretrained)
+    encoder = ClipEncoder(args.model, args.pretrained, resize_mode=args.resize_mode)
     logger.info("Model loaded in %.2f s", time.perf_counter() - start)
     for key, value in encoder.describe().items():
         logger.info("  %s: %s", key, value)

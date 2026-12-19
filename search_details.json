@@ -1,12 +1,16 @@
 {
   "prompt_mode": "caption",
-  "model_load_s": 2.51,
+  "weights_check": "match",
+  "model_load_s": 2.088,
   "warm_query_latency": {
-    "queries_timed": 5,
-    "median_ms": 44.9,
-    "mean_ms": 45.69,
-    "max_ms": 47.6,
-    "note": "per query after warm-up: text encoding + similarity over all frames + ranking"
+    "queries_timed": 25,
+    "rounds": 5,
+    "p50_ms": 49.88,
+    "p95_ms": 52.3,
+    "mean_ms": 49.07,
+    "max_ms": 54.88,
+    "batch_ms_per_query": 32.76,
+    "note": "single query after warm-up: prompt, tokenise, text encoding, similarity over all frames, ranking"
   },
   "frames_searched": 240,
   "score_meaning": "cosine similarity between query and frame embeddings, -1 to 1, higher is better, not a probability",

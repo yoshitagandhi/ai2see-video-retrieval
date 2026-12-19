@@ -72,12 +72,21 @@ def build_index(videos_dir: str | Path, encoder, sample_fps: float = 2.0, batch_
             encode_seconds += time.perf_counter() - start_encode
             batch_images.clear()
 
+        clocks: set[str] = set()
+        max_drift = 0.0
         for frame in sample_frames(path, sample_fps):
             frames.append({"video_id": frame.video_id, "frame_index": frame.frame_index, "time_s": frame.time_s})
+            clocks.add(frame.clock)
+            max_drift = max(max_drift, abs(frame.time_s - frame.index_time_s))
             batch_images.append(frame.image_rgb)
             if len(batch_images) == batch_size:
                 flush()
         flush()
+        if max_drift > 0.5 / info.fps:
+            logger.warning(
+                "%s: decoder time and frame_index / fps differ by up to %.3f s (variable frame rate?)",
+                info.video_id, max_drift,
+            )
 
         kept = len(frames) - kept_before
         videos_meta.append({
@@ -89,6 +98,8 @@ def build_index(videos_dir: str | Path, encoder, sample_fps: float = 2.0, batch_
             "width": info.width,
             "height": info.height,
             "frames_indexed": kept,
+            "timestamp_clock": "+".join(sorted(clocks)),
+            "max_clock_difference_s": round(max_drift, 4),
         })
         logger.info("%s: indexed %d frames in %.2f s", info.video_id, kept, time.perf_counter() - start_video)
 
@@ -101,7 +112,10 @@ def build_index(videos_dir: str | Path, encoder, sample_fps: float = 2.0, batch_
         "format_version": FORMAT_VERSION,
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "encoder": encoder.describe(),
-        "sampling": {"strategy": "uniform in time, first frame of each slot", "sample_fps": sample_fps},
+        "sampling": {
+            "strategy": "uniform in time on the decoder clock, first frame of each slot",
+            "sample_fps": sample_fps,
+        },
         "batch_size": batch_size,
         "videos": videos_meta,
         "frames_processed": len(frames),
@@ -156,10 +170,11 @@ def main() -> None:
     parser.add_argument("--out", required=True, help="Folder to write the index into")
     parser.add_argument("--fps", type=float, default=2.0)
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--resize-mode", default="letterbox")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    encoder = ClipEncoder()
+    encoder = ClipEncoder(resize_mode=args.resize_mode)
     index = build_index(args.videos, encoder, args.fps, args.batch_size)
     save_index(index, args.out)
 

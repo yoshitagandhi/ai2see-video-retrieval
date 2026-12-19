@@ -27,7 +27,7 @@ def run_index(args: argparse.Namespace) -> None:
     from retrieval.index_store import build_index, save_index
 
     start = time.perf_counter()
-    encoder = ClipEncoder(args.model, args.pretrained, args.device)
+    encoder = ClipEncoder(args.model, args.pretrained, args.device, args.resize_mode)
     load_seconds = time.perf_counter() - start
 
     index = build_index(args.videos, encoder, args.fps, args.batch_size)
@@ -46,7 +46,7 @@ def run_query(args: argparse.Namespace) -> None:
     """Answer a queries file against a saved index."""
     from retrieval.search import run_search
 
-    answers = run_search(args.index, args.queries, args.out, args.details, args.prompt_mode)
+    answers = run_search(args.index, args.queries, args.out, args.details, args.prompt_mode, args.latency_rounds)
     for answer in answers:
         logger.info("%s -> %s at %.1f s (score %.4f)", answer["id"], answer["video_id"], answer["time_s"], answer["score"])
 
@@ -64,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     index_cmd.add_argument("--model", default="ViT-B-32-quickgelu", help="open_clip model name")
     index_cmd.add_argument("--pretrained", default="openai", help="open_clip pretrained weights tag")
     index_cmd.add_argument("--device", default=None, help="cpu or cuda; default picks cuda when available")
+    index_cmd.add_argument("--resize-mode", default="letterbox", help="How frames are made square for CLIP: letterbox, squash or crop")
     index_cmd.set_defaults(handler=run_index)
 
     search_cmd = commands.add_parser("search", help="Answer queries against a saved index")
@@ -72,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     search_cmd.add_argument("--out", required=True, help="Where to write the answers JSON")
     search_cmd.add_argument("--details", default=None, help="Optional JSON with top-5 frames and warm latency")
     search_cmd.add_argument("--prompt-mode", choices=PROMPT_MODES, default="caption", help="How query text is given to CLIP")
+    search_cmd.add_argument("--latency-rounds", type=int, default=5, help="Times each query is re-run for the latency figures")
     search_cmd.set_defaults(handler=run_query)
     return parser
 
